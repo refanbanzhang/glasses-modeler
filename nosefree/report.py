@@ -42,11 +42,11 @@ def build_readme() -> str:
 
     L: list[str] = []
     A = L.append
-    A(f"# NOSEFREE — 无鼻托悬浮眼镜 · 四点支撑式（方案 {s}）")
+    A(f"# NOSEFREE — 无鼻托悬浮眼镜 · {SCHEME_TITLES[s]}（方案 {s}）")
     A("")
     A("本仓库是一套 **Python 参数化 B-rep CAD 工程**（CadQuery / OpenCASCADE）。")
-    A(f"方案 {s} 以四点接触替代传统鼻托：左右镜腿根部内侧的**颞侧接触垫**、左右鼻侧颧骨上缘的**竖椭圆软垫**（由细弹性托臂自镜圈内侧背面引出）"
-      "共同承托整副眼镜，鼻梁 / 鼻翼 / 鼻尖完全悬空。输出包括：**整体装配体 STEP、独立零件 STEP / STL、"
+    A(f"方案 {s} 以颞侧双接触垫替代传统鼻托：左右镜腿根部内侧的**颞侧接触垫**贴合颞部皮肤，配合镜腿耳弯挂耳承托整副眼镜；"
+      "全镜无鼻托、无鼻侧支撑件——镜圈内侧背面不挂任何软垫或托臂，鼻梁 / 鼻翼 / 鼻尖完全悬空。输出包括：**整体装配体 STEP、独立零件 STEP / STL、"
       "可直接打印的居中零件 STL、BOM 表、参数表、校验报告与预览图**。所有尺寸都由 `params/E.json` 驱动，"
       "修改 JSON 后重新运行一条命令即可重建全部几何并自动复核鼻部间隙。")
     A("")
@@ -81,7 +81,7 @@ def build_readme() -> str:
     A("│   ├── head_ref.py            # 头部参考网格归一化 + NO_CONTACT 鼻部禁入包络（由真实头部网格射线求交生成）")
     A("│   ├── geometry.py            # 通用几何工具（圆角盒、长圆槽、螺钉、旋转、镜像等）")
     A("│   ├── frame.py               # 共用前框：双镜圈 + 上拱中梁 + 镜片 + 高位铰链柱")
-    A("│   ├── fourpoint.py           # 方案 E：四点支撑（颞侧镜腿接触垫 + 鼻侧颧骨软垫 + 弹性托臂，软垫按头部实测曲面放样）")
+    A("│   ├── fourpoint.py           # 方案 E：颞侧接触垫支撑（镜腿内侧保形定位座 + 硅胶软垫，软垫按头部实测颞部曲面放样）")
     A("│   ├── model.py               # 方案统一装配模型（零件 / 颜色 / 装配关系 / 文件路径 → manifest）")
     A("│   ├── schemes.py             # 方案入口 build_e + NOSE_CLEARANCE 自动补偿")
     A("│   ├── validation.py          # 几何/鼻部间隙/顶点距离/软垫贴合/对称/连通/参数变体校验")
@@ -185,7 +185,7 @@ def build_readme() -> str:
     A("")
     A(f"![{s} 预览](renders/{s}_{info['model_name']}_preview.png)")
     A("")
-    A("![E 四点支撑特写](renders/E_four_point_closeup.png)")
+    A("![E 颞侧接触垫特写](renders/E_temple_closeup.png)")
     A("")
     A("**设计要点**")
     A("")
@@ -240,9 +240,6 @@ def build_readme() -> str:
           f"**顶点距离 {eye['vertex_distance_mm']:.2f} mm**；前倾 {v['frame']['frame_tilt_deg']}°，镜片高度 / 距离 / 倾角可调，"
           "镜框高度 46 mm 大于镜片开口 40 mm，睫毛不会扫到镜片。")
         A(f"- 软垫贴合：{pad_txt}。")
-        if nose.get("excluded_parts"):
-            A(f"- 鼻区统计说明：{'、'.join('`' + x + '`' for x in nose['excluded_parts'])} 为按设计贴合颧骨上缘的软垫 / 弹性托臂，"
-              "位于 NO_CONTACT 包络之外，不计入鼻区最近距离；其软垫贴合见上，包络零干涉另行校验。")
         A(f"- 连通性：{v['connectivity']['components']} 个连通体（全部零件经接触 / 配合关系连到 FRONT_FRAME，无悬空零件；"
           f"邻接检测边 {v['connectivity']['edge_count']} 条）；左右对称：{'通过' if v['symmetry']['all_pairs_ok'] else '未通过'}。")
         var = v.get("variants", {}).get("variants", {})
@@ -263,8 +260,7 @@ def build_readme() -> str:
     A("")
     A("- `all_parts_valid_single_solid`：每个零件 B-rep 有效且为单一实体；")
     A("- `no_nose_envelope_intersection`：每个眼镜零件与 NO_CONTACT 包络做布尔求交，体积必须为 0；")
-    A("- `actual_nose_clearance_ok`：眼镜网格在鼻区对真实头部网格的最近距离 ≥ `nose_clearance`（容差 0.15 mm 网格弦差）；"
-      "按设计贴合颧骨上缘的颧骨软垫 / 弹性托臂不计入该统计（记录在 `nose.excluded_parts`），另由包络零干涉与软垫贴合检查覆盖；")
+    A("- `actual_nose_clearance_ok`：全部眼镜零件（无任何鼻侧接触件，`nose.excluded_parts` 为空）在鼻区对真实头部网格的最近距离 ≥ `nose_clearance`（容差 0.15 mm 网格弦差）；")
     A("- `no_floating_parts`：零件间包围盒间隙 ≤ 1.2 mm 且实体距离 ≤ 0.65 mm 记为装配邻接，连通分量必须为 1 且包含 FRONT_FRAME；")
     A("- `left_right_symmetric`：所有 `*_L`/`*_R` 零件包围盒镜像误差 ≤ 0.25 mm 且体积差 ≤ 1%，镜框包围盒关于 X 对称；")
     A("- `frame_core_width_142` / `lens_opening_52x40` / `rim_gap_16`：从实际 B-rep 量取镜框总宽、镜片开口、中梁净距；")
@@ -307,11 +303,10 @@ def build_readme() -> str:
     A("## 8. 假设与限制")
     A("")
     A("- 这是**概念级参数化 CAD**：零件均为可编辑 B-rep，但没有做强度 / 疲劳 FEA，螺钉与销轴按简化光杆 + 头部建模（不含螺纹）。")
-    A("- 头部是通用成人网格（非封闭、三角面近似），所以软垫与皮肤是“按网格面贴合”：颞侧接触垫、镜腿内侧定位座与颧骨软垫均逐层采样头部射线表面"
-      "（每个水平切片 11–13 个采样点、3 点平滑），对真实头型的贴合间隙为网格弦差量级（实测 0.00–0.13 mm）。")
-    A("- 颧骨软垫与弹性托臂按设计接触颧骨上缘，处于 NO_CONTACT 鼻部包络之外；`validation` 的鼻区最近距离统计会排除这些设计接触件"
-      "（`excluded_parts`），但禁入包络零干涉与软垫贴合检查仍覆盖全部零件。")
-    A("- 未做刚体预紧 / 摩擦锥静力分析，也未做硅胶压缩、托臂弹性与长期夹持力评估；这些需要实物测试或 FEA。")
+    A("- 头部是通用成人网格（非封闭、三角面近似），所以软垫与皮肤是“按网格面贴合”：颞侧接触垫与镜腿内侧定位座均逐层采样头部射线表面"
+      "（每个水平切片 13 个采样点、3 点平滑），对真实头型的贴合间隙为网格弦差量级。")
+    A("- 全镜仅在颞侧有两处皮肤接触垫（配合镜腿耳弯挂耳），鼻梁 / 鼻翼 / 鼻尖及镜圈内侧背面均无零件；鼻区最小间隙统计覆盖全部眼镜零件。")
+    A("- 未做刚体预紧 / 摩擦锥静力分析，也未做硅胶压缩与长期夹持力评估；前框无鼻侧支撑点时的抗下滑能力需实物测试或 FEA。")
     A("- 仅眼镜 STL 与装配 STEP 使用装配坐标（mm）；`cad/print/` 下的打印 STL 已按包围盒中心平移到原点，便于切片软件摆放。")
     A("")
 

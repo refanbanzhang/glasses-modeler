@@ -10,7 +10,7 @@ const $ = (sel) => document.querySelector(sel);
 const SCHEMES = ['E'];
 const VIEW_KEYS = ['iso', 'front', 'side', 'top', 'nose'];
 const SUBS = {
-  E: '四点支撑·颞垫＋颧骨垫',
+  E: '颞侧双垫·无鼻托',
 };
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -462,7 +462,7 @@ function tabOverview(info) {
     : `<div class="note"><b>接触件：</b>未记录皮肤接触软垫。</div>`;
   const excl = v.nose_excluded_parts || [];
   const exclHtml = excl.length
-    ? `<div class="note"><b>鼻区间隙统计说明：</b>${excl.map(esc).join('、')} 按设计贴于颧骨上缘（位于鼻部禁入包络之外），不计入鼻区最小间隙；其与头部的贴合见上，禁入包络零干涉另行校验。</div>`
+    ? `<div class="note"><b>鼻区间隙统计说明：</b>${excl.map(esc).join('、')} 按设计贴于面部（位于鼻部禁入包络之外），不计入鼻区最小间隙；其与头部的贴合见上，禁入包络零干涉另行校验。</div>`
     : '';
   const f = info.files;
   return `
@@ -554,7 +554,7 @@ function tabChecks(info) {
     <h3 class="sec">鼻部间隙与佩戴参数</h3>
     <div class="kv"><span>鼻区实际最小间隙</span><b>${v.nose_actual_mm.toFixed(2)} mm ≥ ${v.nose_required_mm} mm</b></div>
     <div class="kv"><span>最近零件</span><b>${esc(v.nose_actual_part)}</b></div>
-    ${(v.nose_excluded_parts && v.nose_excluded_parts.length) ? `<div class="kv"><span>鼻区统计排除（贴合颧骨的设计接触件）</span><b>${v.nose_excluded_parts.map(esc).join('、')}</b></div>` : ''}
+    ${(v.nose_excluded_parts && v.nose_excluded_parts.length) ? `<div class="kv"><span>鼻区统计排除（设计接触件）</span><b>${v.nose_excluded_parts.map(esc).join('、')}</b></div>` : ''}
     <div class="kv"><span>距 NO_CONTACT 包络最小距离</span><b>${v.envelope_min_mm.toFixed(2)} mm（${esc(v.envelope_min_part)}）</b></div>
     <div class="kv"><span>与禁入包络干涉数</span><b>${v.envelope_intersections}</b></div>
     <div class="kv"><span>顶点距离（瞳孔中心 → 镜片后表面）</span><b>${v.vertex_distance_mm.toFixed(2)} mm</b></div>

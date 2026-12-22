@@ -8,14 +8,6 @@ E,temple_pad_length,接触垫长度（沿镜腿）,18.0,mm,12.0,26.0,1.0,镜腿�
 E,temple_pad_height,接触垫高度,13.0,mm,9.0,18.0,0.5,镜腿接触垫
 E,temple_pad_thickness,接触垫厚度,2.6,mm,1.6,4.0,0.2,镜腿接触垫
 E,temple_pad_gap,与颞部名义间隙,0.1,mm,0.0,0.5,0.05,镜腿接触垫
-E,cheek_pad_center_x,软垫中心 X（鼻侧）,18.5,mm,17.0,23.0,0.5,颧骨软垫
-E,cheek_pad_center_z,软垫中心 Z,-6.0,mm,-14.0,2.0,0.5,颧骨软垫
-E,cheek_pad_width,软垫宽度,8.6,mm,6.0,11.0,0.2,颧骨软垫
-E,cheek_pad_height,软垫高度,19.0,mm,14.0,24.0,0.5,颧骨软垫
-E,cheek_pad_thickness,软垫厚度,3.0,mm,2.0,4.5,0.25,颧骨软垫
-E,cheek_pad_gap,与颧骨名义间隙,0.2,mm,0.0,0.5,0.05,颧骨软垫
-E,pad_arm_diameter,托臂直径,1.8,mm,1.4,2.4,0.1,弹性托臂
-E,pad_arm_root_z,托臂根部座中心 Z,-8.0,mm,-13.0,-3.0,0.5,弹性托臂
 E,front_total_width,前框总宽,142.0,mm,136.0,150.0,0.5,统一前框
 E,lens_width,镜片开口宽,52.0,mm,48.0,56.0,0.5,统一前框
 E,lens_height,镜片开口高,40.0,mm,36.0,46.0,0.5,统一前框

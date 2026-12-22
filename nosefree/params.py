@@ -1,4 +1,4 @@
-"""Parameter definitions for the NOSEFREE four-point support scheme (E).
+"""Parameter definitions for the NOSEFREE temple-pad support scheme (E).
 
 All lengths are millimetres, angles are degrees.  ``params/E.json`` is
 self-contained: it carries the shared baseline parameters plus the scheme's
@@ -18,11 +18,11 @@ PARAMS_DIR = ROOT / "params"
 SCHEMES = ("E",)
 
 MODEL_NAMES = {
-    "E": "NOSEFREE_E_FOURPOINT_SUPPORT",
+    "E": "NOSEFREE_E_TEMPLE_SUPPORT",
 }
 
 SCHEME_TITLES = {
-    "E": "四点支撑式（颞侧 + 颧骨上缘）",
+    "E": "颞侧接触垫支撑式（无鼻托）",
 }
 
 # Shared baseline.  The front frame is 142 mm overall: 132 mm of rims and
@@ -50,7 +50,7 @@ COMMON_DEFAULTS: dict[str, float] = {
 
 SCHEME_DEFAULTS: dict[str, dict[str, Any]] = {
     "E": {
-        # four-point support: temple-root pads + cheekbone pads beside the nose
+        # temple-pad support: conformal silicone pads on the inner face of the temples
         "temple_width": 4.8,
         "temple_thickness": 3.0,
         "temple_ear_drop": 23.0,
@@ -60,14 +60,6 @@ SCHEME_DEFAULTS: dict[str, dict[str, Any]] = {
         "temple_pad_height": 13.0,
         "temple_pad_thickness": 2.6,
         "temple_pad_gap": 0.1,
-        "cheek_pad_center_x": 18.5,
-        "cheek_pad_center_z": -6.0,
-        "cheek_pad_width": 8.6,
-        "cheek_pad_height": 19.0,
-        "cheek_pad_thickness": 3.0,
-        "cheek_pad_gap": 0.2,
-        "pad_arm_diameter": 1.8,
-        "pad_arm_root_z": -8.0,
     },
 }
 
@@ -92,7 +84,7 @@ PARAM_META: dict[str, tuple[Any, Any, Any, str, str, str]] = {
     "head_length": (170.0, 210.0, 1.0, "mm", "头模参考", "头长"),
     "head_height": (175.0, 215.0, 1.0, "mm", "头模参考", "头高"),
     "nasion_y": (-5.0, 12.0, 1.0, "mm", "头模参考", "鼻根深度位置"),
-    # E: four-point support
+    # E: temple-pad support
     "temple_width": (3.6, 6.2, 0.2, "mm", "镜腿", "镜腿宽度（竖向）"),
     "temple_thickness": (2.2, 4.2, 0.1, "mm", "镜腿", "镜腿厚度（横向）"),
     "temple_ear_drop": (16.0, 30.0, 1.0, "mm", "镜腿", "耳弯下垂深度"),
@@ -102,14 +94,6 @@ PARAM_META: dict[str, tuple[Any, Any, Any, str, str, str]] = {
     "temple_pad_height": (9.0, 18.0, 0.5, "mm", "镜腿接触垫", "接触垫高度"),
     "temple_pad_thickness": (1.6, 4.0, 0.2, "mm", "镜腿接触垫", "接触垫厚度"),
     "temple_pad_gap": (0.0, 0.5, 0.05, "mm", "镜腿接触垫", "与颞部名义间隙"),
-    "cheek_pad_center_x": (17.0, 23.0, 0.5, "mm", "颧骨软垫", "软垫中心 X（鼻侧）"),
-    "cheek_pad_center_z": (-14.0, 2.0, 0.5, "mm", "颧骨软垫", "软垫中心 Z"),
-    "cheek_pad_width": (6.0, 11.0, 0.2, "mm", "颧骨软垫", "软垫宽度"),
-    "cheek_pad_height": (14.0, 24.0, 0.5, "mm", "颧骨软垫", "软垫高度"),
-    "cheek_pad_thickness": (2.0, 4.5, 0.25, "mm", "颧骨软垫", "软垫厚度"),
-    "cheek_pad_gap": (0.0, 0.5, 0.05, "mm", "颧骨软垫", "与颧骨名义间隙"),
-    "pad_arm_diameter": (1.4, 2.4, 0.1, "mm", "弹性托臂", "托臂直径"),
-    "pad_arm_root_z": (-13.0, -3.0, 0.5, "mm", "弹性托臂", "托臂根部座中心 Z"),
 }
 
 SCHEME_PARAM_KEYS: dict[str, list[str]] = {
@@ -117,9 +101,6 @@ SCHEME_PARAM_KEYS: dict[str, list[str]] = {
         "temple_width", "temple_thickness", "temple_ear_drop",
         "temple_pad_center_y", "temple_pad_center_z", "temple_pad_length",
         "temple_pad_height", "temple_pad_thickness", "temple_pad_gap",
-        "cheek_pad_center_x", "cheek_pad_center_z", "cheek_pad_width",
-        "cheek_pad_height", "cheek_pad_thickness", "cheek_pad_gap",
-        "pad_arm_diameter", "pad_arm_root_z",
     ],
 }
 

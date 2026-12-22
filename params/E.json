@@ -1,7 +1,7 @@
 {
   "scheme": "E",
-  "model_name": "NOSEFREE_E_FOURPOINT_SUPPORT",
-  "title_cn": "四点支撑式（颞侧 + 颧骨上缘）",
+  "model_name": "NOSEFREE_E_TEMPLE_SUPPORT",
+  "title_cn": "颞侧接触垫支撑式（无鼻托）",
   "units": "mm / deg",
   "parameters": {
     "front_total_width": 142.0,
@@ -30,14 +30,6 @@
     "temple_pad_length": 18.0,
     "temple_pad_height": 13.0,
     "temple_pad_thickness": 2.6,
-    "temple_pad_gap": 0.1,
-    "cheek_pad_center_x": 18.5,
-    "cheek_pad_center_z": -6.0,
-    "cheek_pad_width": 8.6,
-    "cheek_pad_height": 19.0,
-    "cheek_pad_thickness": 3.0,
-    "cheek_pad_gap": 0.2,
-    "pad_arm_diameter": 1.8,
-    "pad_arm_root_z": -8.0
+    "temple_pad_gap": 0.1
   }
 }

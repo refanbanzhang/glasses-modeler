@@ -114,10 +114,8 @@ def _nose_actual(parts_mesh: dict[str, trimesh.Trimesh], head: trimesh.Trimesh,
                  nose_clearance: float, skip=None) -> dict[str, Any]:
     """Closest mesh distance to the head inside the nose bounding box.
 
-    ``skip`` may exclude parts that are *designed* to rest on the face outside
-    the nose clearance envelope (scheme E cheekbone pads and their elastic
-    arms); those are covered by the envelope-intersection and pad-contact
-    checks instead.
+    Every glasses part is counted (scheme E has no support parts beside the
+    nose).  ``skip`` is kept for generic use by other schemes.
     """
     pts, owner, excluded = [], [], []
     for pid, m in parts_mesh.items():
@@ -148,7 +146,7 @@ def _nose_actual(parts_mesh: dict[str, trimesh.Trimesh], head: trimesh.Trimesh,
 def _pad_contacts(parts_mesh: dict[str, trimesh.Trimesh], head: trimesh.Trimesh) -> list[dict[str, Any]]:
     out = []
     for pid, m in parts_mesh.items():
-        if ("CheekPad" in pid) or ("TemplePad" in pid):
+        if "TemplePad" in pid:
             _c, d, _t = trimesh.proximity.closest_point(head, m.vertices)
             out.append({"part": pid, "min_head_distance_mm": round(float(d.min()), 3),
                         "p05_head_distance_mm": round(float(np.percentile(d, 5)), 3)})
@@ -222,10 +220,7 @@ def validate_scheme(scheme: str, p: dict[str, Any] | None = None, head: trimesh.
     fbb = build.get("FRONT_FRAME").solid.BoundingBox()
     lay = frame_layout(p)
 
-    nose_actual = _nose_actual(
-        parts_mesh, head, p["nose_clearance"],
-        skip=lambda pid: ("CheekPad" in pid) or ("PadArm" in pid),
-    )
+    nose_actual = _nose_actual(parts_mesh, head, p["nose_clearance"])
     eye = _eye_distance(build, p, head, parts_mesh)
     pads = _pad_contacts(parts_mesh, head)
     conn = _connectivity(build) if with_connectivity else {"components": None, "floating_parts": [], "edges": [], "edge_count": 0}
@@ -288,8 +283,7 @@ def variant_checks(scheme: str, base: dict[str, Any], head: trimesh.Trimesh) -> 
     variants: dict[str, dict[str, Any]] = {}
     adj = {
         "E": {"nose_clearance": 5.0, "frame_tilt_deg": 2.5, "front_y": -14.5, "temple_ear_drop": 25.0,
-              "temple_pad_length": 22.0, "temple_pad_thickness": 3.0, "temple_pad_gap": 0.3,
-              "cheek_pad_thickness": 3.3, "cheek_pad_gap": 0.3, "pad_arm_diameter": 2.0},
+              "temple_pad_length": 22.0, "temple_pad_thickness": 3.0, "temple_pad_gap": 0.3},
     }[scheme]
     variants["adjustment_range"] = adj
     variants["baseline_edit"] = {

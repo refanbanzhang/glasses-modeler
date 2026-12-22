@@ -1,12 +1,12 @@
-"""Render preview sheets (PNG) for the NOSEFREE four-point support scheme (E).
+"""Render preview sheets (PNG) for the NOSEFREE temple-pad support scheme (E).
 
 Panels per scheme (2x2):
   1. front three-quarter view with the generic head ghost (context / fit)
-  2. side view with the head ghost (temple pad, cheek pad, elastic arm)
+  2. side view with the head ghost (temple pad + ear hook)
   3. front view, glasses parts only, coloured by material
   4. close-up of the nose region: head ghost + NO_CONTACT envelope (red) + rim/lens
 
-Plus a two-panel close-up of the four contact points.
+Plus a two-panel close-up: temple contact pad (left) and the clear nose side (right).
 
 Usage:
     python -m nosefree.render
@@ -128,7 +128,7 @@ def render_preview(manifest: dict) -> Path:
     _panel(ax1, [head] + prev, 10, -58, overview, "① 前 3/4 视图（含通用成人头部参考，仅作间隙检查）")
 
     ax2 = fig.add_subplot(2, 2, 2, projection="3d")
-    _panel(ax2, [head] + prev, 4, -4, overview, "② 侧视图（四点支撑：颞侧镜腿接触垫 + 颧骨软垫与弹性托臂）")
+    _panel(ax2, [head] + prev, 4, -4, overview, "② 侧视图（颞侧镜腿接触垫 + 耳弯挂耳，鼻侧无任何零件）")
 
     ax3 = fig.add_subplot(2, 2, 3, projection="3d")
     _panel(ax3, prev, 0, -90, ((-80, 80), (-34, 18), (-52, 62)), "③ 正视图（仅眼镜零件，按材质着色）")
@@ -146,7 +146,7 @@ def render_preview(manifest: dict) -> Path:
 
 
 def render_closeup(manifest: dict) -> Path:
-    """Two-panel close-up of the four contact points."""
+    """Two-panel close-up: temple contact pad and the nose side kept clear."""
     info = manifest["schemes"]["E"]
     prev = []
     prev_clear = []
@@ -167,7 +167,7 @@ def render_closeup(manifest: dict) -> Path:
 
     fig = plt.figure(figsize=(15.0, 6.6), dpi=150)
     fig.patch.set_facecolor("white")
-    fig.suptitle("E · 四点支撑特写：颞侧镜腿接触垫（左）/ 鼻侧颧骨软垫与弹性托臂 + 禁入包络（右）",
+    fig.suptitle("E · 特写：颞侧镜腿接触垫（左）/ 鼻侧悬空无零件 + 禁入包络（右）",
                  fontsize=15, fontweight="bold", y=0.975)
     ax1 = fig.add_subplot(1, 2, 1, projection="3d")
     _panel(ax1, [head] + prev, 10, 148, ((46, 68), (32, 58), (0, 20)),
@@ -175,9 +175,9 @@ def render_closeup(manifest: dict) -> Path:
     ax2 = fig.add_subplot(1, 2, 2, projection="3d")
     ax2.set_facecolor("#fff7f5")
     _panel(ax2, [head, env] + prev_clear, 10, -74, ((8, 32), (-8, 24), (-19, 12)),
-           "② 鼻侧 3/4：颧骨软垫（贴合颧骨上缘）+ 弹性托臂 + 红色 NO_CONTACT 包络")
+           "② 鼻侧 3/4：镜圈内侧无软垫 / 托臂，鼻梁区悬空（红色 NO_CONTACT 包络）")
     fig.subplots_adjust(left=0.005, right=0.995, top=0.90, bottom=0.0, wspace=0.0)
-    out = RENDERS / "E_four_point_closeup.png"
+    out = RENDERS / "E_temple_closeup.png"
     RENDERS.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=150, facecolor="white")
     plt.close(fig)

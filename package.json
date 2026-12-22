@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "无鼻托悬浮眼镜 · 四点支撑式（方案 E）参数化 CAD 工程 — 仅保留打包 viewer.html 所需的 JS 依赖",
+  "description": "无鼻托悬浮眼镜 · 颞侧接触垫支撑式（方案 E）参数化 CAD 工程 — 仅保留打包 viewer.html 所需的 JS 依赖",
   "scripts": {
     "build:viewer": "python3 -m nosefree.build_viewer"
   },
