@@ -1,0 +1,163 @@
+{
+  "schemes": {
+    "E": {
+      "scheme": "E",
+      "model_name": "NOSEFREE_E_FOURPOINT_SUPPORT",
+      "parts_expected": 13,
+      "assembly_step": {
+        "file": "cad/assemblies/NOSEFREE_E_FOURPOINT_SUPPORT.step",
+        "size_mb": 7.2,
+        "product_names": [
+          "NOSEFREE_E_FOURPOINT_SUPPORT",
+          "FRONT_FRAME",
+          "LENS_L",
+          "LENS_R",
+          "E_HingeScrew_L",
+          "E_Temple_L",
+          "E_TemplePad_L",
+          "E_PadArm_L",
+          "E_CheekPad_L",
+          "E_HingeScrew_R",
+          "E_Temple_R",
+          "E_TemplePad_R",
+          "E_PadArm_R",
+          "E_CheekPad_R"
+        ],
+        "all_parts_named": true,
+        "missing_names": [],
+        "solids_imported": 13,
+        "solids_valid": 13,
+        "solid_count_ok": true
+      },
+      "assembly_stl": {
+        "file": "cad/assemblies/NOSEFREE_E_FOURPOINT_SUPPORT_glasses_only.stl",
+        "size_mb": 8.5,
+        "triangles": 169982,
+        "bounds": {
+          "x": [
+            -76.55,
+            76.55
+          ],
+          "y": [
+            -18.31,
+            120.47
+          ],
+          "z": [
+            -23.14,
+            24.59
+          ]
+        },
+        "no_head_included": true
+      },
+      "parts": [
+        {
+          "id": "FRONT_FRAME",
+          "step_solids": 1,
+          "step_valid": true,
+          "step_kb": 990.6,
+          "stl_kb": 2334.0,
+          "print_stl_kb": 2334.0
+        },
+        {
+          "id": "LENS_L",
+          "step_solids": 1,
+          "step_valid": true,
+          "step_kb": 80.3,
+          "stl_kb": 387.1,
+          "print_stl_kb": 387.1
+        },
+        {
+          "id": "LENS_R",
+          "step_solids": 1,
+          "step_valid": true,
+          "step_kb": 80.4,
+          "stl_kb": 387.1,
+          "print_stl_kb": 387.1
+        },
+        {
+          "id": "E_HingeScrew_L",
+          "step_solids": 1,
+          "step_valid": true,
+          "step_kb": 15.5,
+          "stl_kb": 386.3,
+          "print_stl_kb": 386.3
+        },
+        {
+          "id": "E_Temple_L",
+          "step_solids": 1,
+          "step_valid": true,
+          "step_kb": 883.4,
+          "stl_kb": 388.1,
+          "print_stl_kb": 388.1
+        },
+        {
+          "id": "E_TemplePad_L",
+          "step_solids": 1,
+          "step_valid": true,
+          "step_kb": 274.6,
+          "stl_kb": 1032.8,
+          "print_stl_kb": 1008.1
+        },
+        {
+          "id": "E_PadArm_L",
+          "step_solids": 1,
+          "step_valid": true,
+          "step_kb": 1519.2,
+          "stl_kb": 648.1,
+          "print_stl_kb": 648.1
+        },
+        {
+          "id": "E_CheekPad_L",
+          "step_solids": 1,
+          "step_valid": true,
+          "step_kb": 240.5,
+          "stl_kb": 278.4,
+          "print_stl_kb": 277.6
+        },
+        {
+          "id": "E_HingeScrew_R",
+          "step_solids": 1,
+          "step_valid": true,
+          "step_kb": 17.9,
+          "stl_kb": 386.3,
+          "print_stl_kb": 386.3
+        },
+        {
+          "id": "E_Temple_R",
+          "step_solids": 1,
+          "step_valid": true,
+          "step_kb": 883.9,
+          "stl_kb": 388.1,
+          "print_stl_kb": 388.1
+        },
+        {
+          "id": "E_TemplePad_R",
+          "step_solids": 1,
+          "step_valid": true,
+          "step_kb": 274.6,
+          "stl_kb": 1032.8,
+          "print_stl_kb": 1008.1
+        },
+        {
+          "id": "E_PadArm_R",
+          "step_solids": 1,
+          "step_valid": true,
+          "step_kb": 1520.8,
+          "stl_kb": 648.1,
+          "print_stl_kb": 648.1
+        },
+        {
+          "id": "E_CheekPad_R",
+          "step_solids": 1,
+          "step_valid": true,
+          "step_kb": 240.4,
+          "stl_kb": 278.4,
+          "print_stl_kb": 277.6
+        }
+      ],
+      "parts_ok": true,
+      "ok": true
+    }
+  },
+  "all_ok": true
+}

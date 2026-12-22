@@ -1,0 +1,36 @@
+﻿方案,参数,中文名称,当前值,单位,最小,最大,步长,分组
+E,temple_width,镜腿宽度（竖向）,4.8,mm,3.6,6.2,0.2,镜腿
+E,temple_thickness,镜腿厚度（横向）,3.0,mm,2.2,4.2,0.1,镜腿
+E,temple_ear_drop,耳弯下垂深度,23.0,mm,16.0,30.0,1.0,镜腿
+E,temple_pad_center_y,接触垫中心 Y,46.0,mm,34.0,60.0,1.0,镜腿接触垫
+E,temple_pad_center_z,接触垫中心 Z,10.0,mm,2.0,18.0,0.5,镜腿接触垫
+E,temple_pad_length,接触垫长度（沿镜腿）,18.0,mm,12.0,26.0,1.0,镜腿接触垫
+E,temple_pad_height,接触垫高度,13.0,mm,9.0,18.0,0.5,镜腿接触垫
+E,temple_pad_thickness,接触垫厚度,2.6,mm,1.6,4.0,0.2,镜腿接触垫
+E,temple_pad_gap,与颞部名义间隙,0.1,mm,0.0,0.5,0.05,镜腿接触垫
+E,cheek_pad_center_x,软垫中心 X（鼻侧）,18.5,mm,17.0,23.0,0.5,颧骨软垫
+E,cheek_pad_center_z,软垫中心 Z,-6.0,mm,-14.0,2.0,0.5,颧骨软垫
+E,cheek_pad_width,软垫宽度,8.6,mm,6.0,11.0,0.2,颧骨软垫
+E,cheek_pad_height,软垫高度,19.0,mm,14.0,24.0,0.5,颧骨软垫
+E,cheek_pad_thickness,软垫厚度,3.0,mm,2.0,4.5,0.25,颧骨软垫
+E,cheek_pad_gap,与颧骨名义间隙,0.2,mm,0.0,0.5,0.05,颧骨软垫
+E,pad_arm_diameter,托臂直径,1.8,mm,1.4,2.4,0.1,弹性托臂
+E,pad_arm_root_z,托臂根部座中心 Z,-8.0,mm,-13.0,-3.0,0.5,弹性托臂
+E,front_total_width,前框总宽,142.0,mm,136.0,150.0,0.5,统一前框
+E,lens_width,镜片开口宽,52.0,mm,48.0,56.0,0.5,统一前框
+E,lens_height,镜片开口高,40.0,mm,36.0,46.0,0.5,统一前框
+E,rim_gap,两镜圈内缘间距,16.0,mm,12.0,22.0,0.5,统一前框
+E,rim_wall,镜圈壁宽,3.0,mm,2.5,4.0,0.25,统一前框
+E,frame_thickness,前框厚度,4.0,mm,3.0,5.0,0.25,统一前框
+E,lens_thickness,镜片厚度,1.5,mm,1.0,2.5,0.25,统一前框
+E,rim_corner_radius,镜圈圆角,4.5,mm,3.0,7.0,0.5,统一前框
+E,frame_fillet,前框边缘圆角,0.6,mm,0.3,1.2,0.1,统一前框
+E,hinge_z,高位铰链高度,8.0,mm,4.0,14.0,0.5,统一前框
+E,temple_length,镜腿初始长度,135.0,mm,120.0,150.0,1.0,统一前框
+E,nose_clearance,NOSE_CLEARANCE 鼻部名义最小间隙,4.0,mm,3.0,8.0,0.5,安全间隙
+E,front_y,前框基准 Y（负值靠前）,-13.5,mm,-16.0,-4.0,0.5,安全间隙
+E,frame_tilt_deg,前倾角,3.0,°,-2.0,8.0,0.5,安全间隙
+E,head_width,头宽,152.0,mm,138.0,168.0,1.0,头模参考
+E,head_length,头长,190.0,mm,170.0,210.0,1.0,头模参考
+E,head_height,头高,195.0,mm,175.0,215.0,1.0,头模参考
+E,nasion_y,鼻根深度位置,3.0,mm,-5.0,12.0,1.0,头模参考

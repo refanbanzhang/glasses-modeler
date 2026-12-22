@@ -1,0 +1,20 @@
+{
+  "name": "glasses-modeler",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "基于 Three.js 的在线眼镜三维建模器 · 无鼻托眼镜辅助装置研究平台",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "check:geometry": "node scripts/check-geometry.mjs"
+  },
+  "dependencies": {
+    "lil-gui": "^0.21.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.5"
+  }
+}

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOSEFREE · 无鼻托悬浮眼镜 · 四点支撑式（方案 E）</title>
+<style>
+:root{
+  --bg0:#0b0f15; --bg1:#131a24; --panel:rgba(17,23,32,.90); --panel2:rgba(255,255,255,.035);
+  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.18);
+  --text:#e9eef5; --muted:#93a1b3; --dim:#6b7889; --accent:#f2a65a; --accent2:#5cc8ff;
+  --ok:#5fd38d; --bad:#ff6b6b; --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;color:var(--text);background:var(--bg0);overflow:hidden;-webkit-font-smoothing:antialiased}
+#app{height:100vh;display:flex;flex-direction:column}
+button{font-family:inherit}
+
+/* ---------- top bar ---------- */
+#topbar{display:flex;align-items:center;gap:16px;padding:9px 16px;background:linear-gradient(180deg,#101722,#0c1119);border-bottom:1px solid var(--line);z-index:20;flex-wrap:wrap;flex:none}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#f2a65a,#d9752e);color:#1a1208;font-weight:800;display:grid;place-items:center;font-size:18px;letter-spacing:-.5px;flex:none}
+.brand h1{font-size:15px;margin:0;letter-spacing:.5px;font-weight:700;white-space:nowrap}
+.brand h1 span{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px;letter-spacing:0}
+.brand p{margin:1px 0 0;font-size:11px;color:var(--dim);white-space:nowrap}
+#tabs{display:flex;gap:8px;flex:1;justify-content:center;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+#tabs::-webkit-scrollbar{display:none}
+.tab{display:flex;align-items:center;gap:9px;padding:6px 13px 6px 7px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);cursor:pointer;transition:all .16s ease;text-align:left;flex:none}
+.tab:hover{background:rgba(255,255,255,.075);border-color:var(--line2);transform:translateY(-1px)}
+.tab .badge{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:15px;background:rgba(255,255,255,.08);color:var(--text);transition:all .16s;flex:none}
+.tab .t-name{font-size:12.5px;font-weight:600;line-height:1.2;white-space:nowrap}
+.tab .t-sub{font-size:10.5px;color:var(--dim);line-height:1.25;white-space:nowrap}
+.tab.active{border-color:var(--accent);background:linear-gradient(180deg,rgba(242,166,90,.22),rgba(242,166,90,.07));box-shadow:0 0 0 1px rgba(242,166,90,.22),0 6px 18px -8px rgba(242,166,90,.5)}
+.tab.active .badge{background:var(--accent);color:#1b1206}
+.tab.active .t-sub{color:#dcb58c}
+.top-actions{display:flex;align-items:center;gap:10px;flex:none;margin-left:auto}
+.kbd-hint{font-size:11px;color:var(--dim);white-space:nowrap}
+kbd{font-family:ui-monospace,Menlo,monospace;font-size:10px;padding:1px 5px;border-radius:4px;background:#1b2431;border:1px solid var(--line2);color:#b8c6d8}
+.ghost-btn{font-size:12px;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:9px;padding:6px 11px;cursor:pointer;white-space:nowrap;transition:all .14s}
+.ghost-btn:hover{color:var(--text);border-color:var(--line2);background:rgba(255,255,255,.08)}
+.ghost-btn.on{color:#1b1206;background:var(--accent);border-color:var(--accent);font-weight:600}
+
+/* ---------- stage ---------- */
+#stage{position:relative;flex:1;min-height:0;background:radial-gradient(1200px 720px at 42% 36%, #1e2a3a 0%, #131b26 46%, #0a0e14 100%);overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+
+/* ---------- toolbar ---------- */
+#toolbar{position:absolute;left:calc((100% - var(--shift, 0px)) / 2);bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:7px 10px;background:rgba(15,20,28,.88);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(14px);box-shadow:0 10px 30px -12px rgba(0,0,0,.75);z-index:12;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}
+#toolbar::-webkit-scrollbar{display:none}
+.tb-group{display:flex;gap:3px}
+.tb-btn{font-size:12px;color:var(--muted);background:transparent;border:1px solid transparent;border-radius:9px;padding:6px 10px;cursor:pointer;white-space:nowrap;transition:all .14s}
+.tb-btn:hover{color:var(--text);background:rgba(255,255,255,.07)}
+.tb-btn.active{color:#1b1206;background:var(--accent);font-weight:600}
+.tb-btn.toggle.on{color:#bfe6ff;background:rgba(92,200,255,.15);border-color:rgba(92,200,255,.36)}
+.tb-btn.toggle.on.warm{color:#ffd7ae;background:rgba(242,166,90,.16);border-color:rgba(242,166,90,.42)}
+.tb-sep{width:1px;height:20px;background:var(--line);flex:none}
+.tb-explode{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap;padding:0 2px}
+.tb-explode input{width:84px;accent-color:var(--accent);cursor:pointer}
+.tb-explode output{width:34px;text-align:right;font-variant-numeric:tabular-nums;color:var(--text);font-size:11.5px}
+
+/* ---------- side panel ---------- */
+#panel{position:absolute;top:12px;right:12px;bottom:72px;width:min(392px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);backdrop-filter:blur(16px);box-shadow:0 18px 50px -18px rgba(0,0,0,.85);display:flex;flex-direction:column;z-index:14;transition:transform .22s ease,opacity .22s ease;overflow:hidden}
+#panel:not(.open){transform:translateX(calc(100% + 26px));opacity:0;pointer-events:none}
+.panel-head{display:flex;justify-content:space-between;gap:10px;padding:13px 14px 10px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.04),transparent);flex:none}
+.tag{display:inline-block;font-size:10.5px;letter-spacing:.6px;color:var(--accent);border:1px solid rgba(242,166,90,.4);background:rgba(242,166,90,.1);padding:2px 7px;border-radius:6px;margin-bottom:6px}
+.panel-head h2{font-size:17px;margin:0 0 3px;line-height:1.25}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;color:var(--dim);word-break:break-all}
+.icon-btn{background:transparent;border:1px solid var(--line);color:var(--muted);width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:16px;line-height:1;flex:none;padding:0}
+.icon-btn:hover{color:var(--text);border-color:var(--line2);background:rgba(255,255,255,.06)}
+.panel-tabs{display:flex;gap:2px;padding:7px 10px 0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;flex:none}
+.panel-tabs::-webkit-scrollbar{display:none}
+.panel-tabs button{background:transparent;border:none;border-bottom:2px solid transparent;color:var(--muted);font-size:12.5px;padding:7px 9px 8px;cursor:pointer;white-space:nowrap;border-radius:6px 6px 0 0}
+.panel-tabs button:hover{color:var(--text)}
+.panel-tabs button.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.panel-tabs button span{font-size:10px;color:var(--dim);margin-left:2px}
+.panel-body{flex:1;overflow-y:auto;padding:12px 14px 16px;font-size:12.5px;line-height:1.55;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+.panel-foot{padding:7px 14px;border-top:1px solid var(--line);font-size:10.5px;color:var(--dim);text-align:center;flex:none}
+
+/* ---------- panel content ---------- */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:2px 0 12px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.stat .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text);line-height:1.25}
+.stat .v small{font-size:10.5px;font-weight:400;color:var(--muted);margin-left:2px}
+.stat .k{font-size:10.5px;color:var(--dim);margin-top:1px}
+.stat.ok .v{color:var(--ok)}
+h3.sec{font-size:11px;letter-spacing:1.2px;color:var(--dim);margin:14px 0 7px;font-weight:600;display:flex;align-items:center;gap:8px}
+h3.sec:first-child{margin-top:2px}
+h3.sec::after{content:"";flex:1;height:1px;background:var(--line)}
+.feat{margin:0;padding:0;list-style:none}
+.feat li{position:relative;padding-left:14px;margin-bottom:5px;color:#cfd8e3;font-size:12px}
+.feat li::before{content:"";position:absolute;left:2px;top:7px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.note{color:var(--muted);font-size:11.5px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-top:8px;line-height:1.55}
+code.mono-inline{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#cfe0f2;background:rgba(255,255,255,.07);padding:1px 4px;border-radius:4px}
+.filelist{display:flex;flex-direction:column;gap:5px}
+.filelist div{display:flex;gap:8px;align-items:baseline;font-size:11px;color:var(--muted)}
+.filelist b{color:#c8d3df;font-weight:500;flex:none;width:72px}
+.filelist span{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#9fb3c8;word-break:break-all}
+.plist{display:flex;flex-direction:column;gap:5px}
+.prow{display:flex;gap:9px;padding:7px 8px;border:1px solid transparent;border-radius:9px;cursor:pointer;background:rgba(255,255,255,.025);transition:all .12s}
+.prow:hover{background:rgba(255,255,255,.065);border-color:var(--line2)}
+.prow.sel{background:rgba(242,166,90,.13);border-color:rgba(242,166,90,.55)}
+.dot{width:11px;height:11px;border-radius:3px;margin-top:4px;flex:none;border:1px solid rgba(255,255,255,.28)}
+.prow .pn{font-weight:600;font-size:12.5px;color:var(--text)}
+.prow .pi{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:var(--dim);margin-left:6px}
+.prow .pm{font-size:10.5px;color:var(--muted);margin-top:1px}
+.prow .pnote{font-size:10.5px;color:var(--dim);margin-top:2px;line-height:1.45}
+.ptable{width:100%;border-collapse:collapse;font-size:11.5px}
+.ptable th{text-align:left;color:var(--dim);font-weight:500;font-size:10.5px;padding:4px;border-bottom:1px solid var(--line)}
+.ptable td{padding:5px 4px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}
+.ptable td.k{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#9fb3c8;word-break:break-all}
+.ptable td.v{font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ptable td.r{color:var(--dim);font-size:10.5px;white-space:nowrap}
+.ptable .lbl{color:#cfd8e3}
+.rel{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:9px;padding:8px 9px;margin-bottom:6px}
+.rel .rt{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:3px}
+.rel .rn{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:#cfe0f2}
+.rel .arrow{color:var(--accent);font-weight:700}
+.chip{font-size:10px;padding:1px 6px;border-radius:5px;background:rgba(92,200,255,.13);color:#a9dcff;border:1px solid rgba(92,200,255,.25);white-space:nowrap}
+.chip.fixed{background:rgba(255,255,255,.06);color:#b9c6d6;border-color:var(--line2)}
+.chip.contact{background:rgba(242,166,90,.14);color:#ffd2a3;border-color:rgba(242,166,90,.35)}
+.rel .rr{font-size:10.5px;color:var(--accent);margin-left:auto;white-space:nowrap}
+.rel .rd{font-size:11px;color:var(--muted);line-height:1.45}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:12px}
+.chk .ic{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:700;flex:none;margin-top:2px}
+.chk .ic.ok{background:rgba(95,211,141,.16);color:var(--ok);border:1px solid rgba(95,211,141,.4)}
+.chk .ic.bad{background:rgba(255,107,107,.16);color:var(--bad);border:1px solid rgba(255,107,107,.4)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:11.5px;border-bottom:1px solid rgba(255,255,255,.05)}
+.kv span{color:var(--muted)} .kv b{font-weight:600;color:#dfe7f0;text-align:right}
+
+/* ---------- tooltip / loading ---------- */
+#tooltip{position:absolute;left:0;top:0;pointer-events:none;z-index:30;background:rgba(10,14,20,.94);border:1px solid rgba(242,166,90,.5);border-radius:8px;padding:5px 9px;font-size:11.5px;opacity:0;transition:opacity .1s;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#tooltip b{color:var(--accent)}
+#tooltip small{color:var(--dim);font-family:ui-monospace,Menlo,monospace;font-size:10px;display:block;margin-top:1px}
+#loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0b0f15;z-index:40;transition:opacity .35s;color:var(--muted);font-size:12.5px}
+#loading.hide{opacity:0;pointer-events:none}
+.spinner{width:34px;height:34px;border:3px solid rgba(255,255,255,.12);border-top-color:var(--accent);border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#fatal{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:30px;z-index:50;background:#0b0f15;color:#ffb1a6;font-size:13px;line-height:1.7}
+
+@media (max-width: 1240px){
+  .brand p{display:none} .kbd-hint{display:none}
+  .tab .t-sub{display:none} .tab{padding:6px 11px 6px 6px}
+}
+@media (max-width: 880px){
+  #topbar{gap:8px;padding:8px 10px} .brand-text{display:none}
+  #tabs{justify-content:flex-start}
+  #panel{top:8px;right:8px;bottom:66px}
+  #toolbar{bottom:10px;padding:6px 8px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand">
+      <div class="logo">N</div>
+      <div class="brand-text">
+        <h1>NOSEFREE <span>四点支撑式无鼻托眼镜</span></h1>
+        <p>无鼻托 · 颞侧接触垫 + 颧骨上缘软垫 · 参数化概念模型</p>
+      </div>
+    </div>
+    <nav id="tabs" aria-label="方案切换"></nav>
+    <div class="top-actions">
+      <span class="kbd-hint"><kbd>H</kbd> 头部 · <kbd>E</kbd> 包络 · <kbd>L</kbd> 镜片 · <kbd>R</kbd> 复位</span>
+      <button id="panelToggle" class="ghost-btn on" title="显示 / 隐藏信息面板">信息面板</button>
+    </div>
+  </header>
+  <main id="stage">
+    <canvas id="c"></canvas>
+    <div id="toolbar">
+      <div class="tb-group" id="viewBtns">
+        <button class="tb-btn active" data-view="iso">立体</button>
+        <button class="tb-btn" data-view="front">正面</button>
+        <button class="tb-btn" data-view="side">侧面</button>
+        <button class="tb-btn" data-view="top">俯视</button>
+        <button class="tb-btn" data-view="nose">鼻部特写</button>
+      </div>
+      <div class="tb-sep"></div>
+      <div class="tb-group">
+        <button id="tgHead" class="tb-btn toggle on" title="快捷键 H">头部参考</button>
+        <button id="tgEnv" class="tb-btn toggle on warm" title="快捷键 E">禁入包络</button>
+        <button id="tgLens" class="tb-btn toggle on" title="快捷键 L">镜片</button>
+        <button id="tgRotate" class="tb-btn toggle" title="快捷键 空格">自动旋转</button>
+      </div>
+      <div class="tb-sep"></div>
+      <label class="tb-explode" title="拖动查看独立零件"><span>分解</span><input id="explode" type="range" min="0" max="100" step="1" value="0"><output id="explodeVal">0%</output></label>
+    </div>
+    <aside id="panel" class="open">
+      <div class="panel-head">
+        <div>
+          <span class="tag" id="pTag">方案 E</span>
+          <h2 id="pTitle">—</h2>
+          <div class="mono" id="pModel">—</div>
+        </div>
+        <button id="panelClose" class="icon-btn" title="收起面板">×</button>
+      </div>
+      <div class="panel-tabs" id="panelTabs">
+        <button data-tab="overview" class="active">概览</button>
+        <button data-tab="parts">零件<span id="pPartCount"></span></button>
+        <button data-tab="params">参数</button>
+        <button data-tab="relations">装配</button>
+        <button data-tab="checks">校验</button>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+      <div class="panel-foot">拖动旋转 · 滚轮缩放 · 右键平移 · 悬停查看零件 · 点击高亮</div>
+    </aside>
+    <div id="tooltip"></div>
+    <div id="loading"><div class="spinner"></div><p>正在加载四点支撑眼镜几何数据…</p></div>
+    <div id="fatal"></div>
+  </main>
+</div>
+<script id="nosefree-data" type="application/octet-stream">__VIEWER_DATA__</script>
+<script>/*__VIEWER_BUNDLE__*/</script>
+</body>
+</html>

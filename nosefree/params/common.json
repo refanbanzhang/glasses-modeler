@@ -1,0 +1,24 @@
+{
+  "description": "统一建模基准（params/E.json 中已包含这些参数）",
+  "units": "mm / deg",
+  "parameters": {
+    "front_total_width": 142.0,
+    "lens_width": 52.0,
+    "lens_height": 40.0,
+    "rim_gap": 16.0,
+    "rim_wall": 3.0,
+    "frame_thickness": 4.0,
+    "lens_thickness": 1.5,
+    "rim_corner_radius": 4.5,
+    "frame_fillet": 0.6,
+    "hinge_z": 8.0,
+    "temple_length": 135.0,
+    "nose_clearance": 4.0,
+    "front_y": -13.5,
+    "frame_tilt_deg": 3.0,
+    "head_width": 152.0,
+    "head_length": 190.0,
+    "head_height": 195.0,
+    "nasion_y": 3.0
+  }
+}

@@ -1,0 +1,632 @@
+{
+  "schemes": {
+    "E": {
+      "scheme": "E",
+      "model_name": "NOSEFREE_E_FOURPOINT_SUPPORT",
+      "title_cn": "四点支撑式（颞侧 + 颧骨上缘）",
+      "part_count": 13,
+      "parts": [
+        {
+          "id": "FRONT_FRAME",
+          "name_cn": "无鼻托前框",
+          "name_en": "Front frame (rims + floating upper bridge + hinge pillars)",
+          "group": "前框",
+          "material": "frame",
+          "role": "part",
+          "note": "整体 142 mm；左右开口 52×40；两镜圈内缘间距 16；中梁仅上拱连接，不下延；含左右高位铰链侧柱。",
+          "valid": true,
+          "solids": 1,
+          "volume_mm3": 11270.3,
+          "bbox": {
+            "x": [
+              -71.01,
+              71.01
+            ],
+            "y": [
+              -18.32,
+              -7.9
+            ],
+            "z": [
+              -23.15,
+              24.59
+            ]
+          }
+        },
+        {
+          "id": "LENS_L",
+          "name_cn": "左镜片",
+          "name_en": "L lens (52x40 nominal aperture)",
+          "group": "镜片",
+          "material": "lens",
+          "role": "lens",
+          "note": "等厚概念镜片，与镜圈留 0.15 mm 装配间隙；可独立更换。",
+          "valid": true,
+          "solids": 1,
+          "volume_mm3": 6102.0,
+          "bbox": {
+            "x": [
+              11.14,
+              62.86
+            ],
+            "y": [
+              -15.61,
+              -10.55
+            ],
+            "z": [
+              -19.88,
+              19.9
+            ]
+          }
+        },
+        {
+          "id": "LENS_R",
+          "name_cn": "右镜片",
+          "name_en": "R lens (52x40 nominal aperture)",
+          "group": "镜片",
+          "material": "lens",
+          "role": "lens",
+          "note": "等厚概念镜片，与镜圈留 0.15 mm 装配间隙；可独立更换。",
+          "valid": true,
+          "solids": 1,
+          "volume_mm3": 6102.0,
+          "bbox": {
+            "x": [
+              -62.86,
+              -11.14
+            ],
+            "y": [
+              -15.61,
+              -10.55
+            ],
+            "z": [
+              -19.88,
+              19.9
+            ]
+          }
+        },
+        {
+          "id": "E_HingeScrew_L",
+          "name_cn": "左铰链螺钉",
+          "name_en": "L temple hinge screw",
+          "group": "镜腿",
+          "material": "lock",
+          "role": "fastener",
+          "note": "从镜腿根部外侧旋入前框高位铰链侧柱，锁紧镜腿并作为内折铰链轴。",
+          "valid": true,
+          "solids": 1,
+          "volume_mm3": 100.0,
+          "bbox": {
+            "x": [
+              70.5,
+              76.55
+            ],
+            "y": [
+              -15.01,
+              -9.0
+            ],
+            "z": [
+              5.08,
+              11.08
+            ]
+          }
+        },
+        {
+          "id": "E_Temple_L",
+          "name_cn": "左镜腿",
+          "name_en": "L temple (lofted along temporal / ear path)",
+          "group": "镜腿",
+          "material": "temple",
+          "role": "part",
+          "note": "沿“颞部—耳上—耳后”空间曲线放样的圆角矩形截面镜腿，内侧模压出贴合颞部曲面的软垫定位座；末端为圆角耳弯；根部带铰链座。",
+          "valid": true,
+          "solids": 1,
+          "volume_mm3": 3344.4,
+          "bbox": {
+            "x": [
+              54.94,
+              74.11
+            ],
+            "y": [
+              -17.82,
+              120.93
+            ],
+            "z": [
+              -15.98,
+              21.77
+            ]
+          }
+        },
+        {
+          "id": "E_TemplePad_L",
+          "name_cn": "左镜腿接触垫",
+          "name_en": "L temple-root contact pad",
+          "group": "四点接触垫",
+          "material": "grip",
+          "role": "pad",
+          "note": "第 1 支撑点（左侧）：贴于镜腿内侧定位座，18×13×2.6 mm 硅胶长条垫，皮肤侧接触面按头部实测颞部曲面放样（名义间隙 0.10 mm）；可独立拆换。",
+          "valid": true,
+          "solids": 1,
+          "volume_mm3": 427.5,
+          "bbox": {
+            "x": [
+              54.58,
+              60.8
+            ],
+            "y": [
+              36.94,
+              55.07
+            ],
+            "z": [
+              3.02,
+              16.98
+            ]
+          }
+        },
+        {
+          "id": "E_PadArm_L",
+          "name_cn": "左弹性托臂",
+          "name_en": "L elastic wire arm + root plate + pad boss",
+          "group": "颧骨支撑",
+          "material": "temple",
+          "role": "part",
+          "note": "根部座固定于镜圈内侧背面（X≈11, Z≈-8）；Ø1.8 mm 弹性丝沿鼻侧向后上方弯至颧骨上缘，末端圆台凸台与软垫背面嵌合。",
+          "valid": true,
+          "solids": 1,
+          "volume_mm3": 130.8,
+          "bbox": {
+            "x": [
+              9.2,
+              20.94
+            ],
+            "y": [
+              -9.21,
+              12.64
+            ],
+            "z": [
+              -11.34,
+              -3.7
+            ]
+          }
+        },
+        {
+          "id": "E_CheekPad_L",
+          "name_cn": "左颧骨软垫",
+          "name_en": "L cheekbone pad (oval, cheek-conforming)",
+          "group": "四点接触垫",
+          "material": "grip",
+          "role": "pad",
+          "note": "第 3 支撑点（左侧）：8.6×19.0 mm 竖椭圆硅胶垫，最大厚度 3.0 mm，接触面按头部实测颧骨曲面放样，置于鼻侧颧骨上缘（X≈18.5, Z≈-6.0），名义间隙 0.20 mm；可拆换。",
+          "valid": true,
+          "solids": 1,
+          "volume_mm3": 271.7,
+          "bbox": {
+            "x": [
+              14.13,
+              22.83
+            ],
+            "y": [
+              10.17,
+              17.02
+            ],
+            "z": [
+              -15.57,
+              3.57
+            ]
+          }
+        },
+        {
+          "id": "E_HingeScrew_R",
+          "name_cn": "右铰链螺钉",
+          "name_en": "R temple hinge screw",
+          "group": "镜腿",
+          "material": "lock",
+          "role": "fastener",
+          "note": "从镜腿根部外侧旋入前框高位铰链侧柱，锁紧镜腿并作为内折铰链轴。",
+          "valid": true,
+          "solids": 1,
+          "volume_mm3": 100.0,
+          "bbox": {
+            "x": [
+              -76.55,
+              -70.5
+            ],
+            "y": [
+              -15.01,
+              -9.0
+            ],
+            "z": [
+              5.08,
+              11.08
+            ]
+          }
+        },
+        {
+          "id": "E_Temple_R",
+          "name_cn": "右镜腿",
+          "name_en": "R temple (lofted along temporal / ear path)",
+          "group": "镜腿",
+          "material": "temple",
+          "role": "part",
+          "note": "沿“颞部—耳上—耳后”空间曲线放样的圆角矩形截面镜腿，内侧模压出贴合颞部曲面的软垫定位座；末端为圆角耳弯；根部带铰链座。",
+          "valid": true,
+          "solids": 1,
+          "volume_mm3": 3344.4,
+          "bbox": {
+            "x": [
+              -74.11,
+              -54.94
+            ],
+            "y": [
+              -17.82,
+              120.93
+            ],
+            "z": [
+              -15.98,
+              21.77
+            ]
+          }
+        },
+        {
+          "id": "E_TemplePad_R",
+          "name_cn": "右镜腿接触垫",
+          "name_en": "R temple-root contact pad",
+          "group": "四点接触垫",
+          "material": "grip",
+          "role": "pad",
+          "note": "第 2 支撑点（右侧）：贴于镜腿内侧定位座，18×13×2.6 mm 硅胶长条垫，皮肤侧接触面按头部实测颞部曲面放样（名义间隙 0.10 mm）；可独立拆换。",
+          "valid": true,
+          "solids": 1,
+          "volume_mm3": 427.5,
+          "bbox": {
+            "x": [
+              -60.8,
+              -54.58
+            ],
+            "y": [
+              36.94,
+              55.07
+            ],
+            "z": [
+              3.02,
+              16.98
+            ]
+          }
+        },
+        {
+          "id": "E_PadArm_R",
+          "name_cn": "右弹性托臂",
+          "name_en": "R elastic wire arm + root plate + pad boss",
+          "group": "颧骨支撑",
+          "material": "temple",
+          "role": "part",
+          "note": "根部座固定于镜圈内侧背面（X≈-11, Z≈-8）；Ø1.8 mm 弹性丝沿鼻侧向后上方弯至颧骨上缘，末端圆台凸台与软垫背面嵌合。",
+          "valid": true,
+          "solids": 1,
+          "volume_mm3": 130.8,
+          "bbox": {
+            "x": [
+              -20.94,
+              -9.2
+            ],
+            "y": [
+              -9.21,
+              12.64
+            ],
+            "z": [
+              -11.34,
+              -3.7
+            ]
+          }
+        },
+        {
+          "id": "E_CheekPad_R",
+          "name_cn": "右颧骨软垫",
+          "name_en": "R cheekbone pad (oval, cheek-conforming)",
+          "group": "四点接触垫",
+          "material": "grip",
+          "role": "pad",
+          "note": "第 4 支撑点（右侧）：8.6×19.0 mm 竖椭圆硅胶垫，最大厚度 3.0 mm，接触面按头部实测颧骨曲面放样，置于鼻侧颧骨上缘（X≈-18.5, Z≈-6.0），名义间隙 0.20 mm；可拆换。",
+          "valid": true,
+          "solids": 1,
+          "volume_mm3": 271.7,
+          "bbox": {
+            "x": [
+              -22.83,
+              -14.13
+            ],
+            "y": [
+              10.17,
+              17.02
+            ],
+            "z": [
+              -15.57,
+              3.57
+            ]
+          }
+        }
+      ],
+      "frame": {
+        "core_width_mm": 142.0,
+        "bbox": {
+          "x": [
+            -71.01,
+            71.01
+          ],
+          "y": [
+            -18.32,
+            -7.9
+          ],
+          "z": [
+            -23.15,
+            24.59
+          ]
+        },
+        "lens_opening_mm": [
+          52.0,
+          40.0
+        ],
+        "rim_gap_mm": 16.0,
+        "rim_wall_mm": 3.0,
+        "frame_thickness_mm": 4.0,
+        "hinge_z_mm": 8.0,
+        "front_y_mm": -13.5,
+        "frame_tilt_deg": 3.0,
+        "pantoscopic_tilt_ok": true
+      },
+      "nose": {
+        "nose_clearance_required_mm": 4.0,
+        "actual_min_distance_mm": 4.103,
+        "actual_min_part": "FRONT_FRAME",
+        "actual_point": [
+          9.5,
+          -8.35,
+          -19.63
+        ],
+        "excluded_parts": [
+          "E_CheekPad_L",
+          "E_CheekPad_R",
+          "E_PadArm_L",
+          "E_PadArm_R"
+        ],
+        "envelope_intersections": [],
+        "envelope_min_distance_mm": 0.842,
+        "envelope_min_part": "E_CheekPad_R"
+      },
+      "eye": {
+        "eye_surface_y_mm": 20.66,
+        "lens_back_y_mm": -11.58,
+        "vertex_distance_mm": 32.23,
+        "note": "瞳孔中心 (X=37, Z=0) 处角膜表面至镜片后表面的 Y 向距离"
+      },
+      "pad_contacts": [
+        {
+          "part": "E_TemplePad_L",
+          "min_head_distance_mm": 0.042,
+          "p05_head_distance_mm": 0.082
+        },
+        {
+          "part": "E_CheekPad_L",
+          "min_head_distance_mm": 0.001,
+          "p05_head_distance_mm": 0.091
+        },
+        {
+          "part": "E_TemplePad_R",
+          "min_head_distance_mm": 0.125,
+          "p05_head_distance_mm": 0.137
+        },
+        {
+          "part": "E_CheekPad_R",
+          "min_head_distance_mm": 0.0,
+          "p05_head_distance_mm": 0.045
+        }
+      ],
+      "symmetry": {
+        "pairs": [
+          {
+            "left": "LENS_L",
+            "right": "LENS_R",
+            "bbox_mirror_error_mm": 0.0,
+            "volume_diff_pct": 0.0,
+            "ok": true
+          },
+          {
+            "left": "E_HingeScrew_L",
+            "right": "E_HingeScrew_R",
+            "bbox_mirror_error_mm": 0.0,
+            "volume_diff_pct": 0.0,
+            "ok": true
+          },
+          {
+            "left": "E_Temple_L",
+            "right": "E_Temple_R",
+            "bbox_mirror_error_mm": 0.0,
+            "volume_diff_pct": 0.0,
+            "ok": true
+          },
+          {
+            "left": "E_TemplePad_L",
+            "right": "E_TemplePad_R",
+            "bbox_mirror_error_mm": 0.0,
+            "volume_diff_pct": 0.0,
+            "ok": true
+          },
+          {
+            "left": "E_PadArm_L",
+            "right": "E_PadArm_R",
+            "bbox_mirror_error_mm": 0.0,
+            "volume_diff_pct": 0.0,
+            "ok": true
+          },
+          {
+            "left": "E_CheekPad_L",
+            "right": "E_CheekPad_R",
+            "bbox_mirror_error_mm": 0.0,
+            "volume_diff_pct": 0.0,
+            "ok": true
+          }
+        ],
+        "all_pairs_ok": true,
+        "frame_x_symmetric": true
+      },
+      "connectivity": {
+        "components": 1,
+        "floating_parts": [],
+        "edge_count": 14
+      },
+      "checks": {
+        "all_parts_valid_single_solid": true,
+        "no_nose_envelope_intersection": true,
+        "actual_nose_clearance_ok": true,
+        "no_floating_parts": true,
+        "left_right_symmetric": true,
+        "frame_core_width_142": true,
+        "lens_opening_52x40": true,
+        "rim_gap_16": true,
+        "hinge_upper_third": true
+      },
+      "all_checks_ok": true,
+      "features": [
+        "四点支撑：左右镜腿根部接触垫（颞侧，支撑点①②）+ 左右鼻侧颧骨软垫（支撑点③④），全部位于鼻部禁入包络之外",
+        "取消传统鼻托与鼻梁接触；中梁只在上部连接左右镜圈，鼻梁、鼻翼、鼻尖区域完全悬空",
+        "镜腿接触垫 18×13×2.6 mm 长条硅胶垫，枕形厚度轮廓，皮肤侧按参考头部实测颞部曲面放样，嵌于镜腿内侧保形定位座（间隙 0.10 mm）",
+        "颧骨软垫 8.6×19.0 mm 竖椭圆、最大厚 3.0 mm，水平切片按参考头部实测颧骨曲面放样（间隙 0.20 mm）",
+        "Ø1.8 mm 弹性托臂自镜圈内侧背面引出，沿鼻侧向后上方弯至颧骨上缘，末端凸台与软垫嵌合（可拆换）",
+        "镜腿沿“颞部—耳上—耳后”空间曲线放样（圆角矩形截面），保留常规耳弯挂耳；根部经铰链螺钉与高位侧柱连接",
+        "四个支撑点均为独立硅胶软垫分件，无鼻梁夹持、无鼻托钢丝，可单独更换"
+      ],
+      "relations": [
+        {
+          "a": "E_Temple_L",
+          "b": "FRONT_FRAME",
+          "type": "revolute",
+          "axis": "Z",
+          "range_deg": [
+            0,
+            95
+          ],
+          "note": "镜腿根部铰链座与高位侧柱由铰链螺钉连接，可内折 0–95°（模型为展开态）"
+        },
+        {
+          "a": "E_TemplePad_L",
+          "b": "E_Temple_L",
+          "type": "fixed",
+          "note": "接触垫嵌入镜腿内侧保形定位座（背面与定位座嵌合 0.10 mm），可拆换"
+        },
+        {
+          "a": "E_TemplePad_L",
+          "b": "REF_HEAD",
+          "type": "contact",
+          "note": "支撑点①：贴合左侧颞部皮肤（Y≈46, Z≈10），承担左右限位与防侧摆"
+        },
+        {
+          "a": "E_PadArm_L",
+          "b": "FRONT_FRAME",
+          "type": "fixed",
+          "note": "托臂根部座贴合镜圈内侧背面并嵌入定位（X≈±11, Z≈-8），不接触鼻梁"
+        },
+        {
+          "a": "E_CheekPad_L",
+          "b": "E_PadArm_L",
+          "type": "fixed",
+          "note": "软垫背面与托臂末端圆台凸台嵌合，可拆换"
+        },
+        {
+          "a": "E_CheekPad_L",
+          "b": "REF_HEAD",
+          "type": "contact",
+          "note": "支撑点③：贴合鼻侧颧骨上缘（X≈18.5, Z≈-6.0），位于鼻部禁入包络之外，承担竖向承重"
+        },
+        {
+          "a": "E_Temple_R",
+          "b": "FRONT_FRAME",
+          "type": "revolute",
+          "axis": "Z",
+          "range_deg": [
+            0,
+            95
+          ],
+          "note": "镜腿根部铰链座与高位侧柱由铰链螺钉连接，可内折 0–95°（模型为展开态）"
+        },
+        {
+          "a": "E_TemplePad_R",
+          "b": "E_Temple_R",
+          "type": "fixed",
+          "note": "接触垫嵌入镜腿内侧保形定位座（背面与定位座嵌合 0.10 mm），可拆换"
+        },
+        {
+          "a": "E_TemplePad_R",
+          "b": "REF_HEAD",
+          "type": "contact",
+          "note": "支撑点②：贴合右侧颞部皮肤（Y≈46, Z≈10），承担左右限位与防侧摆"
+        },
+        {
+          "a": "E_PadArm_R",
+          "b": "FRONT_FRAME",
+          "type": "fixed",
+          "note": "托臂根部座贴合镜圈内侧背面并嵌入定位（X≈±11, Z≈-8），不接触鼻梁"
+        },
+        {
+          "a": "E_CheekPad_R",
+          "b": "E_PadArm_R",
+          "type": "fixed",
+          "note": "软垫背面与托臂末端圆台凸台嵌合，可拆换"
+        },
+        {
+          "a": "E_CheekPad_R",
+          "b": "REF_HEAD",
+          "type": "contact",
+          "note": "支撑点④：贴合鼻侧颧骨上缘（X≈-18.5, Z≈-6.0），位于鼻部禁入包络之外，承担竖向承重"
+        }
+      ],
+      "warnings": [],
+      "variants": {
+        "variants": {
+          "adjustment_range": {
+            "overrides": {
+              "nose_clearance": 5.0,
+              "frame_tilt_deg": 2.5,
+              "front_y": -14.5,
+              "temple_ear_drop": 25.0,
+              "temple_pad_length": 22.0,
+              "temple_pad_thickness": 3.0,
+              "temple_pad_gap": 0.3,
+              "cheek_pad_thickness": 3.3,
+              "cheek_pad_gap": 0.3,
+              "pad_arm_diameter": 2.0
+            },
+            "part_count": 13,
+            "invalid_parts": [],
+            "envelope_intersections": [],
+            "actual_nose_clearance_mm": 5.419,
+            "nose_clearance_required_mm": 5.0,
+            "ok": true,
+            "seconds": 8.1
+          },
+          "baseline_edit": {
+            "overrides": {
+              "lens_width": 50.0,
+              "lens_height": 42.0,
+              "rim_wall": 3.2,
+              "frame_thickness": 4.2,
+              "rim_gap": 18.0,
+              "temple_length": 138.0,
+              "nose_clearance": 4.0,
+              "frame_tilt_deg": 2.0,
+              "front_y": -15.0
+            },
+            "part_count": 13,
+            "invalid_parts": [],
+            "envelope_intersections": [],
+            "actual_nose_clearance_mm": 5.286,
+            "nose_clearance_required_mm": 4.0,
+            "ok": true,
+            "seconds": 7.8
+          }
+        },
+        "all_ok": true
+      }
+    }
+  },
+  "generated_at": "2026-12-22 16:35:08",
+  "all_ok": true
+}
