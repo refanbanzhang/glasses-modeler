@@ -23,7 +23,7 @@ import trimesh
 
 from .params import COMMON_DEFAULTS, ROOT
 
-HEAD_GLB = ROOT.parent / "src" / "assets" / "male-head-base-mesh.glb"
+HEAD_GLB = ROOT / "assets" / "male-head-base-mesh.glb"
 
 # Measured source-mesh calibration (glTF units, +Z is the face direction).
 SOURCE_WIDTH = 1.086663

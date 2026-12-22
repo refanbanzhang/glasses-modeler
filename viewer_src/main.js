@@ -486,7 +486,7 @@ function tabOverview(info) {
       <div><b>BOM</b><span>${esc(f.bom_csv)}</span></div>
       <div><b>参数文件</b><span>${esc(f.params_json)}</span></div>
     </div>
-    <div class="note">改参数：编辑 <code class="mono-inline">${esc(f.params_json)}</code> 的 <code class="mono-inline">parameters</code> 字段，然后在 <code class="mono-inline">nosefree/</code> 下运行 <code class="mono-inline">python3 -m nosefree.generate</code>，再运行 <code class="mono-inline">python3 -m nosefree.build_viewer</code> 重建本页。</div>
+    <div class="note">改参数：编辑 <code class="mono-inline">${esc(f.params_json)}</code> 的 <code class="mono-inline">parameters</code> 字段，然后在仓库根目录运行 <code class="mono-inline">python3 -m nosefree.generate</code>，再运行 <code class="mono-inline">python3 -m nosefree.build_viewer</code> 重建本页。</div>
   `;
 }
 

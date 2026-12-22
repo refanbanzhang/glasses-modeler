@@ -4617,7 +4617,7 @@ void main() {
       <div><b>BOM</b><span>${Q(c.bom_csv)}</span></div>
       <div><b>参数文件</b><span>${Q(c.params_json)}</span></div>
     </div>
-    <div class="note">改参数：编辑 <code class="mono-inline">${Q(c.params_json)}</code> 的 <code class="mono-inline">parameters</code> 字段，然后在 <code class="mono-inline">nosefree/</code> 下运行 <code class="mono-inline">python3 -m nosefree.generate</code>，再运行 <code class="mono-inline">python3 -m nosefree.build_viewer</code> 重建本页。</div>
+    <div class="note">改参数：编辑 <code class="mono-inline">${Q(c.params_json)}</code> 的 <code class="mono-inline">parameters</code> 字段，然后在仓库根目录运行 <code class="mono-inline">python3 -m nosefree.generate</code>，再运行 <code class="mono-inline">python3 -m nosefree.build_viewer</code> 重建本页。</div>
   `}function ab(e){return`<div class="note" style="margin-top:0">点击列表或 3D 中的零件可高亮；拖动底部“分解”滑块可查看独立零件装配关系。</div><div class="plist" style="margin-top:8px">${e.parts.map(e=>{let t=`#`+e.color.map(e=>Math.round(e*255).toString(16).padStart(2,`0`)).join(``);return`<div class="prow${$.selectedPart===e.id?` sel`:``}" data-id="${Q(e.id)}">
       <span class="dot" style="background:${t};${e.role===`lens`?`opacity:.65`:``}"></span>
       <div>

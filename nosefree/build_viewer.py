@@ -1,4 +1,4 @@
-"""Build the self-contained interactive viewer ``nosefree/viewer.html``.
+"""Build the self-contained interactive viewer ``viewer.html``.
 
 Pipeline:
   1. rebuild scheme E with CadQuery and tessellate every part at preview quality
@@ -35,7 +35,7 @@ from .schemes import BUILDERS
 
 SRC = ROOT / "viewer_src"
 OUT = ROOT / "viewer.html"
-REPO = ROOT.parent
+REPO = ROOT
 
 CHECK_LABELS = {
     "all_parts_valid_single_solid": "全部零件为有效单一实体",

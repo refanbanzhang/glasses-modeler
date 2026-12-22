@@ -1,20 +1,16 @@
 {
-  "name": "glasses-modeler",
+  "name": "nosefree",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "基于 Three.js 的在线眼镜三维建模器 · 无鼻托眼镜辅助装置研究平台",
+  "description": "无鼻托悬浮眼镜 · 四点支撑式（方案 E）参数化 CAD 工程 — 仅保留打包 viewer.html 所需的 JS 依赖",
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
-    "build": "vite build",
-    "preview": "vite preview --host 127.0.0.1",
-    "check:geometry": "node scripts/check-geometry.mjs"
+    "build:viewer": "python3 -m nosefree.build_viewer"
   },
   "dependencies": {
-    "lil-gui": "^0.21.0",
     "three": "^0.188.0"
   },
   "devDependencies": {
-    "vite": "^8.4.5"
+    "rolldown": "^1.5.1"
   }
 }

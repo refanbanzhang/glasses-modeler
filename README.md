@@ -1,235 +1,237 @@
-# LUMEN STUDIO · 眼镜三维建模工坊
+# NOSEFREE — 无鼻托悬浮眼镜 · 四点支撑式（方案 E）
 
-基于 Three.js 的浏览器端眼镜参数化三维建模器。**第一阶段**交付一副结构完整、尺寸真实的「标准成人矩形全框眼镜」——每个零件独立建模、独立管理、可实时调参、可整体或单件导出 STL / GLB；同时内置**头部佩戴模型**（`male-head-base-mesh.glb`），用于在真实头型上直观评估镜框、鼻托与镜腿的佩戴贴合度；并为**第二阶段**「无鼻托辅助承重装置」预留了零件树节点、材质与装配接口。
+本仓库是一套 **Python 参数化 B-rep CAD 工程**（CadQuery / OpenCASCADE）。
+方案 E 以四点接触替代传统鼻托：左右镜腿根部内侧的**颞侧接触垫**、左右鼻侧颧骨上缘的**竖椭圆软垫**（由细弹性托臂自镜圈内侧背面引出）共同承托整副眼镜，鼻梁 / 鼻翼 / 鼻尖完全悬空。输出包括：**整体装配体 STEP、独立零件 STEP / STL、可直接打印的居中零件 STL、BOM 表、参数表、校验报告与预览图**。所有尺寸都由 `params/E.json` 驱动，修改 JSON 后重新运行一条命令即可重建全部几何并自动复核鼻部间隙。
 
-> 最终目标：持续迭代的在线眼镜三维设计平台，从传统眼镜出发，研发完全不接触鼻梁的承重结构，并输出可用于 3D 打印与实体测试的模型。
+![E 预览](renders/E_NOSEFREE_E_FOURPOINT_SUPPORT_preview.png)
 
----
+## 1. 交付物速览
 
-## 快速开始
+| 方案 | 名称 | 模型名 | 零件数 | 整体装配 STEP（仅眼镜零件） | 仅眼镜 STL | 预览 | 校验 |
+|---|---|---|---|---|---|---|---|
+| E | 四点支撑式（颞侧 + 颧骨上缘） | `NOSEFREE_E_FOURPOINT_SUPPORT` | 13 | [`cad/assemblies/NOSEFREE_E_FOURPOINT_SUPPORT.step`](cad/assemblies/NOSEFREE_E_FOURPOINT_SUPPORT.step) | [`cad/assemblies/NOSEFREE_E_FOURPOINT_SUPPORT_glasses_only.stl`](cad/assemblies/NOSEFREE_E_FOURPOINT_SUPPORT_glasses_only.stl) | [预览图](renders/E_NOSEFREE_E_FOURPOINT_SUPPORT_preview.png) | 全部通过 |
 
-环境要求：Node.js ≥ 20（开发时使用 v22），npm。
+- 装配 STEP **只包含眼镜零件**，不包含头部模型；头部与鼻部禁入区作为独立参考层放在 `cad/reference/`。
+- 每个零件同时提供三种文件：`cad/parts/E/{id}.step`（装配坐标 B-rep）、`cad/parts/E/{id}.stl`（装配坐标网格，供装配预览/3D 打印拼装）、`cad/print/E/{id}.stl`（按包围盒中心移到原点的独立打印件）。
+- 另有一份 BOM（`reports/BOM_E_*.csv`）和参数表（`reports/parameters_E.csv`，UTF-8-SIG，可直接用 Excel 打开）。
+- **交互式 3D 查看器**：[`viewer.html`](viewer.html) 是单文件离线网页（three.js + 全部零件网格数据内联），双击即可在浏览器中旋转 / 缩放 / 分解模型、悬停查看零件、切换装配关系与校验页；由 `python3 -m nosefree.build_viewer` 生成，详见 4.1 节。
+
+## 2. 目录结构
+
+```text
+.
+├── nosefree/                  # Python 包（建模源码）
+│   ├── params.py              # 统一基准 + 方案 E 默认参数 + 参数元数据（范围/单位/中文名）
+│   ├── head_ref.py            # 头部参考网格归一化 + NO_CONTACT 鼻部禁入包络（由真实头部网格射线求交生成）
+│   ├── geometry.py            # 通用几何工具（圆角盒、长圆槽、螺钉、旋转、镜像等）
+│   ├── frame.py               # 共用前框：双镜圈 + 上拱中梁 + 镜片 + 高位铰链柱
+│   ├── fourpoint.py           # 方案 E：四点支撑（颞侧镜腿接触垫 + 鼻侧颧骨软垫 + 弹性托臂，软垫按头部实测曲面放样）
+│   ├── model.py               # 方案统一装配模型（零件 / 颜色 / 装配关系 / 文件路径 → manifest）
+│   ├── schemes.py             # 方案入口 build_e + NOSE_CLEARANCE 自动补偿
+│   ├── validation.py          # 几何/鼻部间隙/顶点距离/软垫贴合/对称/连通/参数变体校验
+│   ├── generate.py            # 导出 STEP/STL/BOM/参数表/manifest
+│   ├── verify_exports.py      # 回读导出的 STEP/STL 复核
+│   ├── render.py              # matplotlib 预览图（含头部参考与禁入包络）
+│   ├── report.py              # 由 manifest/validation 生成本文档
+│   └── build_viewer.py        # 打包零件网格 + three.js → 单文件 viewer.html
+├── assets/                    # 头部参考网格原始 GLB（male-head-base-mesh.glb）
+├── viewer.html                # 单文件离线交互式 3D 查看器（直接双击打开）
+├── viewer_src/                # 查看器源码：main.js（three.js 场景/面板逻辑）+ template.html（界面骨架）
+├── params/                    # 可编辑参数（E.json；common.json 为基准说明）
+├── cad/
+│   ├── assemblies/            # 整体装配 STEP + 仅眼镜 STL
+│   ├── parts/E/               # 每件 STEP + 装配坐标 STL
+│   ├── print/E/               # 每件居中打印 STL
+│   └── reference/             # 参考层：头部网格 STL、NO_CONTACT 包络 STEP/STL（不进入眼镜导出）
+├── reports/                   # validation.json / exports_check.json / BOM / 参数表
+├── renders/                   # 预览图 PNG
+├── package.json               # 仅打包 viewer.html 所需（three + rolldown）
+└── manifest.json              # 全量机器可读清单（参数、零件、颜色、装配关系、文件路径）
+```
+
+## 3. 统一建模基准与坐标系
+
+坐标系：**X = 佩戴者左右（+X 为佩戴者左侧）**，**Y = 指向面部（+Y 朝脸，镜框位于 −Y 一侧）**，**Z = 向上**；瞳孔线 Z = 0，镜框在 X/Z 上居中。所有尺寸单位 mm，角度单位 °。
+
+镜框布局由 `front_total_width = 142`、`lens_width = 52`、`rim_gap = 16`、`rim_wall = 3` 推导：镜圈内缘 x = ±8，镜片开口内/外缘 x = ±11 / ±63，镜圈外缘 x = ±66，镜片中心 x = ±37，外侧铰链端块 66→71（宽 5），镜框总宽 142；镜圈外高 46（镜片开口 40 + 上下壁 3×2）。镜片厚 1.5，与开口留 0.15 mm 径向间隙；中梁**仅在上部**以弧形连接左右镜圈，没有任何向下延伸的鼻梁 / 鼻托结构。
+
+统一基准参数（`params/E.json` 完整包含这些键）：
+
+| 分组 | 参数键 | 中文名 | 默认值 | 建议范围 | 步长 | 单位 |
+|---|---|---|---|---|---|---|
+| 统一前框 | `front_total_width` | 前框总宽 | 142.0 | 136.0 ~ 150.0 | 0.5 | mm |
+| 统一前框 | `lens_width` | 镜片开口宽 | 52.0 | 48.0 ~ 56.0 | 0.5 | mm |
+| 统一前框 | `lens_height` | 镜片开口高 | 40.0 | 36.0 ~ 46.0 | 0.5 | mm |
+| 统一前框 | `rim_gap` | 两镜圈内缘间距 | 16.0 | 12.0 ~ 22.0 | 0.5 | mm |
+| 统一前框 | `rim_wall` | 镜圈壁宽 | 3.0 | 2.5 ~ 4.0 | 0.25 | mm |
+| 统一前框 | `frame_thickness` | 前框厚度 | 4.0 | 3.0 ~ 5.0 | 0.25 | mm |
+| 统一前框 | `lens_thickness` | 镜片厚度 | 1.5 | 1.0 ~ 2.5 | 0.25 | mm |
+| 统一前框 | `rim_corner_radius` | 镜圈圆角 | 4.5 | 3.0 ~ 7.0 | 0.5 | mm |
+| 统一前框 | `frame_fillet` | 前框边缘圆角 | 0.6 | 0.3 ~ 1.2 | 0.1 | mm |
+| 统一前框 | `hinge_z` | 高位铰链高度 | 8.0 | 4.0 ~ 14.0 | 0.5 | mm |
+| 统一前框 | `temple_length` | 镜腿初始长度 | 135.0 | 120.0 ~ 150.0 | 1.0 | mm |
+| 安全间隙 | `nose_clearance` | NOSE_CLEARANCE 鼻部名义最小间隙 | 4.0 | 3.0 ~ 8.0 | 0.5 | mm |
+| 安全间隙 | `front_y` | 前框基准 Y（负值靠前） | -13.5 | -16.0 ~ -4.0 | 0.5 | mm |
+| 安全间隙 | `frame_tilt_deg` | 前倾角 | 3.0 | -2.0 ~ 8.0 | 0.5 | ° |
+| 头模参考 | `head_width` | 头宽 | 152.0 | 138.0 ~ 168.0 | 1.0 | mm |
+| 头模参考 | `head_length` | 头长 | 190.0 | 170.0 ~ 210.0 | 1.0 | mm |
+| 头模参考 | `head_height` | 头高 | 195.0 | 175.0 ~ 215.0 | 1.0 | mm |
+| 头模参考 | `nasion_y` | 鼻根深度位置 | 3.0 | -5.0 ~ 12.0 | 1.0 | mm |
+
+- **NOSE_CLEARANCE = 4 mm**：鼻梁 / 鼻翼 / 鼻尖表面的禁入区。禁入包络 `REF_NO_CONTACT_nose_envelope` 由 `male-head-base-mesh.glb` 归一化后的真实头部网格在 11 个高度层上射线求交取表面点，再沿表面法线向外偏移 `nose_clearance` 放样成封闭实体。`schemes.py` 中的 `_effective()` 会在 `nose_clearance > 4` 时自动把前框平面再前移相应差值，保证调大间隙后仍满足名义间隙。
+- **头部参考**：`assets/male-head-base-mesh.glb` 按 `head_width / head_length / head_height / nasion_y` 归一化到成人头型（12093 顶点 / 19854 三角面，非封闭网格），只用于间隙、贴合和顶点距离检查；`REF_HEAD_generic_adult.stl` 与禁入包络放在独立参考层，**不进入任何眼镜 STEP / STL 导出**。
+- **镜框前倾（pantoscopic tilt）**：默认 3°，绕 (front_y, hinge_z) 的 X 轴旋转；方案 E 前框基准平面 `front_y = −13.5`，保证实际网格最小鼻部间隙 ≥ 4 mm（见第 5 节）。
+
+## 4. 参数化修改与重建流程
 
 ```bash
-cd glasses-modeler
-npm install
-npm run dev            # 启动开发服务器 → http://127.0.0.1:5173
+python3 -m nosefree.generate          # 读取 params/E.json → 重建并导出 STEP/STL/BOM/manifest
+python3 -m nosefree.validation        # 全量校验 → reports/validation.json
+python3 -m nosefree.verify_exports    # 回读 STEP/STL 复核 → reports/exports_check.json
+python3 -m nosefree.render            # 预览图 → renders/
+python3 -m nosefree.report            # 重新生成本文档
+python3 -m nosefree.build_viewer      # 重建网格并打包 → viewer.html
 ```
 
-| 脚本 | 说明 |
-| --- | --- |
-| `npm run dev` | Vite 开发服务器（HMR） |
-| `npm run build` | 生产构建，产物位于 `dist/`（相对路径，可直接静态托管） |
-| `npm run preview` | 本地预览生产构建 |
-| `npm run check:geometry` | Node 端几何自检：默认与多组边界参数下，逐件校验闭合性、三角面数与体积 |
+- `params/E.json` 的 `parameters` 字段可直接手改；`generate` **不会覆盖已存在的 JSON**（只在缺失时写默认值），因此改完保存后重跑 `generate` 即得到新模型。每个键的中文名、建议范围和分组见 `reports/parameters_E.csv`。
+- 依赖：Python 3.13、CadQuery 2.8.0（OCP 7.9.3.1.1 / OpenCASCADE）、trimesh、numpy、scipy、rtree、matplotlib。重建 `viewer.html` 另需 Node.js 18+（在仓库根目录 `npm install` 安装 `three` 与 `rolldown`）。
+- 校验脚本的 `variants` 会额外做两组参数变体重建（调整范围变体 + 基准尺寸变体），确认参数真实驱动几何而非冻结网格。
 
----
+### 4.1 交互式模型查看器（`viewer.html`）
 
-## 功能一览
+`viewer.html` 是一个**完全自包含的离线单文件**：three.js 渲染代码（rolldown 打包为 IIFE）、全部零件网格、头部参考网格与 NO_CONTACT 包络全部内联在 HTML 里，不依赖服务器或网络，双击用本地浏览器打开即可（Chrome / Edge / Safari 16+，需支持 WebGL 与 `DecompressionStream`）。
 
-### 三维视口
-- 左键旋转、滚轮缩放（向光标缩放）、右键平移；带阻尼与自动居中。
-- 视角预设：**正面 / 侧面 / 俯视 / 45° 透视**。正、侧、俯采用 3.5° 极小视场角近似正交投影，避免透视收缩造成镜腿"投影"到镜片里；45° 使用 30° 透视。
-- 自动居中（`F` 或工具栏按钮）按**当前可见零件**的包围盒重新取景（佩戴模式下包含头部模型），并扣除顶部模型卡片、底部工具栏占用的安全区，模型不会被浮层遮挡。
-- 地面阴影、10 mm 网格、坐标轴可分别开关；佩戴模式下地面、网格与坐标轴自动下沉到胸像颈部底面。
-- **佩戴模式**：工具栏「佩戴」按钮一键显示 / 隐藏头部模型并自动重新取景；默认开启，头部模型不参与导出。
-- 选中零件以橙色描边高亮（OutlinePass），并可挂载 TransformControls 进行移动（`W`）/ 旋转（`E`）。
+**操作说明**
 
-### 左侧 · 尺寸参数面板
-基于 lil-gui，修改即实时重建对应几何体；`恢复默认尺寸` 一键回到参考值。全部长度为毫米、角度为度，**1 Three.js 单位 = 1 mm**。
+- 底部工具栏：视角 `立体 / 正面 / 侧面 / 俯视 / 鼻部特写`；开关 `头部参考`（`H`，半透明头模）、`禁入包络`（`E`，红色 NO_CONTACT 鼻部禁入区）、`镜片`（`L`）、`自动旋转`（空格）；`分解` 滑块把零件沿径向散开并等比缩小整副装配以保持全景（`R` 复位并回到立体视角）。地址栏哈希可直接深链到视角，如 `viewer.html#side`（或 `#E,side`）。
+- 左键拖动旋转、滚轮缩放、右键平移；悬停零件显示名称 / 编号 / 材质提示并高亮，单击选中并自动切换到信息面板「零件」页定位到该行，`Esc` 取消选中。
+- 右侧信息面板可收起（「信息面板」按钮）；五个页签：**概览**（零件数、鼻区最小间隙、顶点距离、校验通过项、设计要点、软垫贴合、导出文件路径）、**零件**（逐件中文名 / 编号 / 分组 / 材质 / 体积 / 说明，点击高亮）、**参数**（方案专属参数 + 统一基准参数的当前值 / 范围 / 单位）、**装配**（全部装配关系：转动副 / 固定 / 接触，含轴向与行程）、**校验**（9 项检查、鼻部间隙明细、参数变体、导出回读复核）。
 
-| 分组 | 参数 | 默认值 | 范围 | 说明 |
-| --- | --- | --- | --- | --- |
-| 镜框 | 单侧镜框宽度 `lensWidth` | 52 mm | 44–62 | 镜圈内沿净宽 |
-| | 镜框高度 `lensHeight` | 38 mm | 28–52 | 镜圈内沿净高 |
-| | 镜框边宽 `rimWidth` | 4.5 mm | 2.5–7 | 镜圈圈壁宽度 |
-| | 镜框厚度 `frameThickness` | 2.5 mm | 1.8–5 | 沿 Z 方向的真实厚度 |
-| | 圆角半径 `cornerRadius` | 8 mm | 4–14 | 外轮廓圆角 |
-| 镜片 | 镜片厚度 `lensThickness` | 1.5 mm | 0.8–3 | 同时驱动镜片透射厚度 |
-| 中梁 | 中梁宽度 `bridgeWidth` | 18 mm | 12–26 | 两镜圈之间的净距 |
-| | 中梁高度 `bridgeHeight` | 5.2 mm | 3.5–8 | |
-| | 中梁厚度 `bridgeThickness` | 3.4 mm | 2.5–5 | |
-| 镜腿 | 镜腿长度 `templeLength` | 140 mm | 120–155 | 铰链至腿尖 |
-| | 镜腿宽度 `templeWidth` | 4.2 mm | 2.8–6 | |
-| | 镜腿厚度 `templeThickness` | 3 mm | 2.2–5 | |
-| | 耳弯角度 `earBendAngle` | 32° | 10–65 | 腿尖向下弯曲角度 |
-| | 内收角度 `templeInwardAngle` | 1° | 0–8 | 镜腿向后内收 |
-| | 开合角度 `templeFoldAngle` | 0° | 0–110 | 绕铰链轴线折叠 |
-| 鼻托 | 鼻托缩放 `nosePadScale` | 1.0× | 0.7–1.3 | 鼻托垫整体缩放 |
-| 头部模型 | 头宽（耳外宽）`headWidth` | 152 mm | 138–168 | 头部模型 X 方向总宽（耳外缘） |
-| | 头长（前后径）`headLength` | 190 mm | 170–210 | 鼻尖至后脑的总深 |
-| | 头高（颏顶距）`headHeight` | 195 mm | 175–215 | 下巴底至头顶；含颈部总高约 265 mm |
+**数据与重建**
 
-默认参数下整副眼镜外形约 **147.9 × 47.0 × 142.6 mm**（宽 × 高 × 深），13 个实体网格、19,020 个三角面；头部佩戴模型为 1 个带贴图的网格（19,854 个三角面），含颈部整体约 **152 × 265 × 190 mm**。
+- 页面数据来自 `manifest.json`（零件、颜色、参数、装配关系、文件路径）、`reports/validation.json`、`reports/exports_check.json` 与 `params/E.json`，由 `python3 -m nosefree.build_viewer` 重新执行 CadQuery 建模、以 0.30 mm / 0.40 rad 的容差三角化，顶点用 uint16 量化后与 JSON 头部一起 gzip 压缩并 base64 内联；js 包由仓库根目录 `node_modules/.bin/rolldown` 生成。
+- 查看器是**只读展示**：改参数仍需按上面的流程重跑 `generate → validation → verify_exports → render → report → build_viewer`，查看器不提供在线改参或导出 STL/STEP；导出文件请使用 `cad/` 与 `reports/` 下的静态产物。
 
-### 右侧 · 零件管理
-- **零件树**：逐件显示 / 隐藏（父节点隐藏时子节点呈"祖先隐藏"态）、点击选中、颜色色板、树内直接切换显隐。
-- **属性检查器**：选中零件后可改颜色（色板 + HEX）、透明度（0–100%）、位置（X/Y/Z，mm）、旋转（X/Y/Z，°），以及「重置变换」。位置与旋转是**相对参数化基准的用户偏移**：调参重建几何后偏移仍保留，重置只清除偏移。
-- 占位节点（第二阶段）显示方案说明，可显隐、可选中查看，但不可单独导出。
+## 5. 方案 E 详述（零件清单 / 可调参数 / 装配关系）
 
-零件树层级（与界面一致）：
+### 方案 E · 四点支撑式（颞侧 + 颧骨上缘）（`NOSEFREE_E_FOURPOINT_SUPPORT`）
 
-```
-Glasses 整副眼镜
-├─ LeftFrame 左镜框
-│  ├─ Lens 镜片
-│  ├─ FrameGeometry 镜框圈
-│  └─ Hinge 铰链
-├─ RightFrame 右镜框
-│  ├─ Lens 镜片
-│  ├─ FrameGeometry 镜框圈
-│  └─ Hinge 铰链
-├─ Bridge 中梁
-├─ LeftTemple 左镜腿
-├─ RightTemple 右镜腿
-├─ NosePads 鼻托组
-│  ├─ LeftNosePad 左鼻托 ─ Pad 鼻托垫 / Arm 托叶梗
-│  └─ RightNosePad 右鼻托 ─ Pad 鼻托垫 / Arm 托叶梗
-└─ SupportSystem 无鼻托支撑（第二阶段，接口预留）
-   ├─ ForeheadSupport 额头支撑（方案 A）
-   ├─ EarSupport 耳部支撑（方案 B）
-   └─ HeadStrap 头部固定带（方案 C）
-```
+![E 预览](renders/E_NOSEFREE_E_FOURPOINT_SUPPORT_preview.png)
 
-### 导出（右上角「导出模型」）
-- 仅导出眼镜零件；头部佩戴模型仅用于视口内的佩戴参考，**不参与任何格式的导出**。
-- **范围**：整体模型（保留装配坐标，各零件为独立节点/独立壳体）或当前选中零件（变换到自身局部坐标并把包围盒中心移到原点，便于单独打印）。
-- **格式**：
-  - `GLB`：glTF 2.0 二进制。保留层级、名称（`LeftTemple` / `LeftTempleMesh` / `LeftTempleMaterial`）、PBR 材质、镜片半透明（`alphaMode: BLEND` + `KHR_materials_transmission`），适合保存与预览。
-  - `STL`：二进制 STL，仅实体几何。逐三角面写入法线，每个零件为独立闭合壳体，适合 3D 打印与切片。
-- 导出仅包含**当前可见**的零件，弹窗内实时显示网格数、三角面数、包围盒尺寸与闭合性校验结果（例如 `13/13 个零件为闭合实体`）。
-- 文件名：`glasses-full.glb` / `glasses-LeftTemple.stl` 等。
+![E 四点支撑特写](renders/E_four_point_closeup.png)
 
-### 快捷键
-`W` 移动 · `E` 旋转 · `F` 自动居中 · `1`–`4` 切换视角 · `Esc` 取消选中。
+**设计要点**
 
----
+- 四点支撑：左右镜腿根部接触垫（颞侧，支撑点①②）+ 左右鼻侧颧骨软垫（支撑点③④），全部位于鼻部禁入包络之外
+- 取消传统鼻托与鼻梁接触；中梁只在上部连接左右镜圈，鼻梁、鼻翼、鼻尖区域完全悬空
+- 镜腿接触垫 18×13×2.6 mm 长条硅胶垫，枕形厚度轮廓，皮肤侧按参考头部实测颞部曲面放样，嵌于镜腿内侧保形定位座（间隙 0.10 mm）
+- 颧骨软垫 8.6×19.0 mm 竖椭圆、最大厚 3.0 mm，水平切片按参考头部实测颧骨曲面放样（间隙 0.20 mm）
+- Ø1.8 mm 弹性托臂自镜圈内侧背面引出，沿鼻侧向后上方弯至颧骨上缘，末端凸台与软垫嵌合（可拆换）
+- 镜腿沿“颞部—耳上—耳后”空间曲线放样（圆角矩形截面），保留常规耳弯挂耳；根部经铰链螺钉与高位侧柱连接
+- 四个支撑点均为独立硅胶软垫分件，无鼻梁夹持、无鼻托钢丝，可单独更换
 
-## 目录结构
+**零件清单（共 13 件，全部为有效单一实体）**
 
-```
-glasses-modeler/
-├─ index.html                    界面骨架（三栏布局、弹窗、图标挂载点）
-├─ vite.config.js
-├─ scripts/
-│  └─ check-geometry.mjs         Node 端闭合性自检（含边界参数组合）
-└─ src/
-   ├─ main.js                    应用装配：渲染器、光照、头部模型加载、选中/拾取、导出弹窗、快捷键
-   ├─ style.css                  设计系统与全部界面样式
-   ├─ assets/
-   │  └─ male-head-base-mesh.glb 头部佩戴模型（含漫反射 / 法线贴图）
-   ├─ config/
-   │  └─ parameters.js           集中建模参数、分组范围、computeLayout 布局计算
-   ├─ components/
-   │  ├─ Component.js            所有可管理节点的基类（Group + 独立 Mesh + 外观/偏移）
-   │  ├─ head/
-   │  │  └─ HeadModel.js         头部佩戴模型：GLTFLoader 加载、归一化对齐与参数缩放
-   │  ├─ glasses/
-   │  │  ├─ Glasses.js           根节点：零件树、rebuild、可见包围盒
-   │  │  ├─ Frame.js             镜框圈（带倒角补偿的圆角环挤出）
-   │  │  ├─ Lens.js              镜片（独立圆角薄板）
-   │  │  ├─ Bridge.js            中梁（圆角块，两端嵌入镜圈）
-   │  │  ├─ Hinge.js             铰链（铰链座 + 芯轴 + 三节链节 + 螺钉，合并为单一闭合体）
-   │  │  ├─ Temple.js            镜腿（参数化中心线扫掠：直段 + 耳弯圆弧 + 超椭圆截面）
-   │  │  └─ NosePad.js           鼻托垫 + 托叶梗（球面压扁 + 平行输运管）
-   │  └─ support/
-   │     ├─ ForeheadSupport.js   方案 A 占位（第二阶段）
-   │     ├─ EarSupport.js        方案 B 占位
-   │     └─ HeadStrap.js         方案 C 占位
-   ├─ controls/
-   │  ├─ CameraControls.js       OrbitControls 封装、视角预设、居中补间、网格/坐标轴/地面
-   │  └─ TransformControls.js    TransformControls 封装（与 OrbitControls 互斥、写回偏移）
-   ├─ panels/
-   │  ├─ ParameterPanel.js       lil-gui 参数面板
-   │  └─ ComponentPanel.js       零件树 + 属性检查器
-   ├─ exporters/
-   │  ├─ exportUtils.js          子树克隆、可见性过滤、居中、统计
-   │  ├─ STLExporter.js          二进制 STL
-   │  └─ GLTFExporter.js         GLB
-   ├─ ui/
-   │  └─ icons.js                内联 SVG 图标
-   └─ utils/
-      ├─ geometry.js             圆角路径、挤出、扫掠、管体、闭合性校验
-      └─ materials.js            材质模板与外观应用
-```
+| # | 零件编号 | 中文名称 | 分组 | 材质 | 体积 mm³ | 说明 |
+|---|---|---|---|---|---|---|
+| 1 | `FRONT_FRAME` | 无鼻托前框 | 前框 | 前框 · 深空蓝醋酸板材 | 11270 | 整体 142 mm；左右开口 52×40；两镜圈内缘间距 16；中梁仅上拱连接，不下延；含左右高位铰链侧柱。 |
+| 2 | `LENS_L` | 左镜片 | 镜片 | 镜片 · 浅蓝透明 PC | 6102 | 等厚概念镜片，与镜圈留 0.15 mm 装配间隙；可独立更换。 |
+| 3 | `LENS_R` | 右镜片 | 镜片 | 镜片 · 浅蓝透明 PC | 6102 | 等厚概念镜片，与镜圈留 0.15 mm 装配间隙；可独立更换。 |
+| 4 | `E_HingeScrew_L` | 左铰链螺钉 | 镜腿 | 锁紧件 · 阳极橙 | 100 | 从镜腿根部外侧旋入前框高位铰链侧柱，锁紧镜腿并作为内折铰链轴。 |
+| 5 | `E_Temple_L` | 左镜腿 | 镜腿 | 承力梁/侧臂 · 钛合金 | 3344 | 沿“颞部—耳上—耳后”空间曲线放样的圆角矩形截面镜腿，内侧模压出贴合颞部曲面的软垫定位座；末端为圆角耳弯；根部带铰链座。 |
+| 6 | `E_TemplePad_L` | 左镜腿接触垫 | 四点接触垫 | 接触垫 · 亲肤硅胶 | 428 | 第 1 支撑点（左侧）：贴于镜腿内侧定位座，18×13×2.6 mm 硅胶长条垫，皮肤侧接触面按头部实测颞部曲面放样（名义间隙 0.10 mm）；可独立拆换。 |
+| 7 | `E_PadArm_L` | 左弹性托臂 | 颧骨支撑 | 承力梁/侧臂 · 钛合金 | 131 | 根部座固定于镜圈内侧背面（X≈11, Z≈-8）；Ø1.8 mm 弹性丝沿鼻侧向后上方弯至颧骨上缘，末端圆台凸台与软垫背面嵌合。 |
+| 8 | `E_CheekPad_L` | 左颧骨软垫 | 四点接触垫 | 接触垫 · 亲肤硅胶 | 272 | 第 3 支撑点（左侧）：8.6×19.0 mm 竖椭圆硅胶垫，最大厚度 3.0 mm，接触面按头部实测颧骨曲面放样，置于鼻侧颧骨上缘（X≈18.5, Z≈-6.0），名义间隙 0.20 mm；可拆换。 |
+| 9 | `E_HingeScrew_R` | 右铰链螺钉 | 镜腿 | 锁紧件 · 阳极橙 | 100 | 从镜腿根部外侧旋入前框高位铰链侧柱，锁紧镜腿并作为内折铰链轴。 |
+| 10 | `E_Temple_R` | 右镜腿 | 镜腿 | 承力梁/侧臂 · 钛合金 | 3344 | 沿“颞部—耳上—耳后”空间曲线放样的圆角矩形截面镜腿，内侧模压出贴合颞部曲面的软垫定位座；末端为圆角耳弯；根部带铰链座。 |
+| 11 | `E_TemplePad_R` | 右镜腿接触垫 | 四点接触垫 | 接触垫 · 亲肤硅胶 | 428 | 第 2 支撑点（右侧）：贴于镜腿内侧定位座，18×13×2.6 mm 硅胶长条垫，皮肤侧接触面按头部实测颞部曲面放样（名义间隙 0.10 mm）；可独立拆换。 |
+| 12 | `E_PadArm_R` | 右弹性托臂 | 颧骨支撑 | 承力梁/侧臂 · 钛合金 | 131 | 根部座固定于镜圈内侧背面（X≈-11, Z≈-8）；Ø1.8 mm 弹性丝沿鼻侧向后上方弯至颧骨上缘，末端圆台凸台与软垫背面嵌合。 |
+| 13 | `E_CheekPad_R` | 右颧骨软垫 | 四点接触垫 | 接触垫 · 亲肤硅胶 | 272 | 第 4 支撑点（右侧）：8.6×19.0 mm 竖椭圆硅胶垫，最大厚度 3.0 mm，接触面按头部实测颧骨曲面放样，置于鼻侧颧骨上缘（X≈-18.5, Z≈-6.0），名义间隙 0.20 mm；可拆换。 |
 
----
+BOM：`reports/BOM_E_NOSEFREE_E_FOURPOINT_SUPPORT.csv`；每件 STEP/STL：`cad/parts/E/`；居中打印 STL：`cad/print/E/`。
 
-## 几何约定与精度
+**主要可调参数（当前值 / 建议范围）**
 
-- **单位**：1 单位 = 1 mm；场景 Y 轴向上，X 轴向右，镜片朝 +Z，镜腿向 −Z 延伸。`LeftFrame` 位于 +X（从正面看是佩戴者的左侧）。左右零件由同一套建模函数通过 `side = ±1` 生成，天然对称。
-- **零件独立**：整副眼镜不是单个 Geometry。每个实体零件拥有自己的 `BufferGeometry` 与独立材质实例（`MeshPhysicalMaterial` 醋酸板材、透射镜片、金属铰链、硅胶鼻托），可单独换色、调透明度、显隐、变换与导出。
-- **真实厚度与自然曲线**：
-  - 镜框 / 镜片用 `ExtrudeGeometry` + 圆角轮廓，并对倒角做尺寸补偿（轮廓按 `bevelSize` 内缩、挤出深度取 `depth − 2·bevelThickness`），保证外廓尺寸与厚度就是参数值；用 `toCreasedNormals` 保留平面与圆角的清晰转折。
-  - 镜腿是沿参数化中心线扫掠的实体：直段 + 耳弯圆弧，超椭圆截面（指数 3），前段加宽、腿尖收窄，平行输运标架避免扭转。
-  - 鼻托垫为压扁椭球，托叶梗为过 4 个控制点的平行输运管。
-- **闭合实体**：所有网格在生成时统一校验有向体积并修正绕序；`scripts/check-geometry.mjs` 用"每条无向边恰好被两个三角面共享、无退化面"逐件验证。默认参数与极端参数（最小、最大、边宽大于圆角、折叠 90°）下均为 13/13 闭合。
-- **装配关系**：镜片嵌入镜圈止口（留 0.3 mm 装配间隙，不穿插）；中梁两端各嵌入镜圈 `min(1.7, 0.55·rimWidth)`；铰链座贴合镜框外缘，镜腿绕铰链轴线（`pivotX, hingeY, pivotZ`）旋转，开合角度即绕该轴转动。
+| 分组 | 参数键 | 中文名 | 当前值 | 建议范围 | 单位 |
+|---|---|---|---|---|---|
+| 镜腿 | `temple_width` | 镜腿宽度（竖向） | 4.8 | 3.6 ~ 6.2 | mm |
+| 镜腿 | `temple_thickness` | 镜腿厚度（横向） | 3.0 | 2.2 ~ 4.2 | mm |
+| 镜腿 | `temple_ear_drop` | 耳弯下垂深度 | 23.0 | 16.0 ~ 30.0 | mm |
+| 镜腿接触垫 | `temple_pad_center_y` | 接触垫中心 Y | 46.0 | 34.0 ~ 60.0 | mm |
+| 镜腿接触垫 | `temple_pad_center_z` | 接触垫中心 Z | 10.0 | 2.0 ~ 18.0 | mm |
+| 镜腿接触垫 | `temple_pad_length` | 接触垫长度（沿镜腿） | 18.0 | 12.0 ~ 26.0 | mm |
+| 镜腿接触垫 | `temple_pad_height` | 接触垫高度 | 13.0 | 9.0 ~ 18.0 | mm |
+| 镜腿接触垫 | `temple_pad_thickness` | 接触垫厚度 | 2.6 | 1.6 ~ 4.0 | mm |
+| 镜腿接触垫 | `temple_pad_gap` | 与颞部名义间隙 | 0.1 | 0.0 ~ 0.5 | mm |
+| 颧骨软垫 | `cheek_pad_center_x` | 软垫中心 X（鼻侧） | 18.5 | 17.0 ~ 23.0 | mm |
+| 颧骨软垫 | `cheek_pad_center_z` | 软垫中心 Z | -6.0 | -14.0 ~ 2.0 | mm |
+| 颧骨软垫 | `cheek_pad_width` | 软垫宽度 | 8.6 | 6.0 ~ 11.0 | mm |
+| 颧骨软垫 | `cheek_pad_height` | 软垫高度 | 19.0 | 14.0 ~ 24.0 | mm |
+| 颧骨软垫 | `cheek_pad_thickness` | 软垫厚度 | 3.0 | 2.0 ~ 4.5 | mm |
+| 颧骨软垫 | `cheek_pad_gap` | 与颧骨名义间隙 | 0.2 | 0.0 ~ 0.5 | mm |
+| 弹性托臂 | `pad_arm_diameter` | 托臂直径 | 1.8 | 1.4 ~ 2.4 | mm |
+| 弹性托臂 | `pad_arm_root_z` | 托臂根部座中心 Z | -8.0 | -13.0 ~ -3.0 | mm |
 
----
+**装配关系**
 
-## 头部佩戴模型
+| 零件 A | 零件 B | 关系类型 | 轴向 / 范围 | 说明 |
+|---|---|---|---|---|
+| `E_Temple_L` | `FRONT_FRAME` | 转动副（铰链） | 绕 Z 轴，0° ~ 95° | 镜腿根部铰链座与高位侧柱由铰链螺钉连接，可内折 0–95°（模型为展开态） |
+| `E_TemplePad_L` | `E_Temple_L` | 固定连接 |  | 接触垫嵌入镜腿内侧保形定位座（背面与定位座嵌合 0.10 mm），可拆换 |
+| `E_TemplePad_L` | `REF_HEAD` | 接触（人体参考） |  | 支撑点①：贴合左侧颞部皮肤（Y≈46, Z≈10），承担左右限位与防侧摆 |
+| `E_PadArm_L` | `FRONT_FRAME` | 固定连接 |  | 托臂根部座贴合镜圈内侧背面并嵌入定位（X≈±11, Z≈-8），不接触鼻梁 |
+| `E_CheekPad_L` | `E_PadArm_L` | 固定连接 |  | 软垫背面与托臂末端圆台凸台嵌合，可拆换 |
+| `E_CheekPad_L` | `REF_HEAD` | 接触（人体参考） |  | 支撑点③：贴合鼻侧颧骨上缘（X≈18.5, Z≈-6.0），位于鼻部禁入包络之外，承担竖向承重 |
+| `E_Temple_R` | `FRONT_FRAME` | 转动副（铰链） | 绕 Z 轴，0° ~ 95° | 镜腿根部铰链座与高位侧柱由铰链螺钉连接，可内折 0–95°（模型为展开态） |
+| `E_TemplePad_R` | `E_Temple_R` | 固定连接 |  | 接触垫嵌入镜腿内侧保形定位座（背面与定位座嵌合 0.10 mm），可拆换 |
+| `E_TemplePad_R` | `REF_HEAD` | 接触（人体参考） |  | 支撑点②：贴合右侧颞部皮肤（Y≈46, Z≈10），承担左右限位与防侧摆 |
+| `E_PadArm_R` | `FRONT_FRAME` | 固定连接 |  | 托臂根部座贴合镜圈内侧背面并嵌入定位（X≈±11, Z≈-8），不接触鼻梁 |
+| `E_CheekPad_R` | `E_PadArm_R` | 固定连接 |  | 软垫背面与托臂末端圆台凸台嵌合，可拆换 |
+| `E_CheekPad_R` | `REF_HEAD` | 接触（人体参考） |  | 支撑点④：贴合鼻侧颧骨上缘（X≈-18.5, Z≈-6.0），位于鼻部禁入包络之外，承担竖向承重 |
 
-`src/components/head/HeadModel.js` 通过 `GLTFLoader` 异步加载 `src/assets/male-head-base-mesh.glb`（Vite 以 `?url` 资产方式打包，开发与生产构建均可用），并按眼镜坐标系归一化：
+**校验摘要**
 
-- **源模型标定**（glTF 单位，由网格顶点实测）：面部朝 +Z、Y 向上、左右对称于 X = 0；总宽 1.08666（耳外缘）、鼻尖至后脑 1.35924、颏顶距 1.392、颈部底面 y = −0.94241；瞳孔线 y = 0.230，鼻根深度 z = 0.560。
-- **对齐规则**：瞳孔线缩放后对齐镜片中心 `y = 0`；鼻根置于 `z = −3 mm`（略在镜框桥部背面之后），使鼻托贴合鼻侧、镜腿耳弯落在耳根上方；`x = 0` 左右对称。
-- **参数缩放**：`headWidth / headLength / headHeight` 分别以源模型的宽 / 长 / 颏顶距为基准做非均匀缩放，缩放锚点固定在瞳孔线与鼻根，因此调整头型时眼镜的佩戴位置保持稳定。地面高度随 `headHeight` 自动更新。
-- **材质**：保留 GLB 自带的漫反射与法线贴图，关闭金属度与 ORM 贴图，粗糙度 0.62，呈现哑光石膏 / 树脂头模质感；投射并接收阴影。
-- **独立性**：头部模型直接挂在场景根下，不属于 `Glasses` 零件树，因此不会出现在零件树、拾取、变换控件与导出结果中；`window.__glassesApp.head` 与 `setHeadVisible(bool)` 可用于脚本控制。
+- 鼻部禁入包络：与任何眼镜零件**零干涉**；包络到最近零件（E_CheekPad_R）距离 0.84 mm；眼镜网格到真实头部表面在鼻区（|x|<28, z∈−52~30）最小距离 **4.10 mm ≥ 4.0 mm**（最近零件 FRONT_FRAME）。
+- 顶点距离：瞳孔中心 (X=37, Z=0) 处角膜表面 y = 20.66，镜片后表面 y = -11.58，**顶点距离 32.23 mm**；前倾 3.0°，镜片高度 / 距离 / 倾角可调，镜框高度 46 mm 大于镜片开口 40 mm，睫毛不会扫到镜片。
+- 软垫贴合：`E_TemplePad_L` 距头表面最小 0.04 mm（5% 分位 0.08 mm）；`E_CheekPad_L` 距头表面最小 0.00 mm（5% 分位 0.09 mm）；`E_TemplePad_R` 距头表面最小 0.12 mm（5% 分位 0.14 mm）；`E_CheekPad_R` 距头表面最小 0.00 mm（5% 分位 0.04 mm）。
+- 鼻区统计说明：`E_CheekPad_L`、`E_CheekPad_R`、`E_PadArm_L`、`E_PadArm_R` 为按设计贴合颧骨上缘的软垫 / 弹性托臂，位于 NO_CONTACT 包络之外，不计入鼻区最近距离；其软垫贴合见上，包络零干涉另行校验。
+- 连通性：1 个连通体（全部零件经接触 / 配合关系连到 FRONT_FRAME，无悬空零件；邻接检测边 14 条）；左右对称：通过。
+- 参数变体重建：调整范围变体 通过（鼻部最小间隙 5.42 mm）；基准尺寸变体 通过（鼻部最小间隙 5.29 mm）。
+- 导出复核：装配 STEP 回读 13/13 个有效实体且 PRODUCT 名称齐全；仅眼镜 STL 169982 三角面，包围盒不含头部。
 
----
+## 6. 校验汇总
 
-## 第二阶段：无鼻托支撑装置扩展指南
+校验项定义（`validation.py`）：
 
-`SupportSystem` 下的三个节点已按统一 `Component` 接口预置为占位节点（`type: 'placeholder'`），树、显隐、检查器与导出过滤都已兼容它们。接入真实几何的步骤：
+- `all_parts_valid_single_solid`：每个零件 B-rep 有效且为单一实体；
+- `no_nose_envelope_intersection`：每个眼镜零件与 NO_CONTACT 包络做布尔求交，体积必须为 0；
+- `actual_nose_clearance_ok`：眼镜网格在鼻区对真实头部网格的最近距离 ≥ `nose_clearance`（容差 0.15 mm 网格弦差）；按设计贴合颧骨上缘的颧骨软垫 / 弹性托臂不计入该统计（记录在 `nose.excluded_parts`），另由包络零干涉与软垫贴合检查覆盖；
+- `no_floating_parts`：零件间包围盒间隙 ≤ 1.2 mm 且实体距离 ≤ 0.65 mm 记为装配邻接，连通分量必须为 1 且包含 FRONT_FRAME；
+- `left_right_symmetric`：所有 `*_L`/`*_R` 零件包围盒镜像误差 ≤ 0.25 mm 且体积差 ≤ 1%，镜框包围盒关于 X 对称；
+- `frame_core_width_142` / `lens_opening_52x40` / `rim_gap_16`：从实际 B-rep 量取镜框总宽、镜片开口、中梁净距；
+- `hinge_upper_third`：铰链中心 Z = +8 mm，位于镜圈高度上部约 1/3（|Z| ≤ 外高/6 + 1）。
 
-1. **实现零件工厂**：以 `src/components/support/ForeheadSupport.js` 为例，把 `createForeheadSupport()` 从占位改为真实零件：
-   ```js
-   export function createForeheadSupport() {
-     return new Component({
-       id: 'ForeheadSupport', cn: '额头支撑', icon: 'forehead',
-       type: 'part',                              // 改为 part 即参与选中、变换、导出
-       material: materials.silicone,              // 材质模板（需由 Glasses 传入）
-       appearance: DEFAULT_APPEARANCE.pad,
-     });
-   }
-   ```
-2. **编写几何构建函数**（如 `buildForeheadSupportGeometry(params, layout)`）：用 `src/utils/geometry.js` 的 `createRoundedBlockGeometry` / `createSweepGeometry` / `createTubeGeometry` 生成闭合网格，软垫与支架可分为两个子零件。
-3. **在 `Glasses.rebuild()` 中更新**：`this.foreheadSupport.updateGeometry(...)`，并用 `setBaseTransform()` 设置由参数驱动的基准位置/旋转（例如高度、前后位置、倾角）。这样参数重建后用户手动微调（`offsetPosition / offsetRotation`）依然保留。
-4. **在 `src/config/parameters.js` 中增加参数与分组**：加入 `DEFAULT_PARAMETERS`、`PARAMETER_GROUPS`，必要时扩展 `computeLayout()`（如 `foreheadY`、`foreheadZ`、`headCircumference`）。
-5. **组合方案**：各支撑为独立节点，可同时显示（如额头 + 耳部组合）；如需"整体支撑模式"开关，可在 `rebuild()` 里按模式设置各支撑的 `visible` 与基准位置。
-6. **验证**：把新零件加入 `scripts/check-geometry.mjs` 的校验列表，确认在参数极值下仍为闭合实体，再导出 STL 切片验证可打印性。
+| 方案 | 零件数 | 鼻区实际最小间隙 mm | 距禁入包络最小 mm | 包络干涉数 | 顶点距离 mm | 软垫最小间隙 mm | 连通分量 / 邻接边 | 左右对称 | 参数变体 | 检查通过 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| E | 13 | 4.10 | 0.84 | 0 | 32.23 | 0.00 | 1 / 14 | 是 | 是 | 9/9 |
 
-坐标参考：额头位于镜框上方、朝 +Z 前上方；耳部位于镜腿耳弯处（约 `z ≈ −(templeLength − bendLength)`，`y ≈ hingeY − 弯后下降量`）；头带自两侧镜腿后端绕向 −Z 后方。第二阶段可先做静态参考姿态，不引入物理仿真。
+9 项检查均为 True，`reports/validation.json` 中 `all_ok = true`；导出复核 `reports/exports_check.json` 中 `all_ok = true`。
 
----
+## 7. 参考层（不随眼镜导出）
 
-## 无鼻托悬浮眼镜 · 四点支撑式（`nosefree/`，第二阶段）
+| 文件 | 内容 | 备注 |
+|---|---|---|
+| `cad/reference/REF_HEAD_generic_adult.stl` | 归一化通用成人头部网格（仅间隙/贴合/顶点距离检查） | 12093 顶点 / 19854 三角面 |
+| `cad/reference/REF_NO_CONTACT_nose_envelope.step` | 鼻梁/鼻翼/鼻尖 NO_CONTACT 禁入包络（B-rep） | 体积 46933 mm³，valid=True |
+| `cad/reference/REF_NO_CONTACT_nose_envelope.stl` | 同上，网格版（预览渲染用） | — |
 
-`nosefree/` 是与本前端建模器并列的 **Python 参数化 B-rep CAD 工程**（CadQuery / OpenCASCADE），仅保留 NEOJIN 风格的**四点支撑式（方案 E）**：
+头部与包络只作为独立参考层存在；`cad/assemblies/*.step` 与 `*_glasses_only.stl` 只包含眼镜零件，`verify_exports` 已复核包围盒不含头部范围。
 
-| 方案 | 模型名 | 支撑原理 |
-| --- | --- | --- |
-| E | `NOSEFREE_E_FOURPOINT_SUPPORT` | 四点支撑：左右镜腿根部内侧的颞侧接触垫（长条硅胶，贴于镜腿内侧定位座并按参考头部实测颞部曲面放样）+ 左右鼻侧颧骨上缘的竖椭圆软垫（Ø1.8 mm 弹性托臂自镜圈内侧背面引出，软垫按实测颧骨曲面放样）；四垫均可独立拆换，中梁只在上拱连接两镜圈，无鼻托 |
+## 8. 假设与限制
 
-- 统一基准：镜框总宽 142、镜片开口 52×40、中梁净距 16、框厚 4、圈壁 3（mm）；鼻梁 / 鼻翼 / 鼻尖完全悬空。
-- 输出：整体装配 STEP（仅眼镜零件）、13 件零件各自的 STEP + 装配 STL + 居中打印 STL、BOM CSV、参数表 CSV、校验报告与预览图；参数在 `nosefree/params/E.json` 中修改。
-- 头部模型与 `NOSE_CLEARANCE = 4 mm` 的 NO_CONTACT 鼻部禁入包络放在独立参考层 `nosefree/cad/reference/`，不进入眼镜导出。
-- **交互式单文件查看器**：`nosefree/viewer.html`（three.js 与全部零件网格内联，双击离线打开）。可切换 `立体 / 正面 / 侧面 / 俯视 / 鼻部特写` 视角，开关头部参考 `H` / 禁入包络 `E` / 镜片 `L` / 自动旋转（空格），用「分解」滑块查看零件散开关系（`R` 复位）；悬停显示零件名称与材质，点击高亮并在右侧面板定位；面板含概览 / 零件 / 参数 / 装配 / 校验五页。仅供只读查看与汇报演示，改参或导出仍走 CAD 流程。
-- 支撑点特写图：`nosefree/renders/E_four_point_closeup.png`（颞侧接触垫定位座 / 颧骨软垫 + 托臂 + 禁入包络）。
-- 重建与校验：`cd nosefree && python3 -m nosefree.generate && python3 -m nosefree.validation && python3 -m nosefree.report && python3 -m nosefree.build_viewer`（最后一条重建 `viewer.html`，依赖仓库根目录的 `rolldown`）。完整零件清单、可调参数、装配关系与校验结果见 [`nosefree/README.md`](nosefree/README.md)。
+- 这是**概念级参数化 CAD**：零件均为可编辑 B-rep，但没有做强度 / 疲劳 FEA，螺钉与销轴按简化光杆 + 头部建模（不含螺纹）。
+- 头部是通用成人网格（非封闭、三角面近似），所以软垫与皮肤是“按网格面贴合”：颞侧接触垫、镜腿内侧定位座与颧骨软垫均逐层采样头部射线表面（每个水平切片 11–13 个采样点、3 点平滑），对真实头型的贴合间隙为网格弦差量级（实测 0.00–0.13 mm）。
+- 颧骨软垫与弹性托臂按设计接触颧骨上缘，处于 NO_CONTACT 鼻部包络之外；`validation` 的鼻区最近距离统计会排除这些设计接触件（`excluded_parts`），但禁入包络零干涉与软垫贴合检查仍覆盖全部零件。
+- 未做刚体预紧 / 摩擦锥静力分析，也未做硅胶压缩、托臂弹性与长期夹持力评估；这些需要实物测试或 FEA。
+- 仅眼镜 STL 与装配 STEP 使用装配坐标（mm）；`cad/print/` 下的打印 STL 已按包围盒中心平移到原点，便于切片软件摆放。
 
----
-
-## 自检与调试
-
-- `npm run check:geometry`：不启动浏览器即可验证全部零件的闭合性、面数、体积与整体尺寸。
-- 浏览器控制台中的 `window.__glassesApp` 暴露了 `THREE, glasses, head, setHeadVisible, params, camera, scene, cameraControls, composer, outlinePass, gizmo, selectNode, exportGLB, exportSTL, previewExport, getSelected`，便于脚本化验证或调试。
-
-## 已知限制（第一阶段范围）
-
-- 不包含物理仿真、受力分析或参数化镜片度数曲面（镜片为等厚薄板）。
-- 鼻托保留为传统结构，仅作对照与第二阶段替换；鼻托位置由参数推导，不支持单独平移左右鼻托（可用检查器偏移微调）。
-- 导出为静态几何，不包含约束/装配关系；GLB 保留节点层级，STL 为各零件独立壳体的合并文件。
-- 头部佩戴模型为外部单一网格资产，不做参数化改形（仅整体三轴缩放），也不参与网格闭合性自检与导出；鼻托、镜腿与头部的贴合为静态几何对齐，不含受力或弹性形变仿真。

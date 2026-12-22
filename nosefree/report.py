@@ -44,7 +44,7 @@ def build_readme() -> str:
     A = L.append
     A(f"# NOSEFREE — 无鼻托悬浮眼镜 · 四点支撑式（方案 {s}）")
     A("")
-    A("本目录是一套独立于前端 Three.js 建模器的 **Python 参数化 B-rep CAD 工程**（CadQuery / OpenCASCADE）。")
+    A("本仓库是一套 **Python 参数化 B-rep CAD 工程**（CadQuery / OpenCASCADE）。")
     A(f"方案 {s} 以四点接触替代传统鼻托：左右镜腿根部内侧的**颞侧接触垫**、左右鼻侧颧骨上缘的**竖椭圆软垫**（由细弹性托臂自镜圈内侧背面引出）"
       "共同承托整副眼镜，鼻梁 / 鼻翼 / 鼻尖完全悬空。输出包括：**整体装配体 STEP、独立零件 STEP / STL、"
       "可直接打印的居中零件 STL、BOM 表、参数表、校验报告与预览图**。所有尺寸都由 `params/E.json` 驱动，"
@@ -75,13 +75,14 @@ def build_readme() -> str:
     A("## 2. 目录结构")
     A("")
     A("```text")
-    A("nosefree/")
+    A(".")
     A("├── nosefree/                  # Python 包（建模源码）")
     A("│   ├── params.py              # 统一基准 + 方案 E 默认参数 + 参数元数据（范围/单位/中文名）")
     A("│   ├── head_ref.py            # 头部参考网格归一化 + NO_CONTACT 鼻部禁入包络（由真实头部网格射线求交生成）")
     A("│   ├── geometry.py            # 通用几何工具（圆角盒、长圆槽、螺钉、旋转、镜像等）")
     A("│   ├── frame.py               # 共用前框：双镜圈 + 上拱中梁 + 镜片 + 高位铰链柱")
     A("│   ├── fourpoint.py           # 方案 E：四点支撑（颞侧镜腿接触垫 + 鼻侧颧骨软垫 + 弹性托臂，软垫按头部实测曲面放样）")
+    A("│   ├── model.py               # 方案统一装配模型（零件 / 颜色 / 装配关系 / 文件路径 → manifest）")
     A("│   ├── schemes.py             # 方案入口 build_e + NOSE_CLEARANCE 自动补偿")
     A("│   ├── validation.py          # 几何/鼻部间隙/顶点距离/软垫贴合/对称/连通/参数变体校验")
     A("│   ├── generate.py            # 导出 STEP/STL/BOM/参数表/manifest")
@@ -89,6 +90,7 @@ def build_readme() -> str:
     A("│   ├── render.py              # matplotlib 预览图（含头部参考与禁入包络）")
     A("│   ├── report.py              # 由 manifest/validation 生成本文档")
     A("│   └── build_viewer.py        # 打包零件网格 + three.js → 单文件 viewer.html")
+    A("├── assets/                    # 头部参考网格原始 GLB（male-head-base-mesh.glb）")
     A("├── viewer.html                # 单文件离线交互式 3D 查看器（直接双击打开）")
     A("├── viewer_src/                # 查看器源码：main.js（three.js 场景/面板逻辑）+ template.html（界面骨架）")
     A("├── params/                    # 可编辑参数（E.json；common.json 为基准说明）")
@@ -99,6 +101,7 @@ def build_readme() -> str:
     A("│   └── reference/             # 参考层：头部网格 STL、NO_CONTACT 包络 STEP/STL（不进入眼镜导出）")
     A("├── reports/                   # validation.json / exports_check.json / BOM / 参数表")
     A("├── renders/                   # 预览图 PNG")
+    A("├── package.json               # 仅打包 viewer.html 所需（three + rolldown）")
     A("└── manifest.json              # 全量机器可读清单（参数、零件、颜色、装配关系、文件路径）")
     A("```")
     A("")
@@ -125,7 +128,7 @@ def build_readme() -> str:
     A("- **NOSE_CLEARANCE = 4 mm**：鼻梁 / 鼻翼 / 鼻尖表面的禁入区。禁入包络 `REF_NO_CONTACT_nose_envelope` 由 `male-head-base-mesh.glb` "
       "归一化后的真实头部网格在 11 个高度层上射线求交取表面点，再沿表面法线向外偏移 `nose_clearance` 放样成封闭实体。"
       "`schemes.py` 中的 `_effective()` 会在 `nose_clearance > 4` 时自动把前框平面再前移相应差值，保证调大间隙后仍满足名义间隙。")
-    A("- **头部参考**：`src/assets/male-head-base-mesh.glb` 按 `head_width / head_length / head_height / nasion_y` 归一化到成人头型"
+    A("- **头部参考**：`assets/male-head-base-mesh.glb` 按 `head_width / head_length / head_height / nasion_y` 归一化到成人头型"
       f"（{ref['head_vertices']} 顶点 / {ref['head_triangles']} 三角面，非封闭网格），只用于间隙、贴合和顶点距离检查；"
       "`REF_HEAD_generic_adult.stl` 与禁入包络放在独立参考层，**不进入任何眼镜 STEP / STL 导出**。")
     A("- **镜框前倾（pantoscopic tilt）**：默认 3°，绕 (front_y, hinge_z) 的 X 轴旋转；方案 E 前框基准平面 `front_y = −13.5`，"
@@ -136,7 +139,6 @@ def build_readme() -> str:
     A("## 4. 参数化修改与重建流程")
     A("")
     A("```bash")
-    A("cd nosefree")
     A("python3 -m nosefree.generate          # 读取 params/E.json → 重建并导出 STEP/STL/BOM/manifest")
     A("python3 -m nosefree.validation        # 全量校验 → reports/validation.json")
     A("python3 -m nosefree.verify_exports    # 回读 STEP/STL 复核 → reports/exports_check.json")
@@ -147,7 +149,8 @@ def build_readme() -> str:
     A("")
     A("- `params/E.json` 的 `parameters` 字段可直接手改；`generate` **不会覆盖已存在的 JSON**（只在缺失时写默认值），"
       "因此改完保存后重跑 `generate` 即得到新模型。每个键的中文名、建议范围和分组见 `reports/parameters_E.csv`。")
-    A("- 依赖：Python 3.13、CadQuery 2.8.0（OCP 7.9.3.1.1 / OpenCASCADE）、trimesh、numpy、scipy、rtree、matplotlib。")
+    A("- 依赖：Python 3.13、CadQuery 2.8.0（OCP 7.9.3.1.1 / OpenCASCADE）、trimesh、numpy、scipy、rtree、matplotlib。"
+      "重建 `viewer.html` 另需 Node.js 18+（在仓库根目录 `npm install` 安装 `three` 与 `rolldown`）。")
     A("- 校验脚本的 `variants` 会额外做两组参数变体重建（调整范围变体 + 基准尺寸变体），确认参数真实驱动几何而非冻结网格。")
     A("")
     A("### 4.1 交互式模型查看器（`viewer.html`）")
