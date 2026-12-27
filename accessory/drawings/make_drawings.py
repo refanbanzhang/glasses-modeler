@@ -319,7 +319,7 @@ def title_block(ax, code, name, material, process, scale, sheet_no, total, notes
     ax.text(x0 + 2.5, 22.4, name, fontsize=7.8, color=INK, fontfamily=FONT, zorder=14)
     # project / rev
     ax.text(x0 + 2, 32.2, "项目", fontsize=5.2, color=MUTED, fontfamily=FONT_BODY, zorder=14)
-    ax.text(x0 + 12, 30.3, "颞侧可调预紧支撑配件 v5（紧凑版）", fontsize=6.9, color=INK,
+    ax.text(x0 + 12, 30.3, "颞侧可调预紧支撑配件 v5（紧凑圆润版）", fontsize=6.9, color=INK,
             fontfamily=FONT, zorder=14)
     ax.text(x1 - 2, 32.2, "REV v5", ha="right", fontsize=6.8, color=INK,
             fontfamily=FONT_BODY, zorder=14)
@@ -393,13 +393,13 @@ def sheet_assembly(pdf):
     fig, ax = new_sheet(
         1, 6,
         "01 总装图、爆炸图与物料清单  Assembly & BOM",
-        "颞侧可调预紧支撑配件 v5 紧凑版 · 每副成品含左右各一套 · 图示为 1.0 mm（2 圈）预紧位置",
+        "颞侧可调预紧支撑配件 v5 紧凑圆润版 · 每副成品含左右各一套 · 图示为 1.0 mm（2 圈）预紧位置",
         "ACC-V5-00", "见 BOM 表", "", "见视图",
         [
             "1. 总装关系：硅胶垫粘接在滑移垫座；垫座滑入夹体顶槽；M3×4 黄铜热熔螺母装入垫座；手拧螺钉穿过轴承塔并旋入螺母；保持夹卡入螺杆环槽并贴住轴承塔内侧。",
             "2. 调节：0–2.5 mm 行程，0.5 mm/圈（共 5 圈）；推荐工作区间 0.8–1.2 mm（约 1.6–2.4 圈，默认 2 圈）。左右两侧均使用右旋 M3×0.5 螺纹。",
             "3. 未注尺寸以对应 STEP 为准；未注线性公差 ±0.10 mm。滑动、夹持、轴承、螺母底孔与保持夹槽列为关键检验尺寸（见各零件图）。",
-            "4. L/R 为镜像件；同一副成品左右各 1 套。硅胶必须为皮肤接触级 35 Shore A；粘接胶不得溢到接触面。",
+            "4. L/R 为镜像件；同一副成品左右各 1 套。硅胶必须为皮肤接触级 35 Shore A；外露硬质棱边全部倒圆，粘接胶不得溢到接触面。",
         ],
         title_note="每副成品 2 套（L + R）",
         part_name="总装图 / Assembly & BOM"
@@ -450,7 +450,7 @@ def sheet_assembly(pdf):
         ["②", "滑移垫座 PadCarriage_L/R\nACC-V5-02", "2", "量产：PC 注塑\n打样：PA12-CF SLS"],
         ["③", "硅胶垫 SiliconePad_L/R\nACC-V5-03", "2", "35 Shore A 皮肤接触级\n液态硅胶模压"],
         ["④", "保持夹 RetainingClip_L/R\nACC-V5-04", "2", "PA / PC 注塑\n或有同等弹性标准件"],
-        ["⑤", "手拧转轮 ThumbScrew_L/R\nACC-V5-05", "2", "PC 滚花轮 + M3×8\n不锈钢手拧螺钉"],
+        ["⑤", "手拧转轮 ThumbScrew_L/R\nACC-V5-05", "2", "PC 圆润浅波浪轮 +\nM3×8 不锈钢手拧螺钉"],
         ["⑥", "M3×4 黄铜热熔螺母\n标准件", "2", "黄铜，外径 Ø4.2 mm\n每侧 1 件"],
     ]
     table(ax, 182, 124, 290, 187, [7.0, 51.0, 11.0, 53.0], bom_rows, fs=5.45, header_fs=5.9,
@@ -464,7 +464,7 @@ def sheet_assembly(pdf):
                         ("镜腿接口", "名义镜腿 5.0×3.0 mm；适用宽 4.6–5.3、厚 2.7–3.2 mm。夹体 C 口须夹紧无晃动。"),
                         ("滑动副", "垫座在夹体顶槽内沿 X 滑移 0–2.5 mm；全程无卡滞、无可见干涉。"),
                         ("螺纹 / 轴向限位", "M3×0.5 右旋，M3×8 不锈钢螺钉 + Ø4.2 M3×4 黄铜热熔螺母；保持夹卡入槽内，轴向不脱出。"),
-                        ("硅胶接触", "35 Shore A，10×6 mm，楔角 10°（沿镜腿）+ 2°（沿高度）；三条防滑筋；不得溢胶。"),
+                        ("硅胶接触", "35 Shore A，10×6 mm，楔角 10°（沿镜腿）+ 2°（沿高度）；R2.6 枕形轮廓、R1.05 皮肤侧圆边、三条圆头低筋；不得溢胶。"),
                         ("检验文件", "首件全尺寸报告（FAI）、材料证明、RoHS/REACH；皮肤接触硅胶按 ISO 10993-5/-10 或同等报告。"),
                         ("装配工艺", "热熔螺母压入温度/时间按螺母供应商；粘接后做剥离/剪切抽检；轮体与螺杆不得打滑。"),
                     ])
@@ -484,7 +484,7 @@ def sheet_carrier(pdf, p, shape):
             "1. 尺寸以 STEP（Carrier_L/R.step）为形状基准，关键尺寸按本图；未注线性公差 ±0.10 mm。",
             "2. C 形夹口适配名义 5.0×3.0 mm 镜腿，适用高 4.6–5.3 mm、厚 2.7–3.2 mm；止推指上下各开 0.4 mm 缝，装配时可弹性张开。",
             "3. 顶部滑槽宽 4.14 mm、高 0.95 mm；与垫座导轨配作滑动副，0–2.5 mm 行程不得卡滞。轴承孔 Ø3.3 mm，轴线位于 Y=4.0、Z=8.6（相对镜腿底面 Z=0）。",
-            "4. 量产件去毛刺，内腔和滑槽不得有披锋；L 件为 R 件沿 X 镜像。注塑前由供应商做拔模与分型 DFM。",
+            "4. 量产件去毛刺，内腔和滑槽不得有披锋；外轮廓 R0.30–0.56、端部 R0.22、轴承塔 R0.46、孔口 R0.16。L 件为 R 件沿 X 镜像，注塑前做 DFM。",
         ],
         title_note="L/R 镜像 · 左右各 1 件",
         part_name="夹体 Carrier_L/R"
@@ -564,7 +564,7 @@ def sheet_carriage(pdf, p, shape):
             "1. 尺寸以 STEP（PadCarriage_L/R.step）为形状基准，关键尺寸按本图；未注线性公差 ±0.10 mm。",
             "2. 背板尺寸 7.5×5.4×0.85 mm，只承托硅胶垫前 7.5 mm；硅胶后 2.5 mm 为自由尾。导轨宽 3.9 mm，与夹体顶槽滑动配合。",
             "3. 热熔螺母座：轴线 Y=4.0、Z=8.6，外圆 Ø5.0；底孔按选定 M3×4 黄铜热熔螺母（外径 Ø4.2）供应商推荐值加工，暂按 Ø4.1。",
-            "4. 调节行程 0–2.5 mm（沿 X，向皮肤方向为压紧）；垫座与夹体、螺杆、硅胶垫全程无干涉。L 件为 R 件沿 X 镜像。",
+            "4. 调节行程 0–2.5 mm（沿 X，向皮肤方向为压紧）；垫座与夹体、螺杆、硅胶垫全程无干涉。背板四角 R2.25、周圈 R0.30、鼻臂 R0.55、导轨 R0.38。L 件为 R 件沿 X 镜像。",
         ],
         title_note="滑块行程 0–2.5 mm",
         part_name="滑移垫座 PadCarriage_L/R"
@@ -633,13 +633,13 @@ def sheet_pad(pdf, p, shape):
     fig, ax = new_sheet(
         4, 6,
         "04 硅胶垫 SiliconePad（L / R 镜像件）",
-        "楔形接触垫 10×6 mm · 三条防滑纵筋 · 背面两条定位槽 · 每副成品 2 件",
+        "枕形楔面垫 10×6 mm · 三条圆头软筋 · 背面两条定位槽 · 每副成品 2 件",
         "ACC-V5-03", "35 Shore A 皮肤接触级硅胶", "液态硅胶模压 / 肤色", "主视图 6.0 : 1",
         [
-            "1. 外形 10.0×6.0 mm；楔形：沿镜腿方向 10°，沿高度方向 2°；名义厚度 1.96–3.92 mm（最薄圆角处 ≥1.90）。",
-            "2. 正面 3 条纵向防滑筋：宽 0.8 mm、凸起 0.3 mm，两端各留 2.0 mm；背面 2 条定位槽：深 0.35 mm、宽 0.9 mm、长 6.2 mm，与垫座 0.8 mm 凸筋配合。",
+            "1. 外形 10.0×6.0 mm；楔形：沿镜腿方向 10°，沿高度方向 2°；名义厚度 1.96–3.94 mm；外轮廓四角 R2.6，皮肤侧整圈 R1.05，背面周圈 R0.4。",
+            "2. 皮肤面 3 条圆头纵向防滑筋：宽 0.72 mm、凸起 0.22 mm、自身圆角 R0.31，两端各留 2.4 mm；背面 2 条定位槽：深 0.35 mm、宽 0.9 mm、长 6.2 mm，与垫座 0.8 mm 凸筋配合。",
             "3. 量产用 35 Shore A 皮肤接触级液态硅胶模压；颜色按肤色样片确认。打样可用 TPU 95A 仅验证尺寸，不代替手感/摩擦确认。",
-            "4. 与垫座粘接时胶水不得溢到接触面；须做剥离/剪切抽检。未注圆角：正面 R1.2、背面 R0.4；未注公差 ±0.10 mm（硬模需加收缩补偿）。",
+            "4. 与垫座粘接时胶水不得溢到接触面；须做剥离/剪切抽检。未注公差 ±0.10 mm（硬模需加收缩补偿）；所有皮肤可触及边缘不得有飞边、合模线或尖角。",
         ],
         title_note="皮肤接触级 · 35 Shore A",
         part_name="硅胶垫 SiliconePad_L/R"
@@ -663,18 +663,18 @@ def sheet_pad(pdf, p, shape):
     dim_v(ax, fpt(9.0, -0.58), fpt(9.0, 5.58), fb[0] - 5.0, "6.0", text_right=False)
     # rib width / spacing leaders
     leader(ax, fpt(14.0, 4.2), (fb[2] + 5.0, fb[3] - 2.5),
-           "3 条纵向防滑筋\n宽 0.8 × 凸起 0.3\n两端各留 2.0", fs=5.65, ha="left")
+           "3 条圆头防滑筋\n宽 0.72 × 凸起 0.22\nR0.31，两端各留 2.4", fs=5.65, ha="left")
     # top view dims & 10 deg note
     tb = top.bbox_sheet()
     # thickness dimension across vertical (front x at y=19 vs rear x at y=9) via bbox
     dim_v(ax, top.s(9.0, -shape.BoundingBox().xmin), top.s(9.0, -shape.BoundingBox().xmax),
-          tb[0] - 6.0, "1.96–3.92", text_right=False, fs=5.5)
+          tb[0] - 6.0, "名义 1.96–3.94", text_right=False, fs=5.5)
     # wedge guide: horizontal baseline from (9, -?); easier annotate via leader
     p_slope_a = top.s(9.0, -shape.BoundingBox().xmin)
     p_slope_b = top.s(19.0, -shape.BoundingBox().xmax)
     _line(ax, (p_slope_a[0], p_slope_b[1]), p_slope_b, color=CENTRE, lw=0.4, ls=(0, (3, 1.5)), z=5)
     leader(ax, ((p_slope_a[0] + p_slope_b[0]) / 2, (p_slope_a[1] + p_slope_b[1]) / 2),
-           (tb[2] + 8.0, tb[3] + 4.0), "楔角 10°（沿镜腿 Y）\n后薄前厚：1.96 → 3.92", fs=5.7, ha="left")
+           (tb[2] + 8.0, tb[3] + 4.0), "楔角 10°（沿镜腿 Y）\n名义厚度 1.96 → 3.94", fs=5.7, ha="left")
     # end view 2° note
     eb = end.bbox_sheet()
     leader(ax, end.s(-3.8, 2.5), (eb[2] + 2.0, eb[3] - 5.0),
@@ -683,9 +683,9 @@ def sheet_pad(pdf, p, shape):
     key_feature_box(ax, 155, 40, 289, 93,
                     "关键尺寸与检验 / KEY FEATURES",
                     [
-                        ("外形", "10.0×6.0 mm；圆角 R1.2（正面）/ R0.4（背面）；投影面积 60 mm²。"),
-                        ("楔形", "沿 Y 10°，沿 Z 2°；中心名义厚度约 2.95；最薄角厚 ≥1.90。"),
-                        ("防滑筋", "3 条，宽 0.8、凸起 0.3，沿镜腿方向，端距 2.0。"),
+                        ("外形", "10.0×6.0 mm；四角 R2.6、皮肤面 R1.05、背面 R0.4；投影面积 60 mm²。"),
+                        ("楔形", "沿 Y 10°，沿 Z 2°；中心名义厚度约 2.96；尖角已倒圆。"),
+                        ("防滑筋", "3 条，宽 0.72、凸起 0.22、自身圆角 R0.31，端距 2.4。"),
                         ("背面槽", "2 条，深 0.35、宽 0.9、长 6.2；与垫座 0.8 凸筋定位并粘接。"),
                         ("材料", "35 Shore A 皮肤接触级硅胶；需 ISO 10993-5/-10 或同等报告；不得有异味/溢胶。"),
                     ])
@@ -705,7 +705,7 @@ def sheet_clip(pdf, p, shape):
             "1. 尺寸以 STEP（RetainingClip_L/R.step）为形状基准，关键尺寸按本图；未注线性公差 ±0.08 mm。",
             "2. 装入 Ø2.56×0.4 mm 螺杆环槽；开口宽 0.7 mm，卡入后保持轴向限位，拆装不得产生永久变形或断裂。",
             "3. 厚度 0.4 mm、外径 Ø4.0、内径 Ø2.64（与螺杆槽径 Ø2.56 过盈 0.08）。材料需有足够回弹与疲劳性能。",
-            "4. L/R 几何相同；每件去披锋，边缘不得有锐边。可用压缩成型/注塑；也可评审等效标准轴用挡圈，但须匹配槽径与安装空间。",
+            "4. L/R 几何相同；每件去披锋并倒圆 R0.12，不得有锐边。可用压缩成型/注塑；也可评审等效标准轴用挡圈，但须匹配槽径与安装空间。",
         ],
         title_note="厚 0.4 · 开口 0.7",
         part_name="保持夹 RetainingClip_L/R"
@@ -759,17 +759,17 @@ def sheet_clip(pdf, p, shape):
 def sheet_screw(pdf, p, shape):
     fig, ax = new_sheet(
         6, 6,
-        "06 滚花手拧转轮 ThumbScrew（L / R 镜像件）",
-        "Ø5.2×1.6 二十瓣滚花轮 + M3×8 右旋不锈钢手拧螺钉 + 挡圈槽 · 每副成品 2 件",
-        "ACC-V5-05", "PC/PA 滚花轮 + A2/A4 不锈钢螺杆", "压装/嵌件一体", "主视图 7.5 : 1",
+        "06 圆润波浪手拧转轮 ThumbScrew（L / R 镜像件）",
+        "Ø5.2×1.6 十二瓣浅波浪光滑轮 + M3×8 右旋不锈钢低轮廓手拧螺钉 + 挡圈槽 · 每副成品 2 件",
+        "ACC-V5-05", "PC/PA 圆润浅波浪轮 + A2/A4 不锈钢螺杆", "压装/嵌件一体", "主视图 7.5 : 1",
         [
-            "1. 滚花轮 Ø5.2×1.6 mm，20 瓣；螺杆 M3×0.5 右旋（RIGHT-HAND），螺杆头下长 8.0 mm；轮体与螺杆必须防转，不得打滑。",
+            "1. 手拧轮 Ø5.2×1.6 mm，12 瓣浅波浪握面；轮肩 R0.24、外端面圆角 R0.52，轮廓连续光滑、无尖形滚花；螺杆 M3×0.5 右旋（RIGHT-HAND），头下长 8.0 mm，轮体与螺杆不得打滑。",
             "2. 螺杆环槽：槽底 Ø2.56 × 宽 0.4 mm，位置距轮体内端面 1.25 mm（见尺寸）；配保持夹 ACC-V5-04 形成轴向限位。",
             "3. STEP 中螺杆为无螺纹光杆简化；实际按标准 M3×8 不锈钢手拧螺钉制造/采购。L 件仅轮体外形与出轴方向镜像，螺纹仍为右旋。",
-            "4. 驱动面允许轻微模具合模线，但不得影响 20 瓣滚花防滑；轮肩、槽口与轴承塔接触面去披锋。未注线性公差 ±0.10 mm。",
+            "4. 外露握面须去除合模线与毛刺，不得出现尖角或刮手感；圆滑波浪仍须提供基本防滑握感。轮肩、槽口与轴承塔接触面去披锋。未注线性公差 ±0.10 mm。",
         ],
-        title_note="M3×0.5 右旋 · 20 瓣",
-        part_name="滚花手拧转轮 ThumbScrew_L/R"
+        title_note="M3×0.5 右旋 · 12 瓣浅波浪",
+        part_name="圆润波浪手拧转轮 ThumbScrew_L/R"
     )
     side = View2D(shape, (0, 0, 1), (1, 0, 0), (13, 88, 112, 181), scale=7.4,
                   label="主视图（沿 +Y 看，轴向水平）· X–Y", show_hidden=False)
@@ -806,14 +806,14 @@ def sheet_screw(pdf, p, shape):
     leader(ax, side.s(3.45, 4.0 - 1.28), (sb[0] + 54.0, sb[1] - 4.5),
            "环槽 Ø2.56 × 宽 0.4\n配保持夹 ACC-V5-04", fs=5.55, ha="left")
     leader(ax, side.s(5.7, 4.0 + 2.4), (sb[2] + 4.0, sb[3] - 2.5),
-           "20 瓣滚花\nØ5.2 × 1.6", fs=5.55, ha="left")
+           "12 瓣浅波浪\nØ5.2 × 1.6\n轮肩 R0.24\n外端 R0.52", fs=5.35, ha="left")
     leader(ax, (ex_c + 2.2, ey_c + 2.2), (eb[2] + 5.0, eb[3] - 6.0),
-           "端面定位凹点\n仅作旋转参考", fs=5.55, ha="left")
+           "光滑波浪轮廓\n无尖形滚花点", fs=5.55, ha="left")
     # key
     key_feature_box(ax, 155, 40, 289, 93,
                     "关键尺寸与检验 / KEY FEATURES",
                     [
-                        ("滚花轮", "Ø5.2×1.6；20 瓣均匀分布；手感无毛刺、轮体不得开裂。"),
+                        ("手拧轮", "Ø5.2×1.6；12 瓣浅波浪连续圆滑；轮肩/外端 R0.24/R0.52；手感无尖点、无毛刺。"),
                         ("螺纹", "M3×0.5 右旋，不锈钢 A2/A4；装配后 0 圈处啮合 4.0，满行程仍啮合 ≥3.75。"),
                         ("槽位", "环槽 Ø2.56×0.4，距轮体内肩 1.25；与保持夹及轴承塔总轴向间隙约 0.15。"),
                         ("固定", "轮体与螺杆压装/嵌件一体；施加调整扭矩不得打滑（样件确认）。"),
@@ -860,7 +860,7 @@ def main():
         paths.append(sheet_clip(pdf, p, shapes["clip"]))
         paths.append(sheet_screw(pdf, p, shapes["screw"]))
         info = pdf.infodict()
-        info["Title"] = "Temple support accessory v5 - engineering drawings"
+        info["Title"] = "Temple support accessory v5 (skin-soft rounded) - engineering drawings"
         info["Author"] = "glasses-modeler"
         info["Subject"] = "Assembly, BOM, part drawings and inspection requirements"
     print(f"PDF: {pdf_path} ({pdf_path.stat().st_size/1024:.0f} KB)")

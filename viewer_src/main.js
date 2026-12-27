@@ -973,6 +973,24 @@ function syncAccessoryToggleUI() {
 
 function updateSoloUI() {
   document.body.classList.toggle('accessory-solo', state.accessorySolo);
+  const brandTitle = document.querySelector('#topbar .brand h1');
+  const brandSub = document.querySelector('#topbar .brand p');
+  if (brandTitle) {
+    if (brandTitle.dataset.normalHtml === undefined) {
+      brandTitle.dataset.normalHtml = brandTitle.innerHTML;
+    }
+    brandTitle.innerHTML = state.accessorySolo
+      ? '支撑配件 3D <span>v5 圆润版</span>'
+      : brandTitle.dataset.normalHtml;
+  }
+  if (brandSub) {
+    if (brandSub.dataset.normalText === undefined) {
+      brandSub.dataset.normalText = brandSub.textContent;
+    }
+    brandSub.textContent = state.accessorySolo
+      ? 'accessory/out/Assembly_Pair.step + 5 个自制件 · 0–2.5 mm 可调预紧'
+      : brandSub.dataset.normalText;
+  }
   const soloBtn = $('#tgAccessorySolo');
   if (soloBtn) soloBtn.classList.toggle('on', state.accessorySolo);
   document.querySelectorAll('#soloSide button').forEach((btn) => {

@@ -158,7 +158,7 @@
     "travel_mm": 2.5,
     "thread_pitch_mm": 0.5,
     "screw_underhead_length_mm": 8.0,
-    "screw_nominal": "M3 x 8 knurled thumbscrew + M3 x 4 mm brass heat-set insert (OD 4.2 mm)",
+    "screw_nominal": "M3 x 8 low-profile smooth thumb screw + M3 x 4 mm brass heat-set insert (OD 4.2 mm)",
     "screw_shaft_diameter_mm": 3.0,
     "knob_x_mm": [
       4.9,
