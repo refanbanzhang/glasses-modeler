@@ -1,0 +1,240 @@
+{
+  "clip_x_fit_dummy_mm3": 0.0,
+  "pad_x_fit_dummy_mm3": 0.0,
+  "clip_x_pad_mm3": 0.0,
+  "intentional_lip_x_nominal_temple_mm3": 0.0791,
+  "temple_overlap_outside_lip_zone_mm3": 0.001,
+  "all_valid": true,
+  "all_stl_closed": true,
+  "parts_per_side": 2,
+  "parts_per_pair": 4,
+  "printed_parts_per_pair": 2,
+  "die_cut_pads_per_pair": 2,
+  "fasteners_per_pair": 0,
+  "fixed_preload_mm": 1.0,
+  "pad_sheet_thickness_mm": 3.0,
+  "pad_size_in_sheet_plane_mm": [
+    10.0,
+    6.0
+  ],
+  "pad_bonded_length_mm": 7.5,
+  "pad_free_tail_mm": 2.5,
+  "pad_face_centre_x_from_temple_inner_mm": -4.753,
+  "pad_face_plane_equiv_v5_travel_mm": 0.953,
+  "v5_face_centre_x_at_display_preload_mm": -4.8,
+  "constant_normal_vs_constant_x_thickness_mm": 0.048,
+  "pad_plane_angles_deg": [
+    10.0,
+    2.0
+  ],
+  "clip_length_mm": 20.51,
+  "snap_lip_grip_per_side_mm": 0.08,
+  "snap_lip_bands_total_length_per_arm_mm": 6.0,
+  "estimated_snap_strain_fraction": 0.0108,
+  "estimated_snap_force_pair_n": 9.29,
+  "snap_fit_dummy_height_mm": 4.84,
+  "outer_proud_of_temple_mm": 0.355,
+  "height_above_temple_top_mm": 0.951,
+  "clip_bbox_x_mm": [
+    -2.838,
+    3.355
+  ],
+  "clip_bbox_z_mm": [
+    -0.951,
+    5.951
+  ],
+  "pad_bbox_x_mm": [
+    -5.644,
+    -0.909
+  ],
+  "clip_volume_mm3_per_side": 287.46,
+  "pad_volume_mm3_per_side": 162.59,
+  "clip_volume_cm3_per_pair": 0.5749,
+  "pad_volume_cm3_per_pair": 0.3252,
+  "estimated_clip_mass_g_pair": 0.73,
+  "estimated_pad_mass_g_pair": 0.37,
+  "temple_nominal_mm": {
+    "width_z": 5.0,
+    "thickness_x": 3.0
+  },
+  "reference_head_contact": {
+    "R": {
+      "compression_mm_min": 1.21,
+      "compression_mm_median": 1.36,
+      "compression_mm_max": 1.62,
+      "contact_fraction_gt_0.3mm": 1.0,
+      "overcompressed_fraction_gt_2.5mm": 0.0,
+      "contact": true,
+      "preload_ok": true
+    },
+    "L": {
+      "compression_mm_min": 1.24,
+      "compression_mm_median": 1.43,
+      "compression_mm_max": 1.7,
+      "contact_fraction_gt_0.3mm": 1.0,
+      "overcompressed_fraction_gt_2.5mm": 0.0,
+      "contact": true,
+      "preload_ok": true
+    }
+  },
+  "reference_head_contact_sheet_trials": {
+    "2.5mm": {
+      "R": {
+        "compression_mm_min": 0.7,
+        "compression_mm_median": 0.85,
+        "compression_mm_max": 1.11,
+        "contact_fraction_gt_0.3mm": 1.0,
+        "overcompressed_fraction_gt_2.5mm": 0.0,
+        "contact": true,
+        "preload_ok": true
+      },
+      "L": {
+        "compression_mm_min": 0.73,
+        "compression_mm_median": 0.92,
+        "compression_mm_max": 1.19,
+        "contact_fraction_gt_0.3mm": 1.0,
+        "overcompressed_fraction_gt_2.5mm": 0.0,
+        "contact": true,
+        "preload_ok": true
+      }
+    },
+    "3mm": {
+      "R": {
+        "compression_mm_min": 1.21,
+        "compression_mm_median": 1.36,
+        "compression_mm_max": 1.62,
+        "contact_fraction_gt_0.3mm": 1.0,
+        "overcompressed_fraction_gt_2.5mm": 0.0,
+        "contact": true,
+        "preload_ok": true
+      },
+      "L": {
+        "compression_mm_min": 1.24,
+        "compression_mm_median": 1.43,
+        "compression_mm_max": 1.7,
+        "contact_fraction_gt_0.3mm": 1.0,
+        "overcompressed_fraction_gt_2.5mm": 0.0,
+        "contact": true,
+        "preload_ok": true
+      }
+    },
+    "3.5mm": {
+      "R": {
+        "compression_mm_min": 1.72,
+        "compression_mm_median": 1.87,
+        "compression_mm_max": 2.14,
+        "contact_fraction_gt_0.3mm": 1.0,
+        "overcompressed_fraction_gt_2.5mm": 0.0,
+        "contact": true,
+        "preload_ok": true
+      },
+      "L": {
+        "compression_mm_min": 1.75,
+        "compression_mm_median": 1.95,
+        "compression_mm_max": 2.21,
+        "contact_fraction_gt_0.3mm": 1.0,
+        "overcompressed_fraction_gt_2.5mm": 0.0,
+        "contact": true,
+        "preload_ok": true
+      }
+    }
+  },
+  "parts": {
+    "LowCostClip_L": {
+      "file_stem": "LowCostClip_L",
+      "size_mm": [
+        6.193,
+        20.51,
+        6.901
+      ],
+      "bbox_min_mm": [
+        -3.355,
+        -0.005,
+        -0.951
+      ],
+      "bbox_max_mm": [
+        2.838,
+        20.505,
+        5.951
+      ],
+      "volume_mm3": 287.46,
+      "is_valid": true,
+      "is_single_solid": true,
+      "stl_watertight": true,
+      "stl_winding_consistent": true,
+      "stl_volume_mm3": 287.45
+    },
+    "LowCostClip_R": {
+      "file_stem": "LowCostClip_R",
+      "size_mm": [
+        6.193,
+        20.51,
+        6.901
+      ],
+      "bbox_min_mm": [
+        -2.838,
+        -0.005,
+        -0.951
+      ],
+      "bbox_max_mm": [
+        3.355,
+        20.505,
+        5.951
+      ],
+      "volume_mm3": 287.46,
+      "is_valid": true,
+      "is_single_solid": true,
+      "stl_watertight": true,
+      "stl_winding_consistent": true,
+      "stl_volume_mm3": 287.45
+    },
+    "LowCostPad_L": {
+      "file_stem": "LowCostPad_L",
+      "size_mm": [
+        4.735,
+        10.376,
+        6.102
+      ],
+      "bbox_min_mm": [
+        0.909,
+        9.072,
+        -0.602
+      ],
+      "bbox_max_mm": [
+        5.644,
+        19.448,
+        5.499
+      ],
+      "volume_mm3": 162.59,
+      "is_valid": true,
+      "is_single_solid": true,
+      "stl_watertight": true,
+      "stl_winding_consistent": true,
+      "stl_volume_mm3": 162.56
+    },
+    "LowCostPad_R": {
+      "file_stem": "LowCostPad_R",
+      "size_mm": [
+        4.735,
+        10.376,
+        6.102
+      ],
+      "bbox_min_mm": [
+        -5.644,
+        9.072,
+        -0.602
+      ],
+      "bbox_max_mm": [
+        -0.909,
+        19.448,
+        5.499
+      ],
+      "volume_mm3": 162.59,
+      "is_valid": true,
+      "is_single_solid": true,
+      "stl_watertight": true,
+      "stl_winding_consistent": true,
+      "stl_volume_mm3": 162.56
+    }
+  }
+}

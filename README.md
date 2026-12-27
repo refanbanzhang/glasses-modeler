@@ -2,6 +2,8 @@
 
 查看器 `viewer.html` 现在显示原始头模型 `assets/male-head-base-mesh.glb`（不透明，`alphaMode: OPAQUE`）、自绘琥珀圆框 `assets/glasses/atelier_panto.glb`，以及后装的颞侧支撑配件 `accessory/`（v5 紧凑版：夹体 20.5 mm、硅胶垫 10×6 mm、顶部 Ø5.2×1.6 mm 小滚花转轮调节 0–2.5 mm 预紧，按 `A` 开关，右侧「压紧程度」滑块调节压紧量；按 `V` 可单独查看配件 3D）。
 
+如果目标是压低制作成本、可以放弃连续可调，另附最低成本版：每副只有 **2 个 FDM 打印卡夹＋2 片 10×6×3 mm 背胶硅胶片**，没有螺杆、螺母、滑移垫座或保持夹；夹体自带 10°/2° 倾斜座面，平板硅胶片贴上去即可复现 v5 的楔面，保留前 7.5 mm 背板和后 2.5 mm 自由软尾。设计、装配与分数量级成本见 [`accessory/LOWCOST.md`](accessory/LOWCOST.md)，模型及校验在 `accessory/out_lowcost/`，重建命令 `.venv/bin/python accessory/generate_lowcost.py`；该版本不替换网页中默认显示的 v5 可调配件。
+
 ## 自绘镜框
 
 `assets/glasses/atelier_panto.glb` 完全由 `glasses/generate_atelier_panto.py` 参数化绘制，不依赖外部模型：琥珀色玳瑁感醋酸板材前框（上厚下薄的圆润 panto 轮廓、拱形 keyhole 鼻梁、上挑式镜角与双金钉、拉丝金铰链筒）、烟橄榄色透明镜片（3.2 mm 厚），以及从铰链向内收拢后保持平直的 3×5 mm 镜腿。

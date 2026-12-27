@@ -150,7 +150,7 @@
       6.15,
       7.9
     ],
-    "note": "The rigid plate/rails cover only the front 9 mm of the 12 mm pad (y=8..17). The rear 3 mm of silicone (y=17..20) is a free flexible tail, so the thin wedge edge can yield under skin load instead of the rigid plate reaching the head."
+    "note": "The rigid plate/rails cover only the front 7.5 mm of the 10 mm pad (y=9..16.5). The rear 2.5 mm of silicone (y=16.5..19) is a free flexible tail, so the thin wedge edge can yield under skin load instead of the rigid plate reaching the head."
   },
   "adjuster": {
     "axis_y_mm": 4.0,
@@ -158,7 +158,7 @@
     "travel_mm": 2.5,
     "thread_pitch_mm": 0.5,
     "screw_underhead_length_mm": 8.0,
-    "screw_nominal": "M3 x 8 low-profile smooth thumb screw + M3 x 4 mm brass heat-set insert (OD 4.2 mm)",
+    "screw_nominal": "M3 x 8 knurled thumbscrew + M3 x 4 mm brass heat-set insert (OD 4.2 mm)",
     "screw_shaft_diameter_mm": 3.0,
     "knob_x_mm": [
       4.9,
