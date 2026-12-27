@@ -119,7 +119,7 @@
     2.0,
     2.5
   ],
-  "screw_nominal": "M3 x 8 knurled thumbscrew + M3 x 4 mm brass heat-set insert (OD 4.2 mm)",
+  "screw_nominal": "M3 x 8 low-profile smooth thumb screw + M3 x 4 mm brass heat-set insert (OD 4.2 mm)",
   "temple_nominal_mm": {
     "width_z": 5.0,
     "thickness_x": 3.0
