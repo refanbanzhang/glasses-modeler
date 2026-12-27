@@ -1,136 +1,1272 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
-/* =====================================================================
- * NOSEFREE interactive viewer
- * Data: gzip( uint32 jsonLen | json | quantised mesh blob ) embedded in #nosefree-data
- * ===================================================================== */
+/* Head + glasses viewer.
+ * Head data: the original GLB (assets/male-head-base-mesh.glb) embedded as
+ * base64 in #head-glb-data. It is loaded as-is: its material is opaque
+ * (alphaMode OPAQUE), and nothing here makes it transparent.
+ * Glasses data: the one retained GLB in assets/glasses/, embedded by the build
+ * as #glasses-manifest + #glasses-glb-<slug> data blocks. Selecting a
+ * frame decodes/parses it once, places it on the head (see placeGlasses)
+ * and caches it; switching only swaps which cached model is in the scene.
+ * Accessory data: per-glasses temple-friction accessory GLBs (built by
+ * accessory/build_viewer_glb.py, embedded as #accessory-glb-<slug>),
+ * already placed in centred-head coordinates on that frame's temples. The
+ * manifest entry also carries the fitted temple transform so the raw model
+ * stays straight in plan view and bends downward behind the ears exactly as
+ * the accessory placement calculation assumes. The accessory matching the
+ * selected frame is shown with it (key A).
+ */
 
 const $ = (sel) => document.querySelector(sel);
-const SCHEMES = ['E'];
-const VIEW_KEYS = ['iso', 'front', 'side', 'top', 'nose'];
-const SUBS = {
-  E: '颞侧双垫·无鼻托',
-};
-
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fmtVal = (v) => {
-  if (typeof v === 'number') {
-    if (Number.isInteger(v)) return String(v);
-    return String(Math.round(v * 100) / 100);
-  }
-  return String(v);
-};
 
 const state = {
-  data: null, buf: null, binStart: 0,
-  scheme: 'E', view: 'iso', explode: 0,
-  showHead: true, showEnv: true, showLens: true, autoRotate: false,
-  selectedPart: null, hoveredPart: null,
-  panelOpen: window.innerWidth >= 1000, panelTab: 'overview',
+  view: 'iso',
+  autoRotate: false,
+  ready: false,
+  glasses: null,
+  accessory: true,
+  accessoryTravelMm: 1.0,
+  accessoryTravelTouched: false,
+  frameScale: 1.0,
+  glassesOffsetMm: { x: 0, y: 0, z: 0 },
+  accessorySlideMm: 0,
+  accessorySolo: false,
+  accessorySoloSide: 'R',
+  accessoryExplode: false,
+  accessorySoloPrevAccessory: true,
 };
 
-let renderer, scene, camera, controls, raycaster;
-let headMat, envMat;
-const geoCache = new Map();
-let current = null;
+let renderer;
+let scene;
+let camera;
+let controls;
+let modelBox = null;
+let headSize = null;
+let headCenter = null;
+let headModel = null;
 let anim = null;
-let hoverDirty = false;
-let pointerNdc = new THREE.Vector2(-9, -9);
-let pointerClient = { x: 0, y: 0 };
-let pointerDown = null;
+let lastT = performance.now();
 
-/* ------------------------------ data ------------------------------ */
-async function decodeData() {
-  const b64 = $('#nosefree-data').textContent.trim();
-  const binStr = atob(b64);
-  const bytes = new Uint8Array(binStr.length);
-  for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
-  const ds = new DecompressionStream('gzip');
-  const stream = new Blob([bytes]).stream().pipeThrough(ds);
-  const ab = await new Response(stream).arrayBuffer();
-  const dv = new DataView(ab);
-  const jsonLen = dv.getUint32(0, true);
-  const jsonText = new TextDecoder('utf-8').decode(new Uint8Array(ab, 4, jsonLen));
-  const data = JSON.parse(jsonText);
-  return { data, buf: ab, binStart: 4 + jsonLen };
+let glassesManifest = [];
+try {
+  glassesManifest = JSON.parse(($('#glasses-manifest') || {}).textContent || '[]');
+} catch (e) {
+  console.error('glasses manifest parse failed', e);
+}
+const glassesCache = new Map();
+const glassesButtons = new Map();
+let currentGlassesObj = null;
+let glassesSwitchToken = 0;
+const accessoryCache = new Map();
+let currentAccessoryObj = null;
+
+const VIEWER_CONFIG_LIMITS = {
+  frameSize: { min: 80, max: 110, step: 1, digits: 0 },
+  accessoryTravel: { min: 0, max: 2.5, step: 0.05, digits: 2 },
+  offsetX: { min: -15, max: 15, step: 0.5, digits: 1 },
+  offsetY: { min: -15, max: 15, step: 0.5, digits: 1 },
+  offsetZ: { min: -20, max: 30, step: 0.5, digits: 1 },
+  accessorySlide: { min: -15, max: 50, step: 0.5, digits: 1 },
+};
+
+function clampConfigNumber(value, range, fallback) {
+  if (typeof value !== 'number' && typeof value !== 'string') return fallback;
+  const num = Number(value);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.min(range.max, Math.max(range.min, num));
 }
 
-function getGeometry(meshIndex) {
-  if (geoCache.has(meshIndex)) return geoCache.get(meshIndex);
-  const m = state.data.meshes[meshIndex];
-  const buf = state.buf;
-  const q = new Uint16Array(buf, state.binStart + m.vOffset, m.vCount * 3);
-  const pos = new Float32Array(m.vCount * 3);
-  const [bx, by, bz] = m.bmin;
-  const [sx, sy, sz] = m.span;
-  for (let i = 0; i < m.vCount; i++) {
-    pos[3 * i] = bx + (q[3 * i] / 65535) * sx;
-    pos[3 * i + 1] = by + (q[3 * i + 1] / 65535) * sy;
-    pos[3 * i + 2] = bz + (q[3 * i + 2] / 65535) * sz;
+function snapConfigNumber(value, range) {
+  const snapped = Math.round(value / range.step) * range.step;
+  return Number(snapped.toFixed(range.digits));
+}
+
+function normalizeViewerConfig(raw) {
+  const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const offsetSrc = src.glasses_offset_mm && typeof src.glasses_offset_mm === 'object'
+    ? src.glasses_offset_mm : {};
+  let glasses;
+  if (Object.prototype.hasOwnProperty.call(src, 'glasses')) {
+    if (src.glasses === null) glasses = null;
+    else if (typeof src.glasses === 'string') glasses = src.glasses;
   }
-  const idx = m.iType === 'u32'
-    ? new Uint32Array(buf, state.binStart + m.iOffset, m.iCount)
-    : new Uint16Array(buf, state.binStart + m.iOffset, m.iCount);
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  g.setIndex(new THREE.BufferAttribute(idx, 1));
-  g.computeVertexNormals();
-  g.computeBoundingBox();
-  g.computeBoundingSphere();
-  geoCache.set(meshIndex, g);
-  return g;
+  const frame = snapConfigNumber(
+    clampConfigNumber(src.frame_size_percent, VIEWER_CONFIG_LIMITS.frameSize, 100),
+    VIEWER_CONFIG_LIMITS.frameSize,
+  );
+  const travel = snapConfigNumber(
+    clampConfigNumber(src.accessory_travel_mm, VIEWER_CONFIG_LIMITS.accessoryTravel, 1.0),
+    VIEWER_CONFIG_LIMITS.accessoryTravel,
+  );
+  return {
+    schema_version: 1,
+    glasses,
+    accessory_visible: typeof src.accessory_visible === 'boolean' ? src.accessory_visible : true,
+    frame_size_percent: frame,
+    accessory_travel_mm: travel,
+    glasses_offset_mm: {
+      x: snapConfigNumber(
+        clampConfigNumber(offsetSrc.x, VIEWER_CONFIG_LIMITS.offsetX, 0),
+        VIEWER_CONFIG_LIMITS.offsetX,
+      ),
+      y: snapConfigNumber(
+        clampConfigNumber(offsetSrc.y, VIEWER_CONFIG_LIMITS.offsetY, 0),
+        VIEWER_CONFIG_LIMITS.offsetY,
+      ),
+      z: snapConfigNumber(
+        clampConfigNumber(offsetSrc.z, VIEWER_CONFIG_LIMITS.offsetZ, 0),
+        VIEWER_CONFIG_LIMITS.offsetZ,
+      ),
+    },
+    accessory_slide_mm: snapConfigNumber(
+      clampConfigNumber(src.accessory_slide_mm, VIEWER_CONFIG_LIMITS.accessorySlide, 0),
+      VIEWER_CONFIG_LIMITS.accessorySlide,
+    ),
+  };
 }
 
-/* ------------------------------ three ------------------------------ */
-function initThree() {
-  const canvas = $('#c');
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setClearColor(0x000000, 0);
+function parseEmbeddedViewerConfig() {
+  const el = $('#viewer-config');
+  if (!el) return null;
+  try {
+    return JSON.parse(el.textContent || 'null');
+  } catch (err) {
+    console.warn('viewer config parse failed', err);
+    return null;
+  }
+}
 
-  scene = new THREE.Scene();
-  camera = new THREE.PerspectiveCamera(28, 1, 2, 6000);
-  camera.up.set(0, 0, 1);
-  camera.position.set(-190, -330, 130);
+async function loadViewerConfig() {
+  let raw = parseEmbeddedViewerConfig();
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    try {
+      const res = await fetch('/api/viewer-config', { cache: 'no-store' });
+      if (res.ok) raw = await res.json();
+    } catch (err) {
+      /* Static-only server: keep using the config embedded at build time. */
+    }
+  }
+  return normalizeViewerConfig(raw);
+}
 
-  controls = new OrbitControls(camera, canvas);
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.085;
-  controls.screenSpacePanning = true;
-  controls.minDistance = 35;
-  controls.maxDistance = 1600;
-  controls.rotateSpeed = 0.85;
-  controls.zoomSpeed = 0.9;
-  controls.panSpeed = 0.85;
-  controls.autoRotateSpeed = 1.5;
-  controls.addEventListener('start', () => { anim = null; });
-
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x38414e, 1.25));
-  const key = new THREE.DirectionalLight(0xffffff, 2.25);
-  key.position.set(-150, -260, 230);
-  scene.add(key);
-  const fill = new THREE.DirectionalLight(0x9fc4ff, 0.95);
-  fill.position.set(230, 70, 50);
-  scene.add(fill);
-  const rim = new THREE.DirectionalLight(0xffd2a0, 0.75);
-  rim.position.set(50, 230, 150);
-  scene.add(rim);
-
-  headMat = new THREE.MeshStandardMaterial({
-    color: 0xe3ddd1, roughness: 1, metalness: 0, transparent: true, opacity: 0.165,
-    depthWrite: false, side: THREE.DoubleSide,
+function currentViewerConfig() {
+  return normalizeViewerConfig({
+    schema_version: 1,
+    glasses: state.glasses,
+    accessory_visible: state.accessory,
+    frame_size_percent: state.frameScale * 100,
+    accessory_travel_mm: state.accessoryTravelMm,
+    glasses_offset_mm: { ...state.glassesOffsetMm },
+    accessory_slide_mm: state.accessorySlideMm,
   });
-  envMat = new THREE.MeshStandardMaterial({
-    color: 0xe8483a, emissive: 0x4a0d08, roughness: 0.85, metalness: 0,
-    transparent: true, opacity: 0.30, depthWrite: false, side: THREE.DoubleSide,
+}
+
+function applyViewerConfig(raw) {
+  const config = normalizeViewerConfig(raw);
+  state.accessory = config.accessory_visible;
+  const tgAcc = $('#tgAccessory');
+  if (tgAcc) tgAcc.classList.toggle('on', state.accessory);
+  setFrameScale(config.frame_size_percent / 100);
+  state.accessoryTravelTouched = true;
+  setAccessoryTravel(config.accessory_travel_mm);
+  setGlassesOffset('x', config.glasses_offset_mm.x);
+  setGlassesOffset('y', config.glasses_offset_mm.y);
+  setGlassesOffset('z', config.glasses_offset_mm.z);
+  setAccessorySlide(config.accessory_slide_mm);
+  return config;
+}
+
+function setSaveConfigStatus(text, kind = '') {
+  const el = $('#saveViewerConfigStatus');
+  if (!el) return;
+  el.textContent = text;
+  el.classList.remove('ok', 'error');
+  if (kind) el.classList.add(kind);
+}
+
+function downloadViewerConfig(config) {
+  const text = `${JSON.stringify(normalizeViewerConfig(config), null, 2)}\n`;
+  const blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'viewer.json';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function saveViewerConfig() {
+  const button = $('#saveViewerConfig');
+  const config = currentViewerConfig();
+  if (button) button.disabled = true;
+  setSaveConfigStatus('正在保存…');
+  try {
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+      downloadViewerConfig(config);
+      setSaveConfigStatus('离线页面无法写入仓库，已下载 viewer.json；请用 npm start 启动后保存', 'error');
+      return;
+    }
+    const res = await fetch('/api/viewer-config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: `${JSON.stringify(config, null, 2)}\n`,
+    });
+    if (res.status === 404 || res.status === 405 || res.status === 501) {
+      downloadViewerConfig(config);
+      setSaveConfigStatus('当前服务不支持写入，已下载 viewer.json；请用 npm start 启动后保存', 'error');
+      return;
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || `保存失败（HTTP ${res.status}）`);
+    }
+    if (data.config) {
+      const embedded = $('#viewer-config');
+      if (embedded) embedded.textContent = `\n${JSON.stringify(data.config, null, 2)}\n`;
+    }
+    const stamp = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+    setSaveConfigStatus(`已保存 ${data.file || 'params/viewer.json'} · ${stamp}`, 'ok');
+  } catch (err) {
+    downloadViewerConfig(config);
+    setSaveConfigStatus(`${err.message || '保存失败'}；已下载 viewer.json`, 'error');
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+function decodeBase64(b64) {
+  const bin = atob(b64.trim());
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+
+function formatSize(bytes) {
+  if (!bytes) return '';
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+/* Piecewise-linear temple fit table. depth is measured in mm behind the
+ * front frame; value is the outward (+X on the right temple, -X on the left)
+ * translation in mm. The table is baked by accessory/build_viewer_glb.py
+ * from the same head/glasses placement and used there for the accessory
+ * contact check, so the viewer and the report stay geometrically identical.
+ */
+function piecewiseAt(table, depth) {
+  if (!table || table.length < 2) return 0;
+  if (depth <= table[0][0]) return table[0][1];
+  if (depth >= table[table.length - 1][0]) return table[table.length - 1][1];
+  let lo = 0;
+  let hi = table.length - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (table[mid][0] <= depth) lo = mid; else hi = mid;
+  }
+  const d0 = table[lo][0], v0 = table[lo][1];
+  const d1 = table[hi][0], v1 = table[hi][1];
+  const t = (depth - d0) / Math.max(d1 - d0, 1e-9);
+  return v0 + (v1 - v0) * t;
+}
+
+function piecewiseSlopeAt(table, depth) {
+  if (!table || table.length < 2) return 0;
+  if (depth <= table[0][0] || depth >= table[table.length - 1][0]) return 0;
+  let lo = 0;
+  let hi = table.length - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (table[mid][0] <= depth) lo = mid; else hi = mid;
+  }
+  const d0 = table[lo][0], v0 = table[lo][1];
+  const d1 = table[hi][0], v1 = table[hi][1];
+  return (v1 - v0) / Math.max(d1 - d0, 1e-9);
+}
+
+function smoothstep01(t) {
+  const u = Math.min(1, Math.max(0, t));
+  return u * u * (3 - 2 * u);
+}
+
+/* Fit the temple mesh without any plan-view curve: after the accessory zone
+ * X is translated to a constant centreline, the rear span is lowered slightly
+ * so the underside rests on the ear top (supporting the frame), the raw
+ * downward ear hook is delayed so it bends behind the ear, and the hook's
+ * depth span is compressed so the tip ends just behind the ear instead of
+ * hanging far behind it. Positions and normals are transformed back into
+ * mesh-local coordinates.
+ */
+function isTempleMesh(o) {
+  const mats = Array.isArray(o.material) ? o.material : [o.material];
+  const names = [];
+  for (let p = o; p; p = p.parent) names.push(p.name || '');
+  return /handle/i.test(names.join(' '))
+    || mats.some((m) => /handle/i.test(m.name || ''))
+    || !!(o.geometry && /^Object_1$/i.test(o.geometry.name || ''));
+}
+
+function applyTempleFit(model, fit) {
+  const tf = fit && fit.temple_fit;
+  if (!tf || !Array.isArray(tf.x_shift) || tf.x_shift.length < 2
+      || !headSize || !headCenter) return;
+  const mmPerUnit = 152 / headSize.x;
+  const frontZ = headCenter.z + headSize.z * 0.43 + (fit.dz || 0);
+  const xShift = tf.x_shift;
+  const startDepth = Number(tf.start_depth_mm) || 0;
+  const rampMm = Math.max(Number(tf.ramp_mm) || 0, 1e-9);
+  const delayMm = Number(tf.delay_mm) || 0;
+  const hasCompress = Number.isFinite(Number(tf.hook_compress_from_mm));
+  const compressFrom = hasCompress ? Number(tf.hook_compress_from_mm) : 0;
+  const compressScale = Number.isFinite(Number(tf.hook_depth_scale))
+    ? Number(tf.hook_depth_scale) : 1;
+  const dropMm = Number(tf.ear_rest_drop_mm) || 0;
+  const dropStart = Number.isFinite(Number(tf.ear_rest_start_depth_mm))
+    ? Number(tf.ear_rest_start_depth_mm) : startDepth;
+  const dropRamp = Math.max(Number(tf.ear_rest_ramp_mm) || 0, 1e-9);
+  model.updateMatrixWorld(true);
+  const invWorld = new THREE.Matrix4();
+  const normalMatrix = new THREE.Matrix3();
+  const invNormalMatrix = new THREE.Matrix3();
+  const world = new THREE.Vector3();
+  const local = new THREE.Vector3();
+  const nWorld = new THREE.Vector3();
+  const nLocal = new THREE.Vector3();
+
+  model.traverse((o) => {
+    if (!o.isMesh) return;
+    if (!isTempleMesh(o)) return;
+    o.updateWorldMatrix(true, false);
+    invWorld.copy(o.matrixWorld).invert();
+    normalMatrix.getNormalMatrix(o.matrixWorld);
+    invNormalMatrix.copy(normalMatrix).invert();
+    const pos = o.geometry.attributes.position;
+    const nrm = o.geometry.attributes.normal;
+    for (let i = 0; i < pos.count; i++) {
+      world.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+      const depth = (frontZ - world.z) * mmPerUnit;
+      const shiftMm = piecewiseAt(xShift, depth);
+      const xSlope = piecewiseSlopeAt(xShift, depth);
+      const u = (depth - startDepth) / rampMm;
+      const delay = smoothstep01(u) * delayMm;
+      const dDelay = (u > 0 && u < 1)
+        ? delayMm * 6 * u * (1 - u) / rampMm
+        : 0;
+      const stretched = depth + delay;
+      let newDepth = stretched;
+      let compFactor = 1;
+      if (hasCompress && stretched > compressFrom) {
+        newDepth = compressFrom + (stretched - compressFrom) * compressScale;
+        compFactor = compressScale;
+      }
+      const ud = (depth - dropStart) / dropRamp;
+      const drop = smoothstep01(ud) * dropMm;
+      const dDrop = (dropMm && ud > 0 && ud < 1)
+        ? dropMm * 6 * ud * (1 - ud) / dropRamp
+        : 0;
+      const kz = (1 + dDelay) * compFactor;
+      const sgn = world.x >= 0 ? 1 : -1;
+      world.x += sgn * shiftMm / mmPerUnit;
+      world.z -= (newDepth - depth) / mmPerUnit;
+      world.y -= drop / mmPerUnit;
+      local.copy(world).applyMatrix4(invWorld);
+      pos.setXYZ(i, local.x, local.y, local.z);
+      if (nrm) {
+        nWorld.fromBufferAttribute(nrm, i).applyMatrix3(normalMatrix).normalize();
+        // J has dx'/dz = -sgn*xSlope, dy'/dz = dDrop, dz'/dz = kz.
+        nWorld.z = (nWorld.z + sgn * xSlope * nWorld.x - dDrop * nWorld.y) / kz;
+        nWorld.normalize();
+        nLocal.copy(nWorld).applyMatrix3(invNormalMatrix).normalize();
+        nrm.setXYZ(i, nLocal.x, nLocal.y, nLocal.z);
+      }
+    }
+    pos.needsUpdate = true;
+    if (nrm) nrm.needsUpdate = true;
+    o.geometry.computeBoundingBox();
+    o.geometry.computeBoundingSphere();
+  });
+}
+
+/* Frame-size adjustment.
+ *
+ * Scaling the front frame around the pupil height moves each hinge in X
+ * (frame width) and Y (frame height). The temples and the accessory clamped
+ * on them keep their shape: each temple (with its accessory) is moved as one
+ * rigid body by a 3D rotation about an axis through a pivot near its ear
+ * section that maps the old hinge point exactly onto the scaled hinge point.
+ * The temple is never locally scaled or bent; its straight span stays
+ * straight and its shape relative to the accessory never changes.
+ */
+function prepareFrameResize(model, meta) {
+  if (!headSize || !headCenter) return;
+  model.updateMatrixWorld(true);
+  const eyeY = headCenter.y + headSize.y * 0.118 + (meta.dy || 0);
+  const frontZ = headCenter.z + headSize.z * 0.43 + (meta.dz || 0);
+  const mmPerUnit = 152 / headSize.x;
+  const meshes = [];
+  const pos = new THREE.Vector3();
+  const nrm = new THREE.Vector3();
+  const normalMat = new THREE.Matrix3();
+
+  model.traverse((o) => {
+    if (!o.isMesh) return;
+    const pAttr = o.geometry.attributes.position;
+    const nAttr = o.geometry.attributes.normal;
+    const invWorld = new THREE.Matrix4().copy(o.matrixWorld).invert();
+    const basePos = new Float32Array(pAttr.count * 3);
+    const baseNrm = nAttr ? new Float32Array(nAttr.count * 3) : null;
+    normalMat.getNormalMatrix(o.matrixWorld);
+    for (let i = 0; i < pAttr.count; i++) {
+      pos.fromBufferAttribute(pAttr, i).applyMatrix4(o.matrixWorld);
+      basePos[i * 3] = pos.x; basePos[i * 3 + 1] = pos.y; basePos[i * 3 + 2] = pos.z;
+      if (nAttr) {
+        nrm.fromBufferAttribute(nAttr, i).applyMatrix3(normalMat).normalize();
+        baseNrm[i * 3] = nrm.x; baseNrm[i * 3 + 1] = nrm.y; baseNrm[i * 3 + 2] = nrm.z;
+      }
+    }
+    meshes.push({ mesh: o, isHandle: isTempleMesh(o), basePos, baseNrm, invWorld });
   });
 
-  raycaster = new THREE.Raycaster();
-  bindCanvasEvents(canvas);
-  const ro = new ResizeObserver(() => updateLayout());
-  ro.observe($('#stage'));
-  updateLayout();
+  /* Hinge point of each temple: centre of its front-most cross-section. */
+  const frontCut = 2 / mmPerUnit;
+  const zFront = { R: -Infinity, L: -Infinity };
+  for (const { isHandle, basePos } of meshes) {
+    if (!isHandle) continue;
+    for (let i = 0; i < basePos.length; i += 3) {
+      const key = basePos[i] >= 0 ? 'R' : 'L';
+      if (basePos[i + 2] > zFront[key]) zFront[key] = basePos[i + 2];
+    }
+  }
+  const hinge = {};
+  for (const key of ['R', 'L']) {
+    if (!Number.isFinite(zFront[key])) continue;
+    const zCut = zFront[key] - frontCut;
+    const sgn = key === 'R' ? 1 : -1;
+    let xMin = Infinity, xMax = -Infinity, yMin = Infinity, yMax = -Infinity;
+    for (const { isHandle, basePos } of meshes) {
+      if (!isHandle) continue;
+      for (let i = 0; i < basePos.length; i += 3) {
+        if (basePos[i] * sgn <= 0 || basePos[i + 2] < zCut) continue;
+        const x = basePos[i] * mmPerUnit;
+        const y = basePos[i + 1] * mmPerUnit;
+        if (x < xMin) xMin = x;
+        if (x > xMax) xMax = x;
+        if (y < yMin) yMin = y;
+        if (y > yMax) yMax = y;
+      }
+    }
+    if (!Number.isFinite(xMin)) continue;
+    hinge[key] = {
+      xh: (xMin + xMax) / 2,
+      yh: (yMin + yMax) / 2,
+      zh: zFront[key] * mmPerUnit,
+    };
+  }
+  /* Pivot depth: just behind the accessory ramp, at the start of the
+   * straight rear span, so the ear section stays close to its fitted seat. */
+  const tf = meta.fit && meta.fit.temple_fit;
+  let pivotDepthMm = 100;
+  if (tf && Number.isFinite(tf.start_depth_mm) && Number.isFinite(tf.ramp_mm)) {
+    pivotDepthMm = tf.start_depth_mm + tf.ramp_mm;
+  }
+  const rig = {
+    eyeYMm: eyeY * mmPerUnit,
+    mmPerUnit,
+    zpMm: frontZ * mmPerUnit - pivotDepthMm,
+    hinge,
+  };
+  model.userData.frameResize = { meshes, eyeY, rig, scale: 1, applied: false };
+}
+
+/* Rigid world-space transform for one temple at a given frame scale. */
+function frameResizeSideTransform(rig, key, scale) {
+  const h = rig.hinge[key];
+  if (!h || Math.abs(scale - 1) < 1e-7) {
+    return { matrix: new THREE.Matrix4(), quat: new THREE.Quaternion() };
+  }
+  const hx = h.xh, hy = h.yh, hz = h.zh;
+  const tx = hx * scale;
+  const ty = rig.eyeYMm + (hy - rig.eyeYMm) * scale;
+  const tz = hz;
+  const dx = tx - hx;
+  const dy = ty - hy;
+  const px = Math.abs(dx) > 1e-9
+    ? 0.5 * (hx + tx) - (hy - 0.5 * (hy + ty)) * dy / dx
+    : hx;
+  const py = hy;
+  const pz = rig.zpMm;
+  const vx = hx - px, vy = hy - py, vz = hz - pz;
+  const wx = tx - px, wy = ty - py, wz = tz - pz;
+  const ux = vy * wz - vz * wy;
+  const uy = vz * wx - vx * wz;
+  const uz = vx * wy - vy * wx;
+  const un = Math.hypot(ux, uy, uz);
+  const dot = vx * wx + vy * wy + vz * wz;
+  if (un < 1e-12) {
+    return { matrix: new THREE.Matrix4(), quat: new THREE.Quaternion() };
+  }
+  const theta = Math.atan2(un, dot);
+  const axis = new THREE.Vector3(ux / un, uy / un, uz / un);
+  const quat = new THREE.Quaternion().setFromAxisAngle(axis, theta);
+  const rot = new THREE.Matrix4().makeRotationFromQuaternion(quat);
+  const s = 1 / rig.mmPerUnit;
+  const matrix = new THREE.Matrix4().makeTranslation(px * s, py * s, pz * s)
+    .multiply(rot)
+    .multiply(new THREE.Matrix4().makeTranslation(-px * s, -py * s, -pz * s));
+  return { matrix, quat };
+}
+
+function frameResizeTransforms(rig, scale) {
+  return {
+    R: frameResizeSideTransform(rig, 'R', scale),
+    L: frameResizeSideTransform(rig, 'L', scale),
+  };
+}
+
+function applyFrameResize(model, scale) {
+  const info = model && model.userData && model.userData.frameResize;
+  if (!info) return;
+  if (info.applied && Math.abs(info.scale - scale) < 1e-5) return;
+  const { meshes, eyeY, rig } = info;
+  const tf = frameResizeTransforms(rig, scale);
+  const out = new THREE.Vector3();
+  const moved = new THREE.Vector3();
+  for (const { mesh, isHandle, basePos, baseNrm, invWorld } of meshes) {
+    const pAttr = mesh.geometry.attributes.position;
+    const nAttr = mesh.geometry.attributes.normal;
+    for (let i = 0; i < pAttr.count; i++) {
+      const x0 = basePos[i * 3];
+      const y0 = basePos[i * 3 + 1];
+      const z0 = basePos[i * 3 + 2];
+      if (isHandle) {
+        const t = tf[x0 >= 0 ? 'R' : 'L'];
+        moved.set(x0, y0, z0).applyMatrix4(t.matrix).applyMatrix4(invWorld);
+        pAttr.setXYZ(i, moved.x, moved.y, moved.z);
+        if (nAttr && baseNrm) {
+          out.set(baseNrm[i * 3], baseNrm[i * 3 + 1], baseNrm[i * 3 + 2]).applyQuaternion(t.quat);
+          out.transformDirection(invWorld);
+          const len = out.length() || 1;
+          nAttr.setXYZ(i, out.x / len, out.y / len, out.z / len);
+        }
+      } else {
+        out.set(x0 * scale, eyeY + (y0 - eyeY) * scale, z0).applyMatrix4(invWorld);
+        pAttr.setXYZ(i, out.x, out.y, out.z);
+        if (nAttr && baseNrm) {
+          const nx = baseNrm[i * 3] / Math.max(scale, 1e-4);
+          const ny = baseNrm[i * 3 + 1] / Math.max(scale, 1e-4);
+          const nz = baseNrm[i * 3 + 2];
+          out.set(nx, ny, nz).transformDirection(invWorld);
+          const len = out.length() || 1;
+          nAttr.setXYZ(i, out.x / len, out.y / len, out.z / len);
+        }
+      }
+    }
+    pAttr.needsUpdate = true;
+    if (nAttr) nAttr.needsUpdate = true;
+    mesh.geometry.computeBoundingBox();
+    mesh.geometry.computeBoundingSphere();
+  }
+  info.scale = scale;
+  info.applied = true;
+}
+
+/* Accessory side groups keep the accessory rigid on the temples: each side's
+ * meshes are parented under a group whose matrix is the temple's rigid
+ * transform, so carrier, pad and thumbscrew follow their temple together. */
+function prepareAccessoryFrameGroups(obj) {
+  if (!obj) return null;
+  if (obj.userData.frameGroups) return obj.userData.frameGroups;
+  obj.updateMatrixWorld(true);
+  const groups = { R: new THREE.Group(), L: new THREE.Group() };
+  groups.R.name = 'FrameScaleGroup_R';
+  groups.L.name = 'FrameScaleGroup_L';
+  for (const key of ['R', 'L']) {
+    groups[key].matrixAutoUpdate = false;
+    obj.add(groups[key]);
+  }
+  const meshes = [];
+  obj.traverse((o) => { if (o.isMesh) meshes.push(o); });
+  const center = new THREE.Vector3();
+  for (const mesh of meshes) {
+    let side = /_L$/.test(mesh.name) ? 'L' : /_R$/.test(mesh.name) ? 'R' : null;
+    if (!side) {
+      mesh.geometry.computeBoundingBox();
+      mesh.geometry.boundingBox.getCenter(center).applyMatrix4(mesh.matrixWorld);
+      side = center.x >= 0 ? 'R' : 'L';
+    }
+    groups[side].attach(mesh);
+  }
+  obj.userData.frameGroups = groups;
+  return groups;
+}
+
+function applyAccessoryFrameResize(obj, rig, scale) {
+  if (!obj || !rig) return;
+  const groups = prepareAccessoryFrameGroups(obj);
+  if (!groups) return;
+  const tf = frameResizeTransforms(rig, scale);
+  /* Slide along the straight temple in its fitted coordinates, before the
+   * rigid frame-scale transform, so the clamp stays on the temple axis even
+   * when the frame is not at 100%. */
+  const slide = new THREE.Matrix4().makeTranslation(
+    0, 0, state.accessorySlideMm / mmScale());
+  for (const key of ['R', 'L']) {
+    const g = groups[key];
+    g.matrix.copy(tf[key].matrix).multiply(slide);
+    g.matrixWorldNeedsUpdate = true;
+  }
+}
+
+function mmScale() {
+  return headSize ? 152 / headSize.x : 1;
+}
+
+function offsetText(mm, negLabel, posLabel) {
+  if (Math.abs(mm) < 0.05) return '0.0 mm';
+  return mm > 0
+    ? `${posLabel} ${mm.toFixed(1)} mm`
+    : `${negLabel} ${Math.abs(mm).toFixed(1)} mm`;
+}
+
+function updatePositionReadouts() {
+  const p = state.glassesOffsetMm;
+  const pairs = [
+    ['#glassesOffsetXVal', p.x, '左移', '右移'],
+    ['#glassesOffsetYVal', p.y, '下移', '上移'],
+    ['#glassesOffsetZVal', p.z, '后移', '前移'],
+    ['#accessorySlideVal', state.accessorySlideMm, '后移', '前移'],
+  ];
+  for (const [sel, mm, neg, pos] of pairs) {
+    const out = $(sel);
+    if (out) out.textContent = offsetText(mm, neg, pos);
+  }
+}
+
+/* Apply whole-glasses translation and the accessory's independent slide
+ * along the straight temple. Both are expressed in millimetres relative to
+ * the fitted placement; world +Y is up and +Z is toward the face.
+ */
+function applyGlassesPosition() {
+  if (!currentGlassesObj || !headSize) return;
+  const base = currentGlassesObj.userData.placeBase;
+  if (!base) return;
+  const s = 1 / mmScale();
+  const p = state.glassesOffsetMm;
+  const offset = new THREE.Vector3(p.x * s, p.y * s, p.z * s);
+  currentGlassesObj.position.copy(base).add(offset);
+  if (currentAccessoryObj && state.accessorySolo) {
+    applyAccessorySoloPose();
+  } else if (currentAccessoryObj) {
+    currentAccessoryObj.position.copy(offset);
+    const info = currentGlassesObj.userData.frameResize;
+    if (info && info.rig) applyAccessoryFrameResize(currentAccessoryObj, info.rig, state.frameScale);
+  }
+}
+
+function syncPositionControls() {
+  const hasGlasses = !!state.glasses;
+  for (const id of ['glassesOffsetX', 'glassesOffsetY', 'glassesOffsetZ']) {
+    const el = $(`#${id}`);
+    if (el) el.disabled = !hasGlasses;
+  }
+  const slide = $('#accessorySlide');
+  if (slide) slide.disabled = !hasGlasses || !state.accessory || state.accessorySolo;
+  const reset = $('#resetPositions');
+  if (reset) reset.disabled = !hasGlasses;
+}
+
+function setGlassesOffset(axis, mm) {
+  if (!(axis in state.glassesOffsetMm)) return;
+  const max = axis === 'z' ? 30 : 15;
+  const min = axis === 'z' ? -20 : -15;
+  const clamped = Math.min(max, Math.max(min, Number(mm) || 0));
+  state.glassesOffsetMm[axis] = clamped;
+  const slider = $(`#glassesOffset${axis.toUpperCase()}`);
+  if (slider && Math.abs(Number(slider.value) - clamped) > 1e-6) slider.value = String(clamped);
+  updatePositionReadouts();
+  applyGlassesPosition();
+}
+
+function setAccessorySlide(mm) {
+  const clamped = Math.min(50, Math.max(-15, Number(mm) || 0));
+  state.accessorySlideMm = clamped;
+  const slider = $('#accessorySlide');
+  if (slider && Math.abs(Number(slider.value) - clamped) > 1e-6) slider.value = String(clamped);
+  updatePositionReadouts();
+  applyGlassesPosition();
+}
+
+function resetPositions() {
+  state.glassesOffsetMm = { x: 0, y: 0, z: 0 };
+  state.accessorySlideMm = 0;
+  for (const [id, value] of [
+    ['glassesOffsetX', 0], ['glassesOffsetY', 0],
+    ['glassesOffsetZ', 0], ['accessorySlide', 0],
+  ]) {
+    const el = $(`#${id}`);
+    if (el) el.value = String(value);
+  }
+  updatePositionReadouts();
+  applyGlassesPosition();
+}
+
+function setFrameScale(scale) {
+  const clamped = Math.min(1.1, Math.max(0.8, scale));
+  state.frameScale = clamped;
+  const pct = Math.round(clamped * 100);
+  const slider = $('#frameSize');
+  const val = $('#frameSizeVal');
+  if (slider && Number(slider.value) !== pct) slider.value = String(pct);
+  if (val) val.textContent = `${pct}%`;
+  if (currentGlassesObj) applyFrameResize(currentGlassesObj, clamped);
+  const rig = currentGlassesObj && currentGlassesObj.userData.frameResize
+    ? currentGlassesObj.userData.frameResize.rig : null;
+  if (currentAccessoryObj && rig) applyAccessoryFrameResize(currentAccessoryObj, rig, clamped);
+}
+
+/* Place a glasses model on the (already centred) head.
+ * The model shares the authored convention: X across the frame, Y up, front
+ * frame toward +Z, temples extending toward -Z. Placement is scale + translate:
+ *  - scale so the front frame width is 90% of head width * meta.width;
+ *  - X centred on the head centre;
+ *  - bbox centre Y at the pupil (head centre + 11.8% of head height,
+ *    measured from the head mesh: the pupil sits midway between the
+ *    upper and lower lid lines at raw Y ≈ 0.228, vs bbox centre raw
+ *    Y ≈ 0.004 and head height 1.892), plus meta.dy;
+ *  - front of the frame at head centre depth + 43% of head depth
+ *    (the measured eye-surface depth), plus meta.dz.
+ */
+function placeGlasses(model, meta) {
+  if (!headSize || !headCenter) return;
+  const box = new THREE.Box3().setFromObject(model);
+  const size = box.getSize(new THREE.Vector3());
+  const targetW = headSize.x * 0.9 * (meta.width || 1);
+  model.scale.setScalar(targetW / Math.max(size.x, 1e-9));
+  const box2 = new THREE.Box3().setFromObject(model);
+  const center = box2.getCenter(new THREE.Vector3());
+  const eyeY = headCenter.y + headSize.y * 0.118 + (meta.dy || 0);
+  const frontZ = headCenter.z + headSize.z * 0.43 + (meta.dz || 0);
+  model.position.set(-center.x, eyeY - center.y, frontZ - box2.max.z);
+  model.userData.placeBase = model.position.clone();
+}
+
+function markGlassesButtons(activeSlug) {
+  glassesButtons.forEach((btn, slug) => {
+    btn.classList.toggle('active', slug === activeSlug);
+  });
+}
+
+function accessoryRigFor(slug) {
+  const meta = glassesManifest.find((m) => m.slug === slug);
+  return meta && meta.fit && meta.fit.rig ? meta.fit.rig : null;
+}
+
+function updateAccessoryReadout(mm, pitch) {
+  const turns = pitch ? mm / pitch : 0;
+  const text = `${mm.toFixed(2)} mm · ${turns.toFixed(1)} 圈`;
+  for (const [sliderSel, valSel] of [
+    ['#accessoryTravel', '#accessoryTravelVal'],
+    ['#soloTravel', '#soloTravelVal'],
+  ]) {
+    const slider = $(sliderSel);
+    const val = $(valSel);
+    if (slider && Math.abs(Number(slider.value) - mm) > 1e-6) slider.value = String(mm);
+    if (val) val.textContent = text;
+  }
+}
+
+function configureAccessoryControl(rig) {
+  const slider = $('#accessoryTravel');
+  if (!slider) return;
+  const adj = (rig && rig.adjuster) || {};
+  const min = Number.isFinite(adj.min_travel_mm) ? adj.min_travel_mm : 0;
+  const max = Number.isFinite(adj.max_travel_mm) ? adj.max_travel_mm : 2.5;
+  const step = Number.isFinite(adj.step_mm) ? adj.step_mm : 0.05;
+  const def = Number.isFinite(adj.default_travel_mm) ? adj.default_travel_mm : 1.0;
+  const pitch = Number.isFinite(adj.pitch_mm) ? adj.pitch_mm : 0.5;
+  slider.min = String(min);
+  slider.max = String(max);
+  slider.step = String(step);
+  const soloSlider = $('#soloTravel');
+  if (soloSlider) {
+    soloSlider.min = String(min);
+    soloSlider.max = String(max);
+    soloSlider.step = String(step);
+  }
+  if (!state.accessoryTravelTouched) state.accessoryTravelMm = def;
+  state.accessoryTravelMm = Math.min(max, Math.max(min, state.accessoryTravelMm));
+  updateAccessoryReadout(state.accessoryTravelMm, pitch);
+}
+
+/* Prepare the accessory's movable parts once. GLB vertices are baked in
+ * world coordinates with identity node transforms; carriage/pad translate
+ * along inward_per_mm, and the thumbscrew pivots about its own shaft axis.
+ */
+function prepareAccessoryRig(obj, rig) {
+  if (!rig || !rig.sides) return null;
+  if (obj.userData.accessoryRig) return obj.userData.accessoryRig;
+  const parts = new Map();
+  obj.traverse((o) => { if (o.isMesh) parts.set(o.name, o); });
+  const sideMeshes = { R: [], L: [] };
+  for (const mesh of parts.values()) {
+    if (/_R$/.test(mesh.name)) sideMeshes.R.push(mesh);
+    else if (/_L$/.test(mesh.name)) sideMeshes.L.push(mesh);
+  }
+  const sides = {};
+  for (const [side, s] of Object.entries(rig.sides)) {
+    const moving = [
+      [`PadCarriage_${side}`, 5],
+      [`SiliconePad_${side}`, 10],
+    ]
+      .map(([name, explodeMm]) => {
+        const mesh = parts.get(name);
+        return mesh ? { mesh, base: mesh.position.clone(), explodeMm } : null;
+      })
+      .filter(Boolean)
+      ;
+    let screw = null;
+    const screwMesh = parts.get(`ThumbScrew_${side}`);
+    if (screwMesh && Array.isArray(s.screw_axis_origin) && Array.isArray(s.screw_axis_dir)) {
+      const origin = new THREE.Vector3().fromArray(s.screw_axis_origin);
+      const axis = new THREE.Vector3().fromArray(s.screw_axis_dir).normalize();
+      screwMesh.position.copy(origin);
+      screwMesh.geometry.translate(-origin.x, -origin.y, -origin.z);
+      screwMesh.geometry.computeBoundingBox();
+      screwMesh.geometry.computeBoundingSphere();
+      screw = { mesh: screwMesh, axis, base: origin.clone(), baseQuat: new THREE.Quaternion() };
+    }
+    const clipMesh = parts.get(`RetainingClip_${side}`);
+    const clip = clipMesh ? { mesh: clipMesh, base: clipMesh.position.clone() } : null;
+    sides[side] = {
+      moving,
+      inwardPerMm: new THREE.Vector3().fromArray(s.inward_per_mm || [0, 0, 0]),
+      outwardPerMm: new THREE.Vector3().fromArray(s.inward_per_mm || [0, 0, 0]).negate(),
+      bakedTravelMm: Number.isFinite(s.baked_travel_mm) ? s.baked_travel_mm : 0,
+      screw,
+      clip,
+      turnSign: Number.isFinite(s.screw_turn_sign) ? s.screw_turn_sign : 1,
+    };
+  }
+  const info = {
+    sides,
+    sideMeshes,
+    pitchMm: Number.isFinite(rig.adjuster && rig.adjuster.pitch_mm) ? rig.adjuster.pitch_mm : 0.5,
+  };
+  obj.userData.accessoryRig = info;
+  return info;
+}
+
+function applyAccessoryRig(obj, rig, travelMm, explode = false) {
+  if (!obj || !rig) return;
+  const info = prepareAccessoryRig(obj, rig);
+  if (!info) return;
+  for (const s of Object.values(info.sides)) {
+    const deltaMm = travelMm - s.bakedTravelMm;
+    for (const { mesh, base, explodeMm } of s.moving) {
+      mesh.position.copy(base).addScaledVector(
+        s.inwardPerMm,
+        deltaMm + (explode ? explodeMm : 0),
+      );
+    }
+    if (s.screw) {
+      const angle = s.turnSign * (deltaMm / info.pitchMm) * Math.PI * 2;
+      s.screw.mesh.quaternion.copy(s.screw.baseQuat).multiply(
+        new THREE.Quaternion().setFromAxisAngle(s.screw.axis, angle));
+      s.screw.mesh.position.copy(s.screw.base);
+      if (explode) {
+        const out = s.outwardPerMm.clone().multiplyScalar(6.2);
+        s.screw.mesh.position.add(out);
+      }
+    }
+    if (s.clip) {
+      s.clip.mesh.position.copy(s.clip.base);
+      if (explode) s.clip.mesh.position.addScaledVector(s.outwardPerMm, 3.4);
+    }
+  }
+}
+
+function setAccessoryTravel(mm) {
+  state.accessoryTravelTouched = true;
+  state.accessoryTravelMm = mm;
+  const rig = accessoryRigFor(state.glasses);
+  const pitch = rig && rig.adjuster ? rig.adjuster.pitch_mm : 0.5;
+  updateAccessoryReadout(mm, pitch);
+  if (currentAccessoryObj) {
+    applyAccessoryRig(currentAccessoryObj, rig, mm, state.accessorySolo && state.accessoryExplode);
+  }
+}
+
+function applyAccessorySoloPose() {
+  if (!state.accessorySolo || !currentAccessoryObj) return;
+  currentAccessoryObj.position.set(0, 0, 0);
+  currentAccessoryObj.rotation.set(0, 0, 0);
+  const groups = currentAccessoryObj.userData.frameGroups;
+  if (groups) {
+    for (const key of ['R', 'L']) {
+      const g = groups[key];
+      if (!g) continue;
+      g.matrix.identity();
+      g.matrixWorldNeedsUpdate = true;
+    }
+    if (state.accessorySoloSide === 'both') {
+      currentAccessoryObj.updateMatrixWorld(true);
+      const info = currentAccessoryObj.userData.accessoryRig
+        || prepareAccessoryRig(currentAccessoryObj, accessoryRigFor(state.glasses));
+      if (info && info.sideMeshes) {
+        const centers = {};
+        const total = new THREE.Box3();
+        const tmp = new THREE.Box3();
+        for (const side of ['R', 'L']) {
+          total.makeEmpty();
+          for (const mesh of info.sideMeshes[side]) {
+            mesh.geometry.computeBoundingBox();
+            if (!mesh.geometry.boundingBox) continue;
+            tmp.copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrixWorld);
+            total.union(tmp);
+          }
+          if (!total.isEmpty()) centers[side] = total.getCenter(new THREE.Vector3()).x;
+        }
+        const gap = 0.075;
+        if (Number.isFinite(centers.R) && Number.isFinite(centers.L)) {
+          groups.R.matrix.makeTranslation(gap - centers.R, 0, 0);
+          groups.R.matrixWorldNeedsUpdate = true;
+          groups.L.matrix.makeTranslation(-gap - centers.L, 0, 0);
+          groups.L.matrixWorldNeedsUpdate = true;
+        }
+      }
+    }
+  }
+  currentAccessoryObj.updateMatrixWorld(true);
+}
+
+function applyAccessoryVisibility() {
+  if (!currentAccessoryObj) return;
+  if (state.accessorySolo) applyAccessorySoloPose();
+  currentAccessoryObj.visible = state.accessorySolo || state.accessory;
+  const info = currentAccessoryObj.userData.accessoryRig
+    || prepareAccessoryRig(currentAccessoryObj, accessoryRigFor(state.glasses));
+  if (!info || !info.sideMeshes) return;
+  for (const side of ['R', 'L']) {
+    const sideOn = !state.accessorySolo
+      || state.accessorySoloSide === 'both'
+      || state.accessorySoloSide === side;
+    for (const mesh of info.sideMeshes[side]) mesh.visible = sideOn;
+  }
+}
+
+function syncAccessoryToggleUI() {
+  const btn = $('#tgAccessory');
+  if (btn) {
+    btn.classList.toggle('on', state.accessory);
+    btn.disabled = state.accessorySolo;
+  }
+  const slider = $('#accessoryTravel');
+  if (slider) slider.disabled = !state.accessory || !state.glasses;
+  const slide = $('#accessorySlide');
+  if (slide) slide.disabled = !state.accessory || !state.glasses || state.accessorySolo;
+  const soloSlider = $('#soloTravel');
+  if (soloSlider) soloSlider.disabled = !state.accessorySolo;
+}
+
+function updateSoloUI() {
+  document.body.classList.toggle('accessory-solo', state.accessorySolo);
+  const soloBtn = $('#tgAccessorySolo');
+  if (soloBtn) soloBtn.classList.toggle('on', state.accessorySolo);
+  document.querySelectorAll('#soloSide button').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.side === state.accessorySoloSide);
+  });
+  const explodeBtn = $('#soloExplode');
+  if (explodeBtn) explodeBtn.classList.toggle('on', state.accessoryExplode);
+}
+
+function applySceneModeVisibility() {
+  document.body.classList.toggle('accessory-solo', state.accessorySolo);
+  if (headModel) headModel.visible = !state.accessorySolo;
+  if (currentGlassesObj) currentGlassesObj.visible = !state.accessorySolo;
+  applyAccessoryVisibility();
+  syncAccessoryToggleUI();
+  updateSoloUI();
+}
+
+/* Show the accessory variant baked for the selected frame (if any/on). */
+async function setAccessory(slug) {
+  if (currentAccessoryObj) {
+    scene.remove(currentAccessoryObj);
+    currentAccessoryObj = null;
+  }
+  if (!slug || (!state.accessory && !state.accessorySolo)) return;
+  try {
+    let obj = accessoryCache.get(slug);
+    if (!obj) {
+      const el = $(`#accessory-glb-${CSS.escape(slug)}`);
+      if (!el) return;
+      const buffer = decodeBase64(el.textContent);
+      const gltf = await new GLTFLoader().parseAsync(buffer, '');
+      obj = gltf.scene;
+      obj.traverse((o) => {
+        if (!o.isMesh) return;
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        mats.forEach((mat) => { mat.transparent = false; mat.opacity = 1; mat.depthWrite = true; mat.needsUpdate = true; });
+      });
+      prepareAccessoryFrameGroups(obj);
+      accessoryCache.set(slug, obj);
+    }
+    if (state.glasses !== slug || (!state.accessory && !state.accessorySolo)) return;
+    applyAccessoryRig(
+      obj,
+      accessoryRigFor(slug),
+      state.accessoryTravelMm,
+      state.accessorySolo && state.accessoryExplode,
+    );
+    obj.visible = true;
+    scene.add(obj);
+    currentAccessoryObj = obj;
+    if (state.accessorySolo) applyAccessorySoloPose();
+    else applyGlassesPosition();
+    applySceneModeVisibility();
+  } catch (err) {
+    console.error(`failed to load accessory for ${slug}`, err);
+  }
+}
+
+function setAccessoryVisible(on) {
+  if (state.accessorySolo && !on) return;
+  state.accessory = on;
+  applyAccessoryVisibility();
+  syncAccessoryToggleUI();
+  if (on && state.glasses && !currentAccessoryObj) setAccessory(state.glasses);
+}
+
+function setAccessorySoloSide(side) {
+  if (!['R', 'L', 'both'].includes(side)) return;
+  state.accessorySoloSide = side;
+  applySceneModeVisibility();
+  if (currentAccessoryObj) {
+    applyAccessoryRig(
+      currentAccessoryObj,
+      accessoryRigFor(state.glasses),
+      state.accessoryTravelMm,
+      state.accessoryExplode,
+    );
+  }
+  setView(state.view, false);
+}
+
+function setAccessoryExplode(on) {
+  if (!state.accessorySolo) return;
+  state.accessoryExplode = !!on;
+  if (currentAccessoryObj) {
+    applyAccessoryRig(
+      currentAccessoryObj,
+      accessoryRigFor(state.glasses),
+      state.accessoryTravelMm,
+      state.accessoryExplode,
+    );
+  }
+  updateSoloUI();
+  setView(state.view, false);
+}
+
+async function setAccessorySolo(on) {
+  if (state.accessorySolo === on) return;
+  if (on) {
+    if (!currentAccessoryObj) {
+      const slug = state.glasses || (glassesManifest[0] && glassesManifest[0].slug) || null;
+      if (!slug) return;
+      if (state.glasses !== slug) await setGlasses(slug);
+      else await setAccessory(slug);
+    }
+    if (!currentAccessoryObj) return;
+    state.accessorySoloPrevAccessory = state.accessory;
+    state.accessory = true;
+    state.accessorySolo = true;
+    state.accessoryExplode = false;
+    if (currentAccessoryObj) {
+      applyAccessoryRig(
+        currentAccessoryObj,
+        accessoryRigFor(state.glasses),
+        state.accessoryTravelMm,
+        false,
+      );
+    }
+    applySceneModeVisibility();
+    setView(state.view, false);
+  } else {
+    state.accessorySolo = false;
+    state.accessoryExplode = false;
+    state.accessory = state.accessorySoloPrevAccessory;
+    if (currentAccessoryObj) {
+      applyAccessoryRig(
+        currentAccessoryObj,
+        accessoryRigFor(state.glasses),
+        state.accessoryTravelMm,
+        false,
+      );
+    }
+    applySceneModeVisibility();
+    applyGlassesPosition();
+    setView(state.view, false);
+  }
+}
+
+async function setGlasses(slug) {
+  const token = ++glassesSwitchToken;
+  const prevSlug = state.glasses;
+  const meta = slug ? glassesManifest.find((m) => m.slug === slug) : null;
+  markGlassesButtons(slug || '__none__');
+  state.glasses = slug;
+  configureAccessoryControl(meta && meta.fit ? meta.fit.rig : null);
+  const accSlider = $('#accessoryTravel');
+  if (accSlider) accSlider.disabled = !slug || !state.accessory;
+  syncPositionControls();
+  if (!meta) {
+    if (currentGlassesObj) scene.remove(currentGlassesObj);
+    currentGlassesObj = null;
+    setAccessory(null);
+    return;
+  }
+  const btn = glassesButtons.get(slug);
+  const nameEl = btn ? btn.querySelector('.gb-name') : null;
+  const origName = nameEl ? nameEl.textContent : '';
+  if (btn) btn.disabled = true;
+  if (nameEl) nameEl.textContent = '加载中…';
+  try {
+    let obj = glassesCache.get(slug);
+    if (!obj) {
+      const el = $(`#glasses-glb-${CSS.escape(slug)}`);
+      if (!el) throw new Error(`missing embedded data for ${slug}`);
+      const buffer = decodeBase64(el.textContent);
+      const gltf = await new GLTFLoader().parseAsync(buffer, '');
+      if (token !== glassesSwitchToken) return;
+      obj = gltf.scene;
+      placeGlasses(obj, meta);
+      applyTempleFit(obj, meta.fit);
+      prepareFrameResize(obj, meta);
+      glassesCache.set(slug, obj);
+    }
+    if (token !== glassesSwitchToken) return;
+    applyFrameResize(obj, state.frameScale);
+    if (currentGlassesObj && currentGlassesObj !== obj) scene.remove(currentGlassesObj);
+    scene.add(obj);
+    currentGlassesObj = obj;
+    applyGlassesPosition();
+    await setAccessory(slug);
+  } catch (err) {
+    console.error(`failed to load glasses ${slug}`, err);
+    if (nameEl) nameEl.textContent = `${origName}（加载失败）`;
+    state.glasses = prevSlug;
+    markGlassesButtons(prevSlug || '__none__');
+  } finally {
+    if (btn) btn.disabled = false;
+    if (nameEl && nameEl.textContent === '加载中…') nameEl.textContent = origName;
+  }
+}
+
+function buildGlassesPanel() {
+  const list = $('#glassesList');
+  if (!list) return;
+  const addButton = (slug, keyHint, name, size) => {
+    const btn = document.createElement('button');
+    btn.className = 'glasses-btn';
+    btn.dataset.glasses = slug;
+    btn.innerHTML = `<span class="gb-key">${keyHint}</span><span class="gb-name"></span><span class="gb-size">${size}</span>`;
+    btn.querySelector('.gb-name').textContent = name;
+    btn.title = name;
+    btn.addEventListener('click', () => { setGlasses(slug === '__none__' ? null : slug); });
+    list.appendChild(btn);
+    glassesButtons.set(slug, btn);
+  };
+  addButton('__none__', '0', '不戴眼镜', '');
+  glassesManifest.forEach((meta, i) => {
+    addButton(meta.slug, String(i + 1), meta.name, formatSize(meta.size));
+  });
+}
+
+function fitDistance() {
+  if (!modelBox) return 5;
+  const size = new THREE.Vector3();
+  modelBox.getSize(size);
+  const aspect = Math.max(0.25, camera.aspect || 1.6);
+  const vFov = THREE.MathUtils.degToRad(camera.fov) / 2;
+  const fitH = (size.y / 2) / Math.tan(vFov);
+  const fitW = (size.x / 2) / (Math.tan(vFov) * aspect);
+  const fitD = (size.z / 2) / Math.tan(vFov);
+  return Math.max(fitH, fitW, fitD) * 1.45;
+}
+
+function accessorySoloBox() {
+  if (!currentAccessoryObj) return null;
+  currentAccessoryObj.updateMatrixWorld(true);
+  const info = currentAccessoryObj.userData.accessoryRig
+    || prepareAccessoryRig(currentAccessoryObj, accessoryRigFor(state.glasses));
+  const box = new THREE.Box3();
+  const tmp = new THREE.Box3();
+  const meshes = [];
+  if (info && info.sideMeshes) {
+    for (const side of ['R', 'L']) {
+      if (state.accessorySoloSide === 'both' || state.accessorySoloSide === side) {
+        meshes.push(...info.sideMeshes[side]);
+      }
+    }
+  } else {
+    currentAccessoryObj.traverse((o) => { if (o.isMesh) meshes.push(o); });
+  }
+  for (const mesh of meshes) {
+    if (!mesh.visible) continue;
+    mesh.geometry.computeBoundingBox();
+    if (!mesh.geometry.boundingBox) continue;
+    tmp.copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrixWorld);
+    box.union(tmp);
+  }
+  return box.isEmpty() ? null : box;
+}
+
+function viewFocus() {
+  if (state.accessorySolo) {
+    const box = accessorySoloBox();
+    if (box) {
+      const target = box.getCenter(new THREE.Vector3());
+      const radius = Math.max(0.002, box.getSize(new THREE.Vector3()).length() / 2);
+      const vFov = THREE.MathUtils.degToRad(camera.fov) / 2;
+      const hFov = Math.atan(Math.tan(vFov) * Math.max(0.25, camera.aspect || 1.6));
+      const distance = radius / Math.max(0.08, Math.sin(Math.min(vFov, hFov))) * 1.28;
+      return { target, distance: Math.max(0.06, distance) };
+    }
+  }
+  return { target: new THREE.Vector3(0, 0, 0), distance: fitDistance() };
+}
+
+function setView(view, instant = false) {
+  state.view = view;
+  // Model as supplied: Y up, face toward +Z.
+  const dirs = {
+    iso: new THREE.Vector3(-0.62, 0.34, 1),
+    front: new THREE.Vector3(0, 0.04, 1),
+    side: new THREE.Vector3(1, 0.06, 0.10),
+    top: new THREE.Vector3(0, 1, 0.38),
+  };
+  const dir = (dirs[view] || dirs.iso).normalize();
+  const focus = viewFocus();
+  const pos = dir.multiplyScalar(focus.distance).add(focus.target);
+  if (instant) {
+    camera.position.copy(pos);
+    controls.target.copy(focus.target);
+    controls.update();
+    anim = null;
+  } else {
+    anim = {
+      t: 0, dur: 0.42,
+      p0: camera.position.clone(), p1: pos,
+      t0: controls.target.clone(), t1: focus.target.clone(),
+    };
+  }
+  document.querySelectorAll('#viewBtns .tb-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.view === view);
+  });
+  try { history.replaceState(null, '', `#${view}`); } catch (e) { /* file:// */ }
 }
 
 function updateLayout() {
@@ -139,487 +1275,114 @@ function updateLayout() {
   const h = Math.max(1, stage.clientHeight);
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
-  let shift = 0;
-  const panel = $('#panel');
-  if (state.panelOpen && w >= 960) shift = panel.offsetWidth + 12;
-  if (shift > 0) camera.setViewOffset(w, h, shift / 2, 0, w, h);
-  else camera.clearViewOffset();
   camera.updateProjectionMatrix();
-  state.effAspect = Math.max(0.25, (w - shift) / h);
-  document.documentElement.style.setProperty('--shift', `${shift}px`);
 }
 
-function makePartMaterial(p) {
-  const isLens = p.role === 'lens' || p.id.startsWith('LENS');
-  const col = new THREE.Color().setRGB(p.color[0], p.color[1], p.color[2], THREE.SRGBColorSpace);
-  if (isLens) {
-    return new THREE.MeshStandardMaterial({
-      color: col, roughness: 0.12, metalness: 0, transparent: true, opacity: 0.36,
-      depthWrite: false, side: THREE.DoubleSide, flatShading: true, emissive: new THREE.Color(0x0c1d28),
-    });
-  }
-  return new THREE.MeshStandardMaterial({
-    color: col, roughness: 0.6, metalness: 0.1, flatShading: true,
-    side: THREE.FrontSide, emissive: new THREE.Color(0x000000),
-  });
-}
+function initThree() {
+  const canvas = $('#c');
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
 
-function buildScheme(scheme) {
-  if (current) {
-    scene.remove(current.group);
-    current.parts.forEach((p) => p.mesh.material.dispose());
-  }
-  const info = state.data.schemes[scheme];
-  const group = new THREE.Group();
-  const partsGroup = new THREE.Group();
-  const parts = [];
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(35, 1, 0.01, 100);
+  camera.position.set(-1.6, 0.9, 2.6);
 
-  const head = new THREE.Mesh(getGeometry(state.data.head_mesh), headMat);
-  head.renderOrder = 1;
-  group.add(head);
-  const env = new THREE.Mesh(getGeometry(state.data.envelope_mesh), envMat);
-  env.renderOrder = 2;
-  group.add(env);
-  group.add(partsGroup);
+  controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.085;
+  controls.screenSpacePanning = true;
+  controls.minDistance = 0.04;
+  controls.maxDistance = 30;
+  controls.autoRotateSpeed = 1.5;
+  controls.addEventListener('start', () => { anim = null; });
 
-  for (const p of info.parts) {
-    const isLens = p.role === 'lens' || p.id.startsWith('LENS');
-    const mat = makePartMaterial(p);
-    const mesh = new THREE.Mesh(getGeometry(p.mesh), mat);
-    mesh.renderOrder = isLens ? 3 : 0;
-    mesh.userData.part = p;
-    mesh.userData.baseEmissive = mat.emissive.getHex();
-    const bb = p.bbox;
-    const cx = (bb.x[0] + bb.x[1]) / 2;
-    const cy = (bb.y[0] + bb.y[1]) / 2;
-    const cz = (bb.z[0] + bb.z[1]) / 2;
-    const dir = new THREE.Vector3(cx, cy, cz - 4);
-    if (dir.length() < 1e-3) dir.set(0, 0, 1);
-    dir.normalize();
-    mesh.userData.explodeDir = dir;
-    mesh.userData.isLens = isLens;
-    partsGroup.add(mesh);
-    parts.push({ meta: p, mesh, isLens });
-  }
-  scene.add(group);
-  current = { group, partsGroup, parts, head, env, info };
-  state.selectedPart = null;
-  state.hoveredPart = null;
-  hideTooltip();
-  applyExplode();
-  updateVisibility();
-  refreshHighlight();
-}
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x38414e, 1.15));
+  const key = new THREE.DirectionalLight(0xffffff, 2.0);
+  key.position.set(-1.5, 2.2, 2.6);
+  scene.add(key);
+  const fill = new THREE.DirectionalLight(0x9fc4ff, 0.8);
+  fill.position.set(2.3, 0.6, 0.6);
+  scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xffd2a0, 0.65);
+  rim.position.set(0.5, 1.4, -2.2);
+  scene.add(rim);
 
-/* ------------------------------ views ------------------------------ */
-function viewParams(scheme, view) {
-  const aspect = Math.max(0.25, state.effAspect || camera.aspect || 1.6);
-  const k = 0.4987 * aspect; // visible width per unit distance (fov 28 deg)
-  const fit = (wNeed, base) => Math.max(base, wNeed / k);
-  const V = {
-    iso: { target: [0, 20, 2], dir: [-0.62, -0.74, 0.26], dist: fit(200, 350) },
-    front: { target: [0, 0, 1], dir: [0, -1, 0], dist: fit(198, 238) },
-    side: { target: [0, 26, 4], dir: [1, 0.04, 0.10], dist: fit(222, 380) },
-    top: { target: [0, 28, 0], dir: [0, -0.22, 1], dist: fit(220, 360) },
-    nose: { target: [0, -3, -2], dir: [-0.40, -0.90, 0.06], dist: fit(122, 152) },
-  };
-  const v = V[view] || V.iso;
-  const target = new THREE.Vector3(v.target[0], v.target[1], v.target[2]);
-  const pos = target.clone().add(new THREE.Vector3(v.dir[0], v.dir[1], v.dir[2]).normalize().multiplyScalar(v.dist));
-  return { pos, target };
-}
-
-function setView(view, instant = false) {
-  state.view = view;
-  const { pos, target } = viewParams(state.scheme, view);
-  if (instant) {
-    camera.position.copy(pos);
-    controls.target.copy(target);
-    controls.update();
-  } else {
-    anim = {
-      t: 0, dur: 0.42,
-      p0: camera.position.clone(), p1: pos,
-      t0: controls.target.clone(), t1: target,
-    };
-  }
-  document.querySelectorAll('#viewBtns .tb-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
-  updateHash();
-}
-
-/* ------------------------------ visibility / explode / highlight ------------------------------ */
-function applyExplode() {
-  if (!current) return;
-  // spread parts radially, then slightly shrink the assembly so every part stays in frame
-  const k = state.explode * 46;
-  current.partsGroup.scale.setScalar(1 - 0.42 * state.explode);
-  for (const p of current.parts) {
-    p.mesh.position.copy(p.mesh.userData.explodeDir).multiplyScalar(k);
-  }
-}
-
-function updateVisibility() {
-  if (!current) return;
-  current.head.visible = state.showHead;
-  current.env.visible = state.showEnv;
-  for (const p of current.parts) {
-    if (p.isLens) p.mesh.visible = state.showLens;
-  }
-  $('#tgHead').classList.toggle('on', state.showHead);
-  $('#tgEnv').classList.toggle('on', state.showEnv);
-  $('#tgLens').classList.toggle('on', state.showLens);
-  $('#tgRotate').classList.toggle('on', state.autoRotate);
-}
-
-function refreshHighlight() {
-  if (!current) return;
-  for (const p of current.parts) {
-    const mat = p.mesh.material;
-    const base = p.mesh.userData.baseEmissive;
-    if (state.selectedPart === p.meta.id) mat.emissive.setHex(p.isLens ? 0x6a5a2a : 0x8a5518);
-    else if (state.hoveredPart === p.meta.id) mat.emissive.setHex(p.isLens ? 0x3a4a5a : 0x4a3012);
-    else mat.emissive.setHex(base);
-  }
-}
-
-/* ------------------------------ pointer / hover / select ------------------------------ */
-function bindCanvasEvents(canvas) {
-  canvas.addEventListener('pointermove', (e) => {
-    const rect = canvas.getBoundingClientRect();
-    pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-    pointerClient.x = e.clientX;
-    pointerClient.y = e.clientY;
-    hoverDirty = true;
-  });
-  canvas.addEventListener('pointerleave', () => {
-    hoverDirty = false;
-    if (state.hoveredPart) { state.hoveredPart = null; refreshHighlight(); }
-    hideTooltip();
-  });
-  canvas.addEventListener('pointerdown', (e) => {
-    pointerDown = { x: e.clientX, y: e.clientY, t: performance.now() };
-  });
-  canvas.addEventListener('pointerup', (e) => {
-    if (!pointerDown) return;
-    const moved = Math.hypot(e.clientX - pointerDown.x, e.clientY - pointerDown.y);
-    const dt = performance.now() - pointerDown.t;
-    pointerDown = null;
-    if (moved > 5 || dt > 500) return;
-    // click: select part under cursor or clear
-    const rect = canvas.getBoundingClientRect();
-    pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-    const hit = pickPart();
-    if (hit) selectPart(hit.userData.part.id, { reveal: true });
-    else selectPart(null);
-  });
-}
-
-function pickPart() {
-  if (!current) return null;
-  raycaster.setFromCamera(pointerNdc, camera);
-  const meshes = current.parts.filter((p) => p.mesh.visible).map((p) => p.mesh);
-  const hits = raycaster.intersectObjects(meshes, false);
-  return hits.length ? hits[0].object : null;
-}
-
-function doHover() {
-  hoverDirty = false;
-  if (!current || anim) return;
-  const hit = pickPart();
-  const id = hit ? hit.userData.part.id : null;
-  if (id !== state.hoveredPart) {
-    state.hoveredPart = id;
-    refreshHighlight();
-  }
-  if (hit) {
-    const meta = hit.userData.part;
-    const stage = $('#stage').getBoundingClientRect();
-    const tip = $('#tooltip');
-    tip.innerHTML = `<b>${esc(meta.name_cn)}</b><small>${esc(meta.id)} · ${esc(meta.material_label)}</small>`;
-    const x = Math.max(8, Math.min(pointerClient.x - stage.left + 14, stage.width - tip.offsetWidth - 8));
-    const y = Math.max(8, Math.min(pointerClient.y - stage.top + 16, stage.height - tip.offsetHeight - 8));
-    tip.style.left = `${x}px`;
-    tip.style.top = `${y}px`;
-    tip.style.opacity = '1';
-    $('#c').style.cursor = 'pointer';
-  } else {
-    hideTooltip();
-    $('#c').style.cursor = '';
-  }
-}
-
-function hideTooltip() {
-  const tip = $('#tooltip');
-  if (tip) tip.style.opacity = '0';
-}
-
-function selectPart(id, opts = {}) {
-  state.selectedPart = id;
-  refreshHighlight();
-  if (opts.reveal && id) {
-    if (!state.panelOpen) setPanel(true);
-    if (state.panelTab !== 'parts') { state.panelTab = 'parts'; renderTabContent(); }
-    const row = document.querySelector(`.prow[data-id="${CSS.escape(id)}"]`);
-    if (row) {
-      row.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    }
-  }
-  document.querySelectorAll('.prow').forEach((r) => r.classList.toggle('sel', r.dataset.id === state.selectedPart));
-}
-
-/* ------------------------------ scheme switching ------------------------------ */
-function switchScheme(scheme, opts = {}) {
-  if (!state.data.schemes[scheme]) return;
-  state.scheme = scheme;
-  state.explode = 0;
-  $('#explode').value = '0';
-  $('#explodeVal').textContent = '0%';
-  buildScheme(scheme);
-  updateTabs();
-  setView(state.view, true);
-  renderPanel();
-  if (opts.tab) { state.panelTab = opts.tab; renderTabContent(); }
-  updateHash();
-}
-
-function updateHash() {
-  try {
-    const suffix = state.view && state.view !== 'iso' ? `,${state.view}` : '';
-    history.replaceState(null, '', `#${state.scheme}${suffix}`);
-  } catch (e) { /* file:// in some browsers */ }
-}
-
-/* ------------------------------ UI: tabs / toolbar / panel ------------------------------ */
-function buildTabs() {
-  const nav = $('#tabs');
-  if (!nav) return;
-  if (SCHEMES.length < 2) { nav.style.display = 'none'; return; }
-  nav.innerHTML = SCHEMES.map((s, i) => {
-    const info = state.data.schemes[s];
-    return `<button class="tab" data-scheme="${s}" title="快捷键 ${i + 1}">
-      <span class="badge">${s}</span>
-      <span><span class="t-name">${esc(info.title_cn)}</span><br><span class="t-sub">${info.parts.length} 件 · ${esc(SUBS[s] || '')}</span></span>
-    </button>`;
-  }).join('');
-  nav.querySelectorAll('.tab').forEach((btn) => btn.addEventListener('click', () => switchScheme(btn.dataset.scheme)));
-}
-
-function updateTabs() {
-  document.querySelectorAll('#tabs .tab').forEach((b) => b.classList.toggle('active', b.dataset.scheme === state.scheme));
-}
-
-function setPanel(open) {
-  state.panelOpen = open;
-  $('#panel').classList.toggle('open', open);
-  $('#panelToggle').classList.toggle('on', open);
-  if (renderer) {
-    updateLayout();
-    if (current && state.data) setView(state.view, true);
-  }
-}
-
-function renderPanel() {
-  const info = state.data.schemes[state.scheme];
-  if (!info) return;
-  $('#pTag').textContent = `方案 ${info.scheme}`;
-  $('#pTitle').textContent = info.title_cn;
-  $('#pModel').textContent = info.model_name;
-  $('#pPartCount').textContent = `(${info.parts.length})`;
-  renderTabContent();
-}
-
-function renderTabContent() {
-  const info = state.data.schemes[state.scheme];
-  if (!info) return;
-  const body = $('#panelBody');
-  let html = '';
-  if (state.panelTab === 'overview') html = tabOverview(info);
-  else if (state.panelTab === 'parts') html = tabParts(info);
-  else if (state.panelTab === 'params') html = tabParams(info);
-  else if (state.panelTab === 'relations') html = tabRelations(info);
-  else if (state.panelTab === 'checks') html = tabChecks(info);
-  body.innerHTML = html;
-  body.scrollTop = 0;
-  document.querySelectorAll('#panelTabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === state.panelTab));
-  if (state.panelTab === 'parts') {
-    body.querySelectorAll('.prow').forEach((row) => {
-      row.addEventListener('click', () => selectPart(row.dataset.id === state.selectedPart ? null : row.dataset.id));
-    });
-    const sel = body.querySelector('.prow.sel');
-    if (sel) sel.scrollIntoView({ block: 'center' });
-  }
-}
-
-function tabOverview(info) {
-  const v = info.validation || {};
-  const okCount = (v.checks || []).filter((c) => c.ok).length;
-  const total = (v.checks || []).length;
-  const pads = v.pad_contacts || [];
-  const padHtml = pads.length
-    ? `<div class="note"><b>软垫贴合（对真实头部网格）：</b><br>${pads.map((p) => `${esc(p.part)}：最小 ${p.min_head_distance_mm.toFixed(2)} mm，5% 分位 ${p.p05_head_distance_mm.toFixed(2)} mm`).join('<br>')}</div>`
-    : `<div class="note"><b>接触件：</b>未记录皮肤接触软垫。</div>`;
-  const excl = v.nose_excluded_parts || [];
-  const exclHtml = excl.length
-    ? `<div class="note"><b>鼻区间隙统计说明：</b>${excl.map(esc).join('、')} 按设计贴于面部（位于鼻部禁入包络之外），不计入鼻区最小间隙；其与头部的贴合见上，禁入包络零干涉另行校验。</div>`
-    : '';
-  const f = info.files;
-  return `
-    <div class="stats">
-      <div class="stat"><div class="v">${info.parts.length}<small>件</small></div><div class="k">独立零件（均为有效单一实体）</div></div>
-      <div class="stat ok"><div class="v">${v.nose_actual_mm != null ? v.nose_actual_mm.toFixed(2) : '—'}<small>mm</small></div><div class="k">鼻区实际最小间隙（要求 ≥ ${v.nose_required_mm != null ? v.nose_required_mm : 4} mm）</div></div>
-      <div class="stat"><div class="v">${v.vertex_distance_mm != null ? v.vertex_distance_mm.toFixed(1) : '—'}<small>mm</small></div><div class="k">顶点距离（前倾 ${v.tilt_deg != null ? v.tilt_deg : '—'}°）</div></div>
-      <div class="stat ${v.all_ok ? 'ok' : ''}"><div class="v">${okCount}/${total}</div><div class="k">校验项通过${v.all_ok ? ' · 全部通过' : ''}</div></div>
-    </div>
-    <h3 class="sec">设计要点</h3>
-    <ul class="feat">${info.features.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-    ${padHtml}
-    ${exclHtml}
-    <h3 class="sec">导出文件</h3>
-    <div class="filelist">
-      <div><b>装配 STEP</b><span>${esc(f.assembly_step)}</span></div>
-      <div><b>仅眼镜 STL</b><span>${esc(f.assembly_stl)}</span></div>
-      <div><b>零件目录</b><span>${esc(f.parts_dir)}（每件 STEP + STL）</span></div>
-      <div><b>打印 STL</b><span>${esc(f.print_dir)}（居中，可直接切片）</span></div>
-      <div><b>预览图</b><span>${esc(f.preview_png)}</span></div>
-      <div><b>BOM</b><span>${esc(f.bom_csv)}</span></div>
-      <div><b>参数文件</b><span>${esc(f.params_json)}</span></div>
-    </div>
-    <div class="note">改参数：编辑 <code class="mono-inline">${esc(f.params_json)}</code> 的 <code class="mono-inline">parameters</code> 字段，然后在仓库根目录运行 <code class="mono-inline">python3 -m nosefree.generate</code>，再运行 <code class="mono-inline">python3 -m nosefree.build_viewer</code> 重建本页。</div>
-  `;
-}
-
-function tabParts(info) {
-  const rows = info.parts.map((p) => {
-    const hex = '#' + p.color.map((c) => Math.round(c * 255).toString(16).padStart(2, '0')).join('');
-    const sel = state.selectedPart === p.id ? ' sel' : '';
-    return `<div class="prow${sel}" data-id="${esc(p.id)}">
-      <span class="dot" style="background:${hex};${p.role === 'lens' ? 'opacity:.65' : ''}"></span>
-      <div>
-        <div><span class="pn">${esc(p.name_cn)}</span><span class="pi">${esc(p.id)}</span></div>
-        <div class="pm">${esc(p.group)} · ${esc(p.material_label)} · ${Math.round(p.volume_mm3)} mm³</div>
-        <div class="pnote">${esc(p.note)}</div>
-      </div>
-    </div>`;
-  }).join('');
-  return `<div class="note" style="margin-top:0">点击列表或 3D 中的零件可高亮；拖动底部“分解”滑块可查看独立零件装配关系。</div><div class="plist" style="margin-top:8px">${rows}</div>`;
-}
-
-function paramTable(rows) {
-  return `<table class="ptable"><thead><tr><th>参数 / 键</th><th>当前</th><th>范围</th></tr></thead><tbody>${
-    rows.map((r) => `<tr>
-      <td><div class="lbl">${esc(r.label)}</div><div class="k">${esc(r.key)}</div></td>
-      <td class="v">${fmtVal(r.value)}</td>
-      <td class="r">${fmtVal(r.min)} ~ ${fmtVal(r.max)} ${esc(r.unit)}</td>
-    </tr>`).join('')
-  }</tbody></table>`;
-}
-
-function tabParams(info) {
-  return `
-    <div class="note" style="margin-top:0">以下为当前生成所用的参数值。修改 <code class="mono-inline">${esc(info.files.params_json)}</code> 后重新运行 <code class="mono-inline">python3 -m nosefree.generate</code> 即可重建几何并重新校验。</div>
-    <h3 class="sec">方案专属参数（${info.params.length} 项）</h3>
-    ${paramTable(info.params)}
-    <h3 class="sec">统一基准参数（${info.common_params.length} 项）</h3>
-    ${paramTable(info.common_params)}
-  `;
-}
-
-function tabRelations(info) {
-  const cards = info.relations.map((r) => {
-    const cls = r.type === 'contact' ? ' contact' : (r.type === 'fixed' ? ' fixed' : '');
-    return `<div class="rel">
-      <div class="rt"><span class="rn">${esc(r.a)}</span><span class="arrow">↔</span><span class="rn">${esc(r.b)}</span><span class="chip${cls}">${esc(r.type_cn)}</span>${r.range ? `<span class="rr">${esc(r.range)}</span>` : ''}</div>
-      <div class="rd">${esc(r.note)}</div>
-    </div>`;
-  }).join('');
-  return `<div class="note" style="margin-top:0">装配关系共 ${info.relations.length} 条。<br>左键拖动旋转，滚轮缩放，右键平移；点击零件可定位到“零件”页。</div><div style="margin-top:8px">${cards}</div>`;
-}
-
-function tabChecks(info) {
-  const v = info.validation || {};
-  if (!v.checks) return '<div class="note">尚无校验数据，请先运行 python3 -m nosefree.validation。</div>';
-  const checks = v.checks.map((c) => `<div class="chk"><span class="ic ${c.ok ? 'ok' : 'bad'}">${c.ok ? '✓' : '!'}</span><span>${esc(c.label)}</span></div>`).join('');
-  const pads = (v.pad_contacts || []).map((p) => `${esc(p.part)} ${p.min_head_distance_mm.toFixed(2)} mm`).join('；') || '—';
-  const variants = (v.variants || []).map((vv) => {
-    const ov = Object.entries(vv.overrides || {}).map(([k, val]) => `${k}=${val}`).join(', ');
-    return `<div class="kv"><span>${esc(vv.name)}${vv.nose_mm != null ? `（鼻部间隙 ${vv.nose_mm.toFixed(2)} mm）` : ''}</span><b>${vv.ok ? '通过' : '未通过'}</b></div>
-      <div class="note" style="margin:4px 0 8px;font-size:10.5px">${esc(ov)}</div>`;
-  }).join('');
-  const ex = v.export || {};
-  return `
-    <h3 class="sec">9 项几何 / 装配检查</h3>
-    ${checks}
-    <h3 class="sec">鼻部间隙与佩戴参数</h3>
-    <div class="kv"><span>鼻区实际最小间隙</span><b>${v.nose_actual_mm.toFixed(2)} mm ≥ ${v.nose_required_mm} mm</b></div>
-    <div class="kv"><span>最近零件</span><b>${esc(v.nose_actual_part)}</b></div>
-    ${(v.nose_excluded_parts && v.nose_excluded_parts.length) ? `<div class="kv"><span>鼻区统计排除（设计接触件）</span><b>${v.nose_excluded_parts.map(esc).join('、')}</b></div>` : ''}
-    <div class="kv"><span>距 NO_CONTACT 包络最小距离</span><b>${v.envelope_min_mm.toFixed(2)} mm（${esc(v.envelope_min_part)}）</b></div>
-    <div class="kv"><span>与禁入包络干涉数</span><b>${v.envelope_intersections}</b></div>
-    <div class="kv"><span>顶点距离（瞳孔中心 → 镜片后表面）</span><b>${v.vertex_distance_mm.toFixed(2)} mm</b></div>
-    <div class="kv"><span>前倾角 / 镜框总宽 / 中梁净距</span><b>${v.tilt_deg}° / ${v.frame_core_width_mm} / ${v.rim_gap_mm} mm</b></div>
-    <div class="kv"><span>软垫对头部网格最小距离</span><b>${pads}</b></div>
-    <div class="kv"><span>连通分量 / 邻接边</span><b>${v.components} / ${v.edges}</b></div>
-    <div class="kv"><span>左右镜像对称</span><b>${v.symmetric ? '通过' : '未通过'}</b></div>
-    <h3 class="sec">参数变体重建</h3>
-    ${variants}
-    <h3 class="sec">导出文件回读复核</h3>
-    <div class="kv"><span>装配 STEP 实体数</span><b>${ex.solids ?? '—'} / ${ex.expected ?? '—'}${ex.names_ok ? '，名称齐全' : ''}</b></div>
-    <div class="kv"><span>仅眼镜 STL 三角面</span><b>${ex.stl_tris != null ? ex.stl_tris.toLocaleString() : '—'}${ex.head_excluded ? '，不含头部' : ''}</b></div>
-    <div class="kv"><span>导出复核结果</span><b>${ex.ok ? '通过' : '—'}</b></div>
-  `;
-}
-
-function bindUI() {
-  // panel tabs
-  document.querySelectorAll('#panelTabs button').forEach((b) => {
-    b.addEventListener('click', () => { state.panelTab = b.dataset.tab; renderTabContent(); });
-  });
-  // panel open / close
-  const syncPanelBtn = () => { $('#panelToggle').classList.toggle('on', state.panelOpen); };
-  $('#panelToggle').addEventListener('click', () => { setPanel(!state.panelOpen); syncPanelBtn(); });
-  $('#panelClose').addEventListener('click', () => { setPanel(false); syncPanelBtn(); });
-  setPanel(state.panelOpen);
-  syncPanelBtn();
-
-  // view buttons
   document.querySelectorAll('#viewBtns .tb-btn').forEach((b) => {
     b.addEventListener('click', () => setView(b.dataset.view));
   });
-
-  // toggles
-  $('#tgHead').addEventListener('click', () => { state.showHead = !state.showHead; updateVisibility(); });
-  $('#tgEnv').addEventListener('click', () => { state.showEnv = !state.showEnv; updateVisibility(); });
-  $('#tgLens').addEventListener('click', () => { state.showLens = !state.showLens; updateVisibility(); });
-  $('#tgRotate').addEventListener('click', () => { state.autoRotate = !state.autoRotate; updateVisibility(); });
-
-  // explode
-  const ex = $('#explode');
-  ex.addEventListener('input', () => {
-    state.explode = Number(ex.value) / 100;
-    $('#explodeVal').textContent = `${ex.value}%`;
-    applyExplode();
+  $('#tgRotate').addEventListener('click', () => {
+    state.autoRotate = !state.autoRotate;
+    $('#tgRotate').classList.toggle('on', state.autoRotate);
   });
-
-  // keyboard
+  const tgAcc = $('#tgAccessory');
+  if (tgAcc) tgAcc.addEventListener('click', () => setAccessoryVisible(!state.accessory));
+  const tgSolo = $('#tgAccessorySolo');
+  if (tgSolo) tgSolo.addEventListener('click', () => { setAccessorySolo(!state.accessorySolo); });
+  const soloExit = $('#soloExit');
+  if (soloExit) soloExit.addEventListener('click', () => { setAccessorySolo(false); });
+  document.querySelectorAll('#soloSide button').forEach((btn) => {
+    btn.addEventListener('click', () => setAccessorySoloSide(btn.dataset.side));
+  });
+  const soloExplode = $('#soloExplode');
+  if (soloExplode) soloExplode.addEventListener('click', () => {
+    setAccessoryExplode(!state.accessoryExplode);
+  });
+  const soloTravel = $('#soloTravel');
+  if (soloTravel) soloTravel.addEventListener('input', () => {
+    setAccessoryTravel(Number(soloTravel.value));
+  });
+  const sizeSlider = $('#frameSize');
+  if (sizeSlider) {
+    setFrameScale(state.frameScale);
+    sizeSlider.addEventListener('input', () => setFrameScale(Number(sizeSlider.value) / 100));
+  }
+  const posBindings = [
+    ['#glassesOffsetX', (v) => setGlassesOffset('x', v)],
+    ['#glassesOffsetY', (v) => setGlassesOffset('y', v)],
+    ['#glassesOffsetZ', (v) => setGlassesOffset('z', v)],
+    ['#accessorySlide', (v) => setAccessorySlide(v)],
+  ];
+  for (const [sel, fn] of posBindings) {
+    const el = $(sel);
+    if (el) el.addEventListener('input', () => fn(Number(el.value)));
+  }
+  const resetPos = $('#resetPositions');
+  if (resetPos) resetPos.addEventListener('click', resetPositions);
+  const saveConfigBtn = $('#saveViewerConfig');
+  if (saveConfigBtn) saveConfigBtn.addEventListener('click', () => { saveViewerConfig(); });
   window.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = (e.target && e.target.tagName) || '';
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-    if (e.key === 'h' || e.key === 'H') { state.showHead = !state.showHead; updateVisibility(); }
-    else if (e.key === 'e' || e.key === 'E') { state.showEnv = !state.showEnv; updateVisibility(); }
-    else if (e.key === 'l' || e.key === 'L') { state.showLens = !state.showLens; updateVisibility(); }
-    else if (e.key === 'r' || e.key === 'R') {
-      state.explode = 0; ex.value = '0'; $('#explodeVal').textContent = '0%'; applyExplode(); setView('iso');
+    const isRange = tag === 'INPUT' && e.target && e.target.type === 'range';
+    if ((tag === 'INPUT' && !isRange) || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON') return;
+    if (isRange && /^(Arrow|Home|End|Page)/.test(e.key)) return;
+    if (e.key === 'r' || e.key === 'R') setView('iso');
+    else if (e.key === 'v' || e.key === 'V') setAccessorySolo(!state.accessorySolo);
+    else if ((e.key === 'e' || e.key === 'E') && state.accessorySolo) {
+      setAccessoryExplode(!state.accessoryExplode);
     }
-    else if (e.key === ' ') { state.autoRotate = !state.autoRotate; updateVisibility(); e.preventDefault(); }
-    else if (e.key === 'Escape') { selectPart(null); }
+    else if (e.key === 'a' || e.key === 'A') {
+      if (!state.accessorySolo) setAccessoryVisible(!state.accessory);
+    }
+    else if (/^[0-1]$/.test(e.key) && !state.accessorySolo) {
+      const idx = Number(e.key);
+      setGlasses(idx === 0 ? null : (glassesManifest[idx - 1] || {}).slug || null);
+    }
+    else if (e.key === ' ') {
+      state.autoRotate = !state.autoRotate;
+      $('#tgRotate').classList.toggle('on', state.autoRotate);
+      e.preventDefault();
+    }
   });
-}
 
-/* ------------------------------ loop / boot ------------------------------ */
-let lastT = performance.now();
+  const ro = new ResizeObserver(() => updateLayout());
+  ro.observe($('#stage'));
+  updateLayout();
+}
 
 function tick() {
   requestAnimationFrame(tick);
@@ -634,7 +1397,6 @@ function tick() {
     controls.target.lerpVectors(anim.t0, anim.t1, e);
     if (k >= 1) anim = null;
   }
-  if (hoverDirty) doHover();
   controls.autoRotate = state.autoRotate && !anim;
   controls.update(dt);
   renderer.render(scene, camera);
@@ -643,43 +1405,87 @@ function tick() {
 function showFatal(err) {
   const el = $('#fatal');
   el.style.display = 'grid';
-  el.innerHTML = `无法初始化三维查看器：${esc(err && err.message ? err.message : err)}<br>请使用支持 WebGL 与 DecompressionStream 的现代浏览器（Chrome / Edge / Safari 16+）。`;
+  el.innerHTML = `无法初始化三维查看器：${String(err && err.message ? err.message : err)}<br>请使用支持 WebGL 的现代浏览器（Chrome / Edge / Safari）。`;
   $('#loading').classList.add('hide');
 }
 
 async function boot() {
   try {
-    const { data, buf, binStart } = await decodeData();
-    state.data = data;
-    state.buf = buf;
-    state.binStart = binStart;
     initThree();
-    buildTabs();
-    bindUI();
+    const buffer = decodeBase64($('#head-glb-data').textContent);
+    const loader = new GLTFLoader();
+    const gltf = await loader.parseAsync(buffer, '');
+    const model = gltf.scene;
+    headModel = model;
+
+    // Keep the supplied material opaque, exactly as authored (OPAQUE).
+    model.traverse((obj) => {
+      if (!obj.isMesh) return;
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      mats.forEach((mat) => {
+        mat.transparent = false;
+        mat.opacity = 1;
+        mat.depthWrite = true;
+        mat.needsUpdate = true;
+      });
+    });
+
+    modelBox = new THREE.Box3().setFromObject(model);
+    const center = new THREE.Vector3();
+    modelBox.getCenter(center);
+    model.position.sub(center);
+    scene.add(model);
+    modelBox = new THREE.Box3().setFromObject(model);
+    headSize = modelBox.getSize(new THREE.Vector3());
+    headCenter = modelBox.getCenter(new THREE.Vector3());
 
     const hash = decodeURIComponent(location.hash.replace(/^#/, ''));
-    const [hs, hv] = hash.split(',');
-    state.scheme = 'E';
-    state.view = VIEW_KEYS.includes(hv) ? hv : (VIEW_KEYS.includes(hs) ? hs : 'iso');
+    const view = ['iso', 'front', 'side', 'top'].includes(hash) ? hash : 'iso';
     updateLayout();
-    switchScheme(state.scheme, { initial: true });
-    // expose for debugging / automated screenshots
-    window.__nosefree = {
-      state, switchScheme, setView, setPanel,
-      selectPart: (id) => selectPart(id, { reveal: true }),
-      setExplode: (v) => { state.explode = v; $('#explode').value = String(Math.round(v * 100)); $('#explodeVal').textContent = `${Math.round(v * 100)}%`; applyExplode(); },
-      toggle: (key, val) => { state[key] = val; updateVisibility(); },
-      debug: () => ({ scene, camera, controls, current }),
+    setView(view, true);
+    buildGlassesPanel();
+    const savedConfig = applyViewerConfig(await loadViewerConfig());
+    if (glassesManifest.length) {
+      const wanted = new URLSearchParams(location.search).get('glasses');
+      let initialSlug = null;
+      if (wanted && glassesManifest.some((m) => m.slug === wanted)) {
+        initialSlug = wanted;
+      } else if (savedConfig.glasses === null) {
+        initialSlug = null;
+      } else if (
+        typeof savedConfig.glasses === 'string'
+        && glassesManifest.some((m) => m.slug === savedConfig.glasses)
+      ) {
+        initialSlug = savedConfig.glasses;
+      } else {
+        initialSlug = glassesManifest[0].slug;
+      }
+      await setGlasses(initialSlug)
+        .catch((err) => console.error('initial glasses load failed', err));
+    } else {
+      markGlassesButtons('__none__');
+    }
+    const accSlider = $('#accessoryTravel');
+    if (accSlider) {
+      accSlider.disabled = !state.accessory;
+      accSlider.addEventListener('input', () => setAccessoryTravel(Number(accSlider.value)));
+    }
+    configureAccessoryControl(accessoryRigFor(state.glasses));
+    updatePositionReadouts();
+    syncPositionControls();
+    applyGlassesPosition();
+    applySceneModeVisibility();
+    state.ready = true;
+    window.__headViewer = {
+      state, setView, setGlasses, setAccessoryVisible, setAccessoryTravel, setFrameScale,
+      setAccessorySolo, setAccessorySoloSide, setAccessoryExplode,
+      setGlassesOffset, setAccessorySlide, resetPositions, loadViewerConfig,
+      applyViewerConfig, currentViewerConfig, saveViewerConfig,
+      glassesManifest, glassesCache, accessoryCache,
+      debug: () => ({ scene, camera, controls, model, headModel, modelBox, headSize, headCenter, currentGlassesObj, currentAccessoryObj }),
       ready: true,
     };
-    window.addEventListener('hashchange', () => {
-      const [hs, hv] = decodeURIComponent(location.hash.replace(/^#/, '')).split(',');
-      const v = VIEW_KEYS.includes(hv) ? hv : (VIEW_KEYS.includes(hs) ? hs : null);
-      if (v && v !== state.view) setView(v);
-    });
-    requestAnimationFrame(() => {
-      $('#loading').classList.add('hide');
-    });
+    $('#loading').classList.add('hide');
     tick();
   } catch (err) {
     console.error(err);

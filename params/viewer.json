@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "glasses": "atelier_panto",
+  "accessory_visible": true,
+  "frame_size_percent": 82,
+  "accessory_travel_mm": 1.0,
+  "glasses_offset_mm": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+  },
+  "accessory_slide_mm": 32.0
+}

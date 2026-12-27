@@ -3,9 +3,11 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "无鼻托悬浮眼镜 · 颞侧接触垫支撑式（方案 E）参数化 CAD 工程 — 仅保留打包 viewer.html 所需的 JS 依赖",
+  "description": "仅保留打包头模型查看器 viewer.html 所需的 JS 依赖",
   "scripts": {
-    "build:viewer": "python3 -m nosefree.build_viewer"
+    "build:viewer": "python3 -m nosefree.build_viewer",
+    "serve": "python3 -m nosefree.serve_viewer --port 8000",
+    "start": "npm run serve"
   },
   "dependencies": {
     "three": "^0.188.0"

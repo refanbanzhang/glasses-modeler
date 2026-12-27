@@ -1,0 +1,339 @@
+{
+  "carrier_x_carriage_at_t0_mm3": 0.0,
+  "carrier_x_pad_at_t0_mm3": 0.0,
+  "carriage_x_dummy_at_t0_mm3": 0.0,
+  "carriage_x_screw_at_t0_mm3": 0.0,
+  "pad_x_dummy_temple_at_t0_mm3": 0.0,
+  "screw_x_pad_at_t0_mm3": 0.0,
+  "clip_x_carriage_at_t0_mm3": 0.0,
+  "clip_x_pad_at_t0_mm3": 0.0,
+  "carrier_x_carriage_at_t1_mm3": 0.0,
+  "carrier_x_pad_at_t1_mm3": 0.0,
+  "carriage_x_dummy_at_t1_mm3": 0.0,
+  "carriage_x_screw_at_t1_mm3": 0.0,
+  "pad_x_dummy_temple_at_t1_mm3": 0.0,
+  "screw_x_pad_at_t1_mm3": 0.0,
+  "clip_x_carriage_at_t1_mm3": 0.0,
+  "clip_x_pad_at_t1_mm3": 0.0,
+  "carrier_x_carriage_at_t2_mm3": 0.0,
+  "carrier_x_pad_at_t2_mm3": 0.0,
+  "carriage_x_dummy_at_t2_mm3": 0.0,
+  "carriage_x_screw_at_t2_mm3": 0.0,
+  "pad_x_dummy_temple_at_t2_mm3": 0.0,
+  "screw_x_pad_at_t2_mm3": 0.0,
+  "clip_x_carriage_at_t2_mm3": 0.0,
+  "clip_x_pad_at_t2_mm3": 0.0,
+  "carrier_x_carriage_at_t3_mm3": 0.0,
+  "carrier_x_pad_at_t3_mm3": 0.0,
+  "carriage_x_dummy_at_t3_mm3": 0.0,
+  "carriage_x_screw_at_t3_mm3": 0.0,
+  "pad_x_dummy_temple_at_t3_mm3": 0.0,
+  "screw_x_pad_at_t3_mm3": 0.0,
+  "clip_x_carriage_at_t3_mm3": 0.0,
+  "clip_x_pad_at_t3_mm3": 0.0,
+  "carrier_x_carriage_at_t4_mm3": 0.0,
+  "carrier_x_pad_at_t4_mm3": 0.0,
+  "carriage_x_dummy_at_t4_mm3": 0.0,
+  "carriage_x_screw_at_t4_mm3": 0.0,
+  "pad_x_dummy_temple_at_t4_mm3": 0.0,
+  "screw_x_pad_at_t4_mm3": 0.0,
+  "clip_x_carriage_at_t4_mm3": 0.0,
+  "clip_x_pad_at_t4_mm3": 0.0,
+  "carrier_x_carriage_at_t5_mm3": 0.0,
+  "carrier_x_pad_at_t5_mm3": 0.0,
+  "carriage_x_dummy_at_t5_mm3": 0.0,
+  "carriage_x_screw_at_t5_mm3": 0.0,
+  "pad_x_dummy_temple_at_t5_mm3": 0.0,
+  "screw_x_pad_at_t5_mm3": 0.0,
+  "clip_x_carriage_at_t5_mm3": 0.0,
+  "clip_x_pad_at_t5_mm3": 0.0,
+  "carrier_x_dummy_temple_mm3": 0.0,
+  "screw_x_dummy_temple_mm3": 0.0,
+  "carrier_x_screw_mm3": 0.0,
+  "carriage_x_pad_mm3": 0.0,
+  "carrier_x_retaining_clip_mm3": 0.0,
+  "screw_x_retaining_clip_mm3": 0.0,
+  "carriage_x_retaining_clip_mm3": 0.0,
+  "pad_centre_reach_at_min_adjustment_mm": 3.8,
+  "pad_centre_reach_at_max_adjustment_mm": 6.3,
+  "pad_max_reach_at_max_adjustment_mm": 7.286,
+  "pad_min_corner_thickness_mm": 1.964,
+  "pad_contact_area_projected_mm2": 60.0,
+  "adjustment_travel_mm": 2.5,
+  "thread_pitch_mm": 0.5,
+  "turns_full_range": 5.0,
+  "turns_per_mm": 2.0,
+  "carrier_length_mm": 20.5,
+  "pad_centre_from_hinge_mm": 68.0,
+  "carrier_body_proud_of_temple_mm": 0.95,
+  "bearing_tower_proud_of_temple_mm": 1.85,
+  "overall_proud_of_temple_mm": 3.5,
+  "overall_height_above_carrier_top_mm": 5.2,
+  "overall_height_above_temple_top_mm": 6.2,
+  "knob_diameter_mm": 5.2,
+  "knob_grip_length_mm": 1.6,
+  "screw_engagement_at_zero_travel_mm": 4.0,
+  "screw_engagement_at_max_travel_mm": 3.75,
+  "clip_to_boss_nominal_clearance_mm": 0.1,
+  "clip_to_tower_clearance_mm": 0.1,
+  "knob_to_tower_outer_gap_mm": 0.05,
+  "axial_play_mm": 0.15,
+  "adjuster_ahead_of_pad_centre_mm": 10.0,
+  "screw_clears_pad_footprint_y_mm": 3.5,
+  "thrust_lug_to_temple_clearance_mm": 0.02,
+  "rounding": {
+    "carrier_profile": {
+      "arm_tip_mm": 0.3,
+      "clamp_root_mm": 0.34,
+      "outer_back_mm": 0.56,
+      "rear_top_outer_mm": 0.52,
+      "slot_root_mm": 0.2,
+      "end_cap_mm": 0.22
+    },
+    "carrier_bearing_tower_mm": 0.46,
+    "carrier_bearing_bore_rim_mm": 0.16,
+    "carrier_thrust_fingers_mm": 0.235,
+    "carriage_plate_corner_mm": 2.25,
+    "carriage_plate_edge_mm": 0.3,
+    "carriage_rail_mm": 0.38,
+    "carriage_nose_arm_mm": 0.55,
+    "carriage_boss_rim_mm": 0.16,
+    "carriage_bore_rim_mm": 0.14,
+    "silicone_pad_corner_mm": 2.6,
+    "silicone_pad_skin_face_roll_mm": 1.05,
+    "silicone_pad_rear_face_roll_mm": 0.4,
+    "silicone_pad_grip_rib_mm": 0.31,
+    "thumbscrew_grip": "smooth sinusoidal flutes, lofted shoulders, rounded outer rim",
+    "thumbscrew_grip_lobes": 12,
+    "thumbscrew_shoulder_mm": 0.24,
+    "thumbscrew_face_roll_mm": 0.52,
+    "thumbscrew_shank_tip_mm": 0.25,
+    "retaining_clip_edge_mm": 0.12
+  },
+  "all_valid": true,
+  "travel_sweep_mm": [
+    0.0,
+    0.5,
+    1.0,
+    1.5,
+    2.0,
+    2.5
+  ],
+  "screw_nominal": "M3 x 8 low-profile smooth thumb screw + M3 x 4 mm brass heat-set insert (OD 4.2 mm)",
+  "temple_nominal_mm": {
+    "width_z": 5.0,
+    "thickness_x": 3.0
+  },
+  "parts": {
+    "Carrier_L": {
+      "file_stem": "Carrier_L",
+      "size_mm": [
+        5.4,
+        20.5,
+        12.0
+      ],
+      "bbox_min_mm": [
+        -4.85,
+        -0.0,
+        -1.0
+      ],
+      "bbox_max_mm": [
+        0.55,
+        20.5,
+        11.0
+      ],
+      "volume_mm3": 225.26,
+      "is_valid": true,
+      "is_single_solid": true
+    },
+    "Carrier_R": {
+      "file_stem": "Carrier_R",
+      "size_mm": [
+        5.4,
+        20.5,
+        12.0
+      ],
+      "bbox_min_mm": [
+        -0.55,
+        -0.0,
+        -1.0
+      ],
+      "bbox_max_mm": [
+        4.85,
+        20.5,
+        11.0
+      ],
+      "volume_mm3": 225.26,
+      "is_valid": true,
+      "is_single_solid": true
+    },
+    "PadCarriage_L": {
+      "file_stem": "PadCarriage_L",
+      "size_mm": [
+        4.25,
+        15.0,
+        11.3
+      ],
+      "bbox_min_mm": [
+        -3.15,
+        1.5,
+        -0.2
+      ],
+      "bbox_max_mm": [
+        1.1,
+        16.5,
+        11.1
+      ],
+      "volume_mm3": 118.71,
+      "is_valid": true,
+      "is_single_solid": true
+    },
+    "PadCarriage_R": {
+      "file_stem": "PadCarriage_R",
+      "size_mm": [
+        4.25,
+        15.0,
+        11.3
+      ],
+      "bbox_min_mm": [
+        -1.1,
+        1.5,
+        -0.2
+      ],
+      "bbox_max_mm": [
+        3.15,
+        16.5,
+        11.1
+      ],
+      "volume_mm3": 118.71,
+      "is_valid": true,
+      "is_single_solid": true
+    },
+    "RetainingClip_L": {
+      "file_stem": "RetainingClip_L",
+      "size_mm": [
+        0.4,
+        3.94,
+        4.0
+      ],
+      "bbox_min_mm": [
+        -3.65,
+        2.0,
+        6.6
+      ],
+      "bbox_max_mm": [
+        -3.25,
+        5.94,
+        10.6
+      ],
+      "volume_mm3": 2.51,
+      "is_valid": true,
+      "is_single_solid": true
+    },
+    "RetainingClip_R": {
+      "file_stem": "RetainingClip_R",
+      "size_mm": [
+        0.4,
+        3.94,
+        4.0
+      ],
+      "bbox_min_mm": [
+        3.25,
+        2.0,
+        6.6
+      ],
+      "bbox_max_mm": [
+        3.65,
+        5.94,
+        10.6
+      ],
+      "volume_mm3": 2.51,
+      "is_valid": true,
+      "is_single_solid": true
+    },
+    "SiliconePad_L": {
+      "file_stem": "SiliconePad_L",
+      "size_mm": [
+        3.776,
+        10.0,
+        6.0
+      ],
+      "bbox_min_mm": [
+        0.85,
+        9.0,
+        -0.5
+      ],
+      "bbox_max_mm": [
+        4.626,
+        19.0,
+        5.5
+      ],
+      "volume_mm3": 150.61,
+      "is_valid": true,
+      "is_single_solid": true
+    },
+    "SiliconePad_R": {
+      "file_stem": "SiliconePad_R",
+      "size_mm": [
+        3.776,
+        10.0,
+        6.0
+      ],
+      "bbox_min_mm": [
+        -4.626,
+        9.0,
+        -0.5
+      ],
+      "bbox_max_mm": [
+        -0.85,
+        19.0,
+        5.5
+      ],
+      "volume_mm3": 150.61,
+      "is_valid": true,
+      "is_single_solid": true
+    },
+    "ThumbScrew_L": {
+      "file_stem": "ThumbScrew_L",
+      "size_mm": [
+        9.6,
+        5.2,
+        5.2
+      ],
+      "bbox_min_mm": [
+        -6.5,
+        1.4,
+        6.0
+      ],
+      "bbox_max_mm": [
+        3.1,
+        6.6,
+        11.2
+      ],
+      "volume_mm3": 84.69,
+      "is_valid": true,
+      "is_single_solid": true
+    },
+    "ThumbScrew_R": {
+      "file_stem": "ThumbScrew_R",
+      "size_mm": [
+        9.6,
+        5.2,
+        5.2
+      ],
+      "bbox_min_mm": [
+        -3.1,
+        1.4,
+        6.0
+      ],
+      "bbox_max_mm": [
+        6.5,
+        6.6,
+        11.2
+      ],
+      "volume_mm3": 84.69,
+      "is_valid": true,
+      "is_single_solid": true
+    }
+  }
+}

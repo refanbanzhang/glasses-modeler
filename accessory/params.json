@@ -1,0 +1,249 @@
+{
+  "description": "Temple support accessory v5 (compact, skin-soft rounded): wedge silicone pad on a guided carriage driven inward by a small, smoothly fluted top thumbscrew. Adjustment 0-2.5 mm (0.5 mm per turn). Every exposed hard-part edge is radiused, and the skin-facing pad uses a pillow outline with a broad rolled edge and low rounded grip ribs. Units mm.",
+  "temple_nominal": {
+    "width_z_mm": 5.0,
+    "thickness_x_mm": 3.0,
+    "note": "Vertical width and horizontal thickness of a typical flat temple arm at the fitting zone. Regenerate with edited values for other temples."
+  },
+  "carrier": {
+    "length_y_mm": 20.5,
+    "flange_mm": 0.7,
+    "outer_plate_inner_clearance_mm": 0.2,
+    "window_height_clearance_mm": 0.6,
+    "arm_tip_x_mm": -0.5,
+    "outer_proud_mm": 0.95,
+    "top_slot_x_mm": [
+      -0.95,
+      3.19
+    ],
+    "top_slot_y_mm": [
+      8.7,
+      20.7
+    ],
+    "top_slot_z_mm": [
+      5.15,
+      6.1
+    ],
+    "bearing_tower_x_mm": [
+      3.75,
+      4.85
+    ],
+    "bearing_tower_y_mm": [
+      1.0,
+      7.0
+    ],
+    "bearing_tower_z_mm": [
+      5.2,
+      11.0
+    ],
+    "bearing_base_x_mm": [
+      3.25,
+      4.85
+    ],
+    "bearing_base_y_mm": [
+      0.5,
+      7.6
+    ],
+    "bearing_base_z_mm": [
+      5.2,
+      6.1
+    ],
+    "profile_rounding_mm": {
+      "arm_tip": 0.3,
+      "clamp_root": 0.34,
+      "outer_back": 0.56,
+      "rear_top_outer": 0.52,
+      "slot_root": 0.2,
+      "end_cap": 0.22,
+      "note": "Rounded C-clamp and rear guide profiles. The front section ends at top_slot_y_mm[0] so the open top rail and the rounded end of the upper clamp arm are formed directly instead of leaving a sharp cut edge."
+    },
+    "slot_overlap_mm": 0.8,
+    "base_corner_radius_mm": 0.35,
+    "tower_corner_radius_mm": 0.46,
+    "bore_rim_radius_mm": 0.16,
+    "thrust_lug_corner_radius_mm": 0.235,
+    "anti_slide_rib_corner_radius_mm": 0.06,
+    "bearing_hole_diameter_mm": 3.3,
+    "inner_thrust_lugs": {
+      "x_mm": [
+        -0.55,
+        -0.02
+      ],
+      "y_ranges_mm": [
+        [
+          1.0,
+          4.5
+        ],
+        [
+          5.5,
+          8.5
+        ]
+      ],
+      "z_mm": [
+        -0.35,
+        5.35
+      ],
+      "split_z_gap_mm": [
+        2.6,
+        3.0
+      ],
+      "note": "Fixed thrust fingers against the temple inner face (0.02 mm running clearance) in two Y bands ahead of the pad. Each band is split into an upper finger on the top arm and a lower finger on the bottom arm with a 0.4 mm gap, so the C clip arms can flex apart for snap-on assembly while still giving a positive outward load path."
+    }
+  },
+  "pad_carriage": {
+    "plate_x_mm": [
+      -0.85,
+      0.0
+    ],
+    "length_y_mm": 7.5,
+    "height_z_mm": 5.4,
+    "centre_y_mm": 12.75,
+    "corner_radius_mm": 2.25,
+    "plate_edge_radius_mm": 0.3,
+    "rail_corner_radius_mm": 0.38,
+    "web_corner_radius_mm": 0.28,
+    "nose_corner_radius_mm": 0.55,
+    "boss_rim_radius_mm": 0.16,
+    "bore_rim_radius_mm": 0.14,
+    "rail_x_mm": [
+      -0.85,
+      3.05
+    ],
+    "rail_y_ranges_mm": [
+      [
+        9.0,
+        16.5
+      ]
+    ],
+    "rail_z_mm": [
+      5.15,
+      6.5
+    ],
+    "web_y_range_mm": [
+      11.0,
+      14.5
+    ],
+    "web_z_mm": [
+      5.15,
+      5.85
+    ],
+    "bond_rib_z_mm": [
+      1.4,
+      3.6
+    ],
+    "bond_rib_width_mm": 0.8,
+    "nut_boss_x_mm": [
+      -0.85,
+      3.15
+    ],
+    "nut_boss_radius_mm": 2.5,
+    "insert_bore_diameter_mm": 4.1,
+    "nose_arm_x_mm": [
+      -0.8,
+      3.05
+    ],
+    "nose_arm_y_mm": [
+      5.0,
+      9.5
+    ],
+    "nose_arm_z_mm": [
+      6.15,
+      7.9
+    ],
+    "note": "The rigid plate/rails cover only the front 9 mm of the 12 mm pad (y=8..17). The rear 3 mm of silicone (y=17..20) is a free flexible tail, so the thin wedge edge can yield under skin load instead of the rigid plate reaching the head."
+  },
+  "adjuster": {
+    "axis_y_mm": 4.0,
+    "axis_z_mm": 8.6,
+    "travel_mm": 2.5,
+    "thread_pitch_mm": 0.5,
+    "screw_underhead_length_mm": 8.0,
+    "screw_nominal": "M3 x 8 low-profile smooth thumb screw + M3 x 4 mm brass heat-set insert (OD 4.2 mm)",
+    "screw_shaft_diameter_mm": 3.0,
+    "knob_x_mm": [
+      4.9,
+      6.5
+    ],
+    "knob_root_radius_mm": 2.35,
+    "knob_tip_radius_mm": 2.6,
+    "knob_grip_lobes": 12,
+    "knob_shoulder_radius_mm": 0.24,
+    "knob_face_radius_mm": 0.52,
+    "screw_tip_radius_mm": 0.25,
+    "retaining_groove_x_mm": [
+      3.25,
+      3.65
+    ],
+    "retaining_groove_radius_mm": 1.28,
+    "retaining_clip_x_mm": [
+      3.25,
+      3.65
+    ],
+    "retaining_clip_outer_radius_mm": 2.0,
+    "retaining_clip_inner_radius_mm": 1.32,
+    "retaining_clip_gap_mm": 0.7,
+    "retaining_clip_edge_radius_mm": 0.12,
+    "viewer_display_travel_mm": 1.0,
+    "note": "The CAD shank and boss bore use nominal clearance dimensions; the physical thread is a standard right-hand M3x0.5 screw engaging a heat-set insert. The knob uses shallow sinusoidal flutes and rounded shoulders/outer rim instead of sharp star knurl points. The knob shoulder bears on the outside of the bearing tower and a retained E-clip bears on the inside, so the screw is axially captured. Turning the knob counter-clockwise as viewed from the outer face draws the pad carriage inward toward the skin; clockwise backs it out. The adjuster sits 10 mm ahead of the pad centre (y=4 vs pad y=14), so the fixed screw never enters the pad or skin."
+  },
+  "silicone_pad": {
+    "length_y_mm": 10.0,
+    "height_z_mm": 6.0,
+    "nominal_centre_reach_from_temple_face_mm": 3.8,
+    "wedge_deg": 10.0,
+    "height_tilt_deg": 2.0,
+    "corner_radius_mm": 2.6,
+    "front_edge_radius_mm": 1.05,
+    "back_edge_radius_mm": 0.4,
+    "rib_count": 3,
+    "rib_proud_mm": 0.22,
+    "rib_width_mm": 0.72,
+    "rib_end_margin_mm": 2.4,
+    "rib_corner_radius_mm": 0.31,
+    "rib_embed_mm": 0.45,
+    "groove_depth_mm": 0.35
+  },
+  "fitting_position": {
+    "carrier_front_from_hinge_mm": 54.0,
+    "pad_centre_from_hinge_mm": 68.0,
+    "pad_centre_local_y_mm": 14.0,
+    "note": "Compact carrier front 54 mm behind the geometric hinge, carrier rear 74.5 mm behind the hinge, pad centre 68 mm behind the hinge (span 63-73 mm). The raw temple hook starts about 87 mm behind the hinge and the fitted hook starts behind the ear; the carrier and pad remain on the straight temple section."
+  },
+  "lowcost": {
+    "description": "Minimum-cost fixed-preload variant: one printed C-clip with an integrated tilted pad seat, plus one die-cut 3 mm adhesive silicone sheet pad. No screw, nut, carriage, rails, retaining clip or separately moulded wedge pad.",
+    "fixed_preload_mm": 1.0,
+    "pad_sheet_thickness_mm": 3.0,
+    "clip_length_y_mm": 20.5,
+    "inner_rail_x_mm": [
+      -0.8,
+      0.0
+    ],
+    "arm_clearance_z_mm": 0.15,
+    "arm_thickness_z_mm": 0.8,
+    "outer_proud_x_mm": 0.35,
+    "lip_lead_x_mm": 2.62,
+    "lip_flat_x_mm": 2.98,
+    "lip_grip_z_mm": 0.08,
+    "lip_bands_y_mm": [
+      [
+        1.2,
+        4.2
+      ],
+      [
+        16.3,
+        19.3
+      ]
+    ],
+    "lip_overlap_into_arm_mm": 0.12,
+    "backing_margin_y_mm": 0.5,
+    "backing_margin_z_mm": 0.35,
+    "backing_corner_radius_mm": 1.0,
+    "backing_extrude_mm": 5.0,
+    "end_radius_mm": 0.35,
+    "arm_outer_corner_radius_mm": 0.55,
+    "arm_tip_radius_mm": 0.35,
+    "arm_inner_radius_mm": 0.18,
+    "lip_edge_radius_mm": 0.1,
+    "note": "The clip snaps over the temple from the outside: two short top/bottom lip bands deflect about 0.08 mm per side. The inner rail and the backing block bear directly on the temple inner face; the backing block's rear face is tilted 10 deg along Y and 2 deg across Z so an ordinary flat 3 mm silicone sheet produces the same wedge face as v5. Only the front 7.5 mm of the sheet is bonded; the rear 2.5 mm is an unsupported flexible tail."
+  }
+}
