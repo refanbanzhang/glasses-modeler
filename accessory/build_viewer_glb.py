@@ -23,8 +23,10 @@ For each glasses model in ``nosefree.build_viewer.GLASSES``:
 
 Outputs:
   accessory/out/accessory_per_glasses/<slug>.glb
+  accessory/out_lowcost/accessory_per_glasses/<slug>.glb
   accessory/out/accessory_placement_report.json
-  accessory/out/glasses_fit.json   (temple fit embedded in viewer)
+  accessory/out_lowcost/accessory_placement_report.json
+  accessory/out/glasses_fit.json   (temple fit + both accessory rigs embedded in viewer)
 
 Run with the project venv (needs trimesh + scipy):
   .venv/bin/python accessory/build_viewer_glb.py
@@ -46,23 +48,63 @@ ROOT = Path(__file__).resolve().parent.parent
 ACC = Path(__file__).resolve().parent
 OUT = ACC / "out"
 PER = OUT / "accessory_per_glasses"
+LOWCOST_OUT = ACC / "out_lowcost"
+LOWCOST_PER = LOWCOST_OUT / "accessory_per_glasses"
 FIT_JSON = OUT / "glasses_fit.json"
 sys.path.insert(0, str(ROOT))
 from nosefree.build_viewer import GLASSES  # noqa: E402
 
 HEAD_GLB = ROOT / "assets" / "male-head-base-mesh.glb"
-COLORS = {
-    "carrier": ([0.23, 0.27, 0.34, 1.0], 0.55),
-    "carriage": ([0.50, 0.59, 0.69, 1.0], 0.5),
-    "pad": ([0.91, 0.76, 0.60, 1.0], 0.85),
-    "adjuster": ([0.85, 0.42, 0.16, 1.0], 0.45),
-    "clip": ([0.36, 0.40, 0.44, 1.0], 0.35),
-}
 
 PARAMS = json.loads((ACC / "params.json").read_text(encoding="utf-8"))
-NEAR_OFFSET_MM = 28.0
-FAR_OFFSET_MM = 50.0
+
+
+def _srgb_to_linear(channel: float) -> float:
+    return channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
+
+
+def _hex_srgb(value: str) -> tuple[float, float, float]:
+    text = value.strip().lstrip("#")
+    return tuple(int(text[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+
+
+def _viewer_colors(p: dict) -> dict[str, tuple[list[float], float, float]]:
+    """Linear PBR factors matching the sRGB palette used by previews/drawings."""
+    style = p.get("styling", {})
+    palette = style.get("palette_srgb", {})
+    defaults = {
+        "carrier": "#1c1c1e", "carriage": "#ece9e2", "pad": "#f8f5ef",
+        "screw": "#222224", "clip": "#4a4a4e", "band": "#3a3a3c",
+    }
+    pbr = style.get("material_pbr", {})
+    pbr_defaults = {
+        "carrier": (0.42, 0.0), "carriage": (0.38, 0.0), "pad": (0.92, 0.0),
+        "screw": (0.30, 0.60), "clip": (0.38, 0.50), "band": (0.84, 0.0),
+    }
+    kind_map = {
+        "carrier": "carrier", "carriage": "carriage", "pad": "pad",
+        "clip": "clip", "adjuster": "screw", "band": "band",
+    }
+    out = {}
+    for kind, key in kind_map.items():
+        linear = [_srgb_to_linear(c) for c in _hex_srgb(palette.get(key, defaults[key]))]
+        rough_d, metal_d = pbr_defaults[key]
+        entry = pbr.get(key, {})
+        rough = float(entry.get("roughness", rough_d))
+        metal = float(entry.get("metallic", metal_d))
+        out[kind] = (linear + [1.0], rough, metal)
+    return out
+
+
+FIT_JSON = OUT / "glasses_fit.json"
+sys.path.insert(0, str(ROOT))
+from nosefree.build_viewer import GLASSES  # noqa: E402
+
+COLORS = _viewer_colors(PARAMS)
+NEAR_OFFSET_MM = 54.0
+FAR_OFFSET_MM = 72.0
 GRID_NY, GRID_NZ = 15, 9
+X_SHIFT_RAMP_MM = 22.0      # long, smooth plan-view offset behind the carrier
 
 # Temple ear-rest fit (distances in mm behind the front frame).
 # The raw temple has a long downward tail that reaches far behind the ear.
@@ -78,28 +120,44 @@ EAR_REST_RAMP_MM = 6.0        # gentle downward ramp starting just behind the ac
 EAR_REST_SCAN_RANGE_MM = (100.0, 114.0)
 
 
-def pad_face_x_local(y: float, z: float, travel: float = 0.0) -> float:
+def pad_face_x_local(y: float, z: float, travel: float = 0.0,
+                     height_tilt_deg: float | None = None,
+                     pad_centre_y_mm: float | None = None) -> float:
     """Pad skin-face X in accessory local coords at an inward travel."""
     sp = PARAMS["silicone_pad"]
-    yc = float(PARAMS["fitting_position"]["pad_centre_local_y_mm"])
+    yc = (float(PARAMS["fitting_position"]["pad_centre_local_y_mm"])
+          if pad_centre_y_mm is None else float(pad_centre_y_mm))
     zc = float(PARAMS["temple_nominal"]["width_z_mm"]) / 2.0
     reach = float(sp["nominal_centre_reach_from_temple_face_mm"])
     wedge = math.tan(math.radians(float(sp["wedge_deg"])))
-    htilt = math.tan(math.radians(float(sp["height_tilt_deg"])))
+    htilt_deg = (float(sp["height_tilt_deg"])
+                 if height_tilt_deg is None else float(height_tilt_deg))
+    htilt = math.tan(math.radians(htilt_deg))
     return -travel - reach - (yc - y) * wedge - (z - zc) * htilt
 
 
-def support_check(head_mesh, R, p0, sx, sz, sgn, S, travel: float = 0.0):
+def support_check(head_mesh, R, p0, sx, sz, sgn, S, travel: float = 0.0,
+                  height_tilt_deg: float | None = None,
+                  pad_centre_y_mm: float | None = None,
+                  pad_length_y_mm: float | None = None,
+                  pad_height_z_mm: float | None = None):
     """Pad-face compression against the centred head over the pad footprint."""
     sp = PARAMS["silicone_pad"]
-    yc = float(PARAMS["fitting_position"]["pad_centre_local_y_mm"])
+    yc = (float(PARAMS["fitting_position"]["pad_centre_local_y_mm"])
+          if pad_centre_y_mm is None else float(pad_centre_y_mm))
     zc = float(PARAMS["temple_nominal"]["width_z_mm"]) / 2.0
-    L = float(sp["length_y_mm"])
-    H = float(sp["height_z_mm"])
+    L = (float(sp["length_y_mm"])
+         if pad_length_y_mm is None else float(pad_length_y_mm))
+    H = (float(sp["height_z_mm"])
+         if pad_height_z_mm is None else float(pad_height_z_mm))
     grid = []
     for y in np.linspace(yc - L / 2 + 1.2, yc + L / 2 - 1.2, GRID_NY):
         for z in np.linspace(zc - H / 2 + 1.2, zc + H / 2 - 1.2, GRID_NZ):
-            local = np.array([sgn * pad_face_x_local(y, z, travel) * sx, y, z * sz])
+            local = np.array([
+                sgn * pad_face_x_local(
+                    y, z, travel, height_tilt_deg, pad_centre_y_mm) * sx,
+                y, z * sz,
+            ])
             grid.append(local @ R.T / S + p0)
     grid = np.asarray(grid)
     orig = np.column_stack([np.full(len(grid), sgn * 200.0), grid[:, 1], grid[:, 2]])
@@ -247,7 +305,7 @@ def detect_station_from_temple(temple_v: np.ndarray, sgn: int, S: float):
         return b
 
     bins = []
-    for d in np.arange(20.0, 56.0, 2.0):
+    for d in np.arange(48.0, 76.0, 2.0):
         b = slice_at(float(d))
         if len(b) < 10:
             continue
@@ -495,9 +553,17 @@ def compute_temple_fit(placed, head_mesh, front_z: float, hinge_z_mm: float,
     fp = PARAMS["fitting_position"]
     carrier_front = float(fp["carrier_front_from_hinge_mm"])
     carrier_len = float(PARAMS["carrier"]["length_y_mm"])
+    pad_rear = (float(fp["pad_centre_from_hinge_mm"])
+                + float(PARAMS["silicone_pad"]["length_y_mm"]) / 2.0)
     hinge_depth = front_z * S - hinge_z_mm
-    start_depth = hinge_depth + carrier_front + carrier_len + 1.5
-    ramp_mm = 5.5
+    # Keep the fit start just behind the full accessory footprint (the pad tail
+    # reaches 73 mm behind the hinge); 3 mm margin preserves the previous 76 mm
+    # fit start even though the saddle carrier itself is only 7.1 mm long.
+    access_rear = max(carrier_front + carrier_len, pad_rear)
+    start_depth = hinge_depth + access_rear + 3.0
+    # A long ramp keeps the delayed ear span and the rear X clearance shift
+    # smooth in plan view instead of forming a sharp kink behind the carrier.
+    ramp_mm = X_SHIFT_RAMP_MM
 
     # Preserve the straight temple cross-section at the start of the
     # correction; +extra_out_mm keeps its inner face clear of the head.
@@ -577,19 +643,86 @@ def non_pad_clearance(placed, s, t, front_z, S, head_mesh, hsize) -> float:
     return float(d.min() * S)
 
 
+def _pbr_mesh(vertices: np.ndarray, faces: np.ndarray, kind: str) -> trimesh.Trimesh:
+    out = trimesh.Trimesh(vertices=vertices, faces=faces, process=False)
+    color, rough, metal = COLORS[kind]
+    out.visual = trimesh.visual.TextureVisuals(
+        uv=np.zeros((len(vertices), 2)),
+        material=PBRMaterial(name=kind, baseColorFactor=color,
+                             metallicFactor=metal, roughnessFactor=rough))
+    return out
+
+
+def _local_to_world(local: np.ndarray, R: np.ndarray, p0: np.ndarray,
+                    sx: float, sz: float, S: float,
+                    shift_x_local_mm: float = 0.0) -> np.ndarray:
+    local = local * np.array([sx, 1.0, sz])
+    local[:, 0] += shift_x_local_mm
+    return (local @ R.T) / S + p0
+
+
 def accessory_mesh(stem: str, kind: str, R: np.ndarray, p0: np.ndarray,
                    sx: float, sz: float, S: float,
-                   shift_x_local_mm: float = 0.0) -> trimesh.Trimesh:
-    mesh = trimesh.load(str(OUT / f"{stem}.stl"), force="mesh")
-    local = np.asarray(mesh.vertices, float) * np.array([sx, 1.0, sz])
-    local[:, 0] += shift_x_local_mm
-    world = (local @ R.T) / S + p0
-    out = trimesh.Trimesh(vertices=world, faces=np.asarray(mesh.faces), process=False)
-    color, rough = COLORS[kind]
-    out.visual = trimesh.visual.TextureVisuals(
-        uv=np.zeros((len(world), 2)),
-        material=PBRMaterial(name=kind, baseColorFactor=color, roughness=rough))
+                   shift_x_local_mm: float = 0.0,
+                   source_dir: Path = OUT,
+                   local_transform=None) -> trimesh.Trimesh:
+    mesh = trimesh.load(str(source_dir / f"{stem}.stl"), force="mesh")
+    local = np.asarray(mesh.vertices, float).copy()
+    if local_transform is not None:
+        local = local_transform(local)
+    world = _local_to_world(local, R, p0, sx, sz, S, shift_x_local_mm)
+    return _pbr_mesh(world, np.asarray(mesh.faces), kind)
+
+
+def carrier_band_meshes_for_side(p: dict, R: np.ndarray, p0: np.ndarray,
+                                 sx: float, sz: float, S: float) -> list[trimesh.Trimesh]:
+    """World-space O-ring meshes for the adjustable self-adapting saddle."""
+    from accessory.generate import band_tube_mesh
+
+    out = []
+    for y_mid in p["carrier"]["bands"]["y_mm"]:
+        mesh = band_tube_mesh(p, float(y_mid))
+        local = np.asarray(mesh.vertices, float).copy()
+        world = _local_to_world(local, R, p0, sx, sz, S)
+        out.append(_pbr_mesh(world, np.asarray(mesh.faces), "band"))
     return out
+
+
+def band_meshes_for_side(p: dict, R: np.ndarray, p0: np.ndarray,
+                         sx: float, sz: float, S: float,
+                         local_transform=None) -> list[trimesh.Trimesh]:
+    """World-space O-ring meshes for the low-cost variant."""
+    from accessory.generate_lowcost import band_tube_mesh
+
+    lc = p["lowcost"]
+    out = []
+    for y_mid in lc["band_y_mm"]:
+        mesh = band_tube_mesh(p, float(y_mid))
+        local = np.asarray(mesh.vertices, float).copy()
+        if local_transform is not None:
+            local = local_transform(local)
+        world = _local_to_world(local, R, p0, sx, sz, S)
+        out.append(_pbr_mesh(world, np.asarray(mesh.faces), "band"))
+    return out
+
+
+def lowcost_local_transform(sgn: int):
+    """Left-side use of the universal low-cost part is a 180 deg flip about Y.
+
+    The low-cost clip and pad are symmetric top-to-bottom about z=tw/2, so the
+    same physical part serves the left side by flipping (x, z) -> (-x, tw-z).
+    """
+    if sgn > 0:
+        return None
+    tw = float(PARAMS["temple_nominal"]["width_z_mm"])
+
+    def flip(verts: np.ndarray) -> np.ndarray:
+        out = np.asarray(verts, float).copy()
+        out[:, 0] *= -1.0
+        out[:, 2] = tw - out[:, 2]
+        return out
+
+    return flip
 
 
 def fit_glasses(slug_path: Path, tweaks: dict, hsize, hcenter, head_mesh, S):
@@ -617,10 +750,17 @@ def fit_glasses(slug_path: Path, tweaks: dict, hsize, hcenter, head_mesh, S):
     rest_gap, rest_depth = measure_ear_rest_gap(
         placed, fit, head_mesh, front_z, S, surface_pts=surface_pts)
     hook_gap = fit_hook_clearance(fit, surface_pts, head_mesh, front_z, S)
-    fitted_temple_mm = apply_temple_fit(handle_v, fit, front_z, S) * S
+    fitted_handle_v = apply_temple_fit(handle_v, fit, front_z, S)
+    fitted_temple_mm = fitted_handle_v * S
     tip_depth_mm = float(front_z * S - fitted_temple_mm[:, 2].min())
     hinge_depth_mm = float(front_z * S - hinge_z_mm)
     temple_length_mm = tip_depth_mm - hinge_depth_mm
+    _, fitted_centers_mm, _, _ = temple_centerline(fitted_handle_v, front_z, S)
+    carrier_len_mm = float(PARAMS["carrier"]["length_y_mm"])
+    carrier_front_mm = float(PARAMS["fitting_position"]["carrier_front_from_hinge_mm"])
+    pad_rear_mm = (float(PARAMS["fitting_position"]["pad_centre_from_hinge_mm"])
+                   + float(PARAMS["silicone_pad"]["length_y_mm"]) / 2.0)
+    accessory_rear_mm = max(carrier_front_mm + carrier_len_mm, pad_rear_mm)
     nonhandle_v = np.vstack([v for v, ih, _g, _gn, _T in placed if not ih])
     frame_width_mm = float((nonhandle_v[:, 0].max() - nonhandle_v[:, 0].min()) * S)
     fit_meta = {
@@ -642,6 +782,11 @@ def fit_glasses(slug_path: Path, tweaks: dict, hsize, hcenter, head_mesh, S):
         "temple_hook_clearance_mm": round(float(hook_gap), 2),
         "temple_tip_depth_mm": round(tip_depth_mm, 1),
         "temple_length_from_hinge_mm": round(temple_length_mm, 1),
+        "temple_slide_mount_depth_mm": round(
+            hinge_depth_mm + 0.5 * (carrier_front_mm + accessory_rear_mm), 3),
+        "temple_slide_center_x_mm": [
+            round(float(v), 3) for v in fitted_centers_mm
+        ],
         "non_pad_min_clearance_mm": round(
             non_pad_clearance(placed, s, t, front_z, S, head_mesh, hsize), 2),
     }
@@ -669,13 +814,23 @@ def placed_points(slug_path: Path, tweaks: dict, hsize: np.ndarray):
 
 def main() -> None:
     PER.mkdir(parents=True, exist_ok=True)
+    LOWCOST_PER.mkdir(parents=True, exist_ok=True)
     adj = PARAMS["adjuster"]
+    lc = PARAMS["lowcost"]
+    lc_fixed = float(lc["fixed_preload_mm"])
+    lc_htilt = float(lc.get("height_tilt_deg", 0.0))
+    lc_front = float(lc["seat_front_from_hinge_mm"])
+    lc_pad_yc = float(lc["pad_centre_local_y_mm"])
+    lc_pad_len = float(lc["pad_length_y_mm"])
+    lc_pad_h = float(lc["pad_height_z_mm"])
     display_travel = float(adj["viewer_display_travel_mm"])
     max_travel = float(adj["travel_mm"])
     hsize, hcenter, S = head_stats()
     head_mesh = centered_head(hcenter)
     report = {}
+    lowcost_report = {}
     fit_map = {}
+    carrier_bands = PARAMS["carrier"]["bands"]
     for slug, _name, filename, tweaks in GLASSES:
         fit = fit_glasses(
             ROOT / "assets" / "glasses" / filename, tweaks, hsize, hcenter, head_mesh, S)
@@ -684,7 +839,9 @@ def main() -> None:
         pts = fit["pts"]
         eye_y, front_z = fit["eye_y"], fit["front_z"]
         scene = trimesh.Scene()
+        lowcost_scene = trimesh.Scene()
         rig = {
+            "variant": "v5",
             "adjuster": {
                 "min_travel_mm": 0.0,
                 "max_travel_mm": max_travel,
@@ -692,6 +849,23 @@ def main() -> None:
                 "pitch_mm": float(adj["thread_pitch_mm"]),
                 "step_mm": 0.05,
             },
+            "sides": {},
+        }
+        lowcost_rig = {
+            "variant": "lowcost",
+            "fixed": True,
+            "adjuster": {
+                "min_travel_mm": lc_fixed,
+                "max_travel_mm": lc_fixed,
+                "default_travel_mm": lc_fixed,
+                "pitch_mm": float(adj["thread_pitch_mm"]),
+                "step_mm": 0.05,
+            },
+            "sides": {},
+        }
+        lowcost_entry = {
+            "fixed_preload_mm": lc_fixed,
+            "pad_sheet_thickness_mm": float(lc["pad_sheet_thickness_mm"]),
             "sides": {},
         }
         entry = {"glasses_fit": {
@@ -725,6 +899,8 @@ def main() -> None:
             front_mm = float(PARAMS["fitting_position"]["carrier_front_from_hinge_mm"])
             p0 = (p_near + R[:, 1] * ((front_mm - NEAR_OFFSET_MM) / S)
                   - R[:, 2] * (shift_mm / S))
+            p0_lc = (p_near + R[:, 1] * ((lc_front - NEAR_OFFSET_MM) / S)
+                     - R[:, 2] * (shift_mm / S))
             axis_origin = p0 + R @ (np.array([
                 0.0, float(adj["axis_y_mm"]), float(adj["axis_z_mm"]) * sz]) / S)
             inward_per_mm = -float(sgn) * R[:, 0] * sx / S
@@ -751,6 +927,12 @@ def main() -> None:
                 m = accessory_mesh(stem, kind, R, p0, sx, sz, S,
                                    shift_x_local_mm=shift)
                 scene.add_geometry(m, node_name=stem)
+            for band_i, band_mesh in enumerate(
+                carrier_band_meshes_for_side(PARAMS, R, p0, sx, sz, S),
+                start=1,
+            ):
+                scene.add_geometry(
+                    band_mesh, node_name=f"CarrierBand{band_i}_{side}")
             display = support_check(head_mesh, R, p0, sx, sz, sgn, S,
                                     travel=display_travel)
             zero = support_check(head_mesh, R, p0, sx, sz, sgn, S, travel=0.0)
@@ -777,6 +959,9 @@ def main() -> None:
                 "support_check_max_travel": full,
                 "backing_limit_check": backing,
                 "display_within_backing_limit": display_within_backing,
+                "o_ring_count": len(carrier_bands["y_mm"]),
+                "o_ring_nominal": carrier_bands["o_ring_size"],
+                "o_ring_y_mm": [float(y) for y in carrier_bands["y_mm"]],
             }
             if not display["preload_ok"]:
                 raise RuntimeError(
@@ -786,6 +971,51 @@ def main() -> None:
                 raise RuntimeError(
                     f"{slug} {side}: display travel {display_travel} mm exceeds "
                     f"rigid backing safe travel {backing['backing_safe_travel_mm']} mm")
+
+            # Compact low-cost fixed-preload variant: one universal seat + one
+            # flat pad + two standard silicone O-rings per side.  Left side is
+            # the same printed/padded part flipped top-to-bottom.
+            lc_transform = lowcost_local_transform(sgn)
+            for kind, stem in (("carrier", "LowCostSeat"), ("pad", "LowCostPad")):
+                if not (LOWCOST_OUT / f"{stem}.stl").exists():
+                    raise FileNotFoundError(
+                        f"missing low-cost part {stem}.stl; "
+                        "run accessory/generate_lowcost.py first")
+                m = accessory_mesh(
+                    stem, kind, R, p0_lc, sx, sz, S,
+                    source_dir=LOWCOST_OUT, local_transform=lc_transform)
+                lowcost_scene.add_geometry(m, node_name=f"{stem}_{side}")
+            for band_i, band_mesh in enumerate(
+                band_meshes_for_side(PARAMS, R, p0_lc, sx, sz, S,
+                                     local_transform=lc_transform), start=1
+            ):
+                lowcost_scene.add_geometry(
+                    band_mesh, node_name=f"LowCostBand{band_i}_{side}")
+            lc_display = support_check(
+                head_mesh, R, p0_lc, sx, sz, sgn, S,
+                travel=lc_fixed, height_tilt_deg=lc_htilt,
+                pad_centre_y_mm=lc_pad_yc,
+                pad_length_y_mm=lc_pad_len,
+                pad_height_z_mm=lc_pad_h)
+            lowcost_rig["sides"][side] = {
+                "inward_per_mm": [round(float(v), 9) for v in inward_per_mm],
+                "baked_travel_mm": lc_fixed,
+                "band_count": len(lc["band_y_mm"]),
+            }
+            lowcost_entry["sides"][side] = {
+                "fallback": used_fallback,
+                "scale_x": round(sx, 2), "scale_z": round(sz, 2),
+                "fixed_preload_mm": lc_fixed,
+                "pad_height_tilt_deg": lc_htilt,
+                "seat_front_from_hinge_mm": lc_front,
+                "pad_centre_from_hinge_mm": lc_front + lc_pad_yc,
+                "band_count_per_side": len(lc["band_y_mm"]),
+                "support_check": lc_display,
+            }
+            if not lc_display["preload_ok"]:
+                raise RuntimeError(
+                    f"{slug} {side}: low-cost fixed pad not in valid preload at "
+                    f"{lc_fixed} mm: {lc_display}")
         if fit_meta["non_pad_min_clearance_mm"] < 0.8:
             raise RuntimeError(
                 f"{slug}: non-pad glasses part too close to head "
@@ -809,8 +1039,12 @@ def main() -> None:
                 f"({fit_meta['temple_length_from_hinge_mm']} mm from hinge)")
         glb = PER / f"{slug}.glb"
         scene.export(str(glb), file_type="glb")
+        lowcost_glb = LOWCOST_PER / f"{slug}.glb"
+        lowcost_scene.export(str(lowcost_glb), file_type="glb")
         fit_meta["rig"] = rig
+        fit_meta["lowcost_rig"] = lowcost_rig
         report[slug] = entry
+        lowcost_report[slug] = lowcost_entry
         print(f"{slug}: frame {entry['glasses_fit']['frame_width_mm']} mm, "
               f"temple side {entry['glasses_fit']['temple_side_clearance_mm']} mm, "
               f"ear rest gap {entry['glasses_fit']['temple_ear_rest_gap_mm']} mm "
@@ -831,7 +1065,10 @@ def main() -> None:
         json.dumps(fit_map, ensure_ascii=False, indent=2), encoding="utf-8")
     (OUT / "accessory_placement_report.json").write_text(
         json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"wrote {len(GLASSES)} GLB(s) to {PER.relative_to(ROOT)}/ and {FIT_JSON.name}")
+    (LOWCOST_OUT / "accessory_placement_report.json").write_text(
+        json.dumps(lowcost_report, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"wrote {len(GLASSES)} GLB(s) to {PER.relative_to(ROOT)}/ and "
+          f"{LOWCOST_PER.relative_to(ROOT)}/ + {FIT_JSON.name}")
 
 
 if __name__ == "__main__":

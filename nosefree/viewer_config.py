@@ -21,6 +21,8 @@ FRAME_SIZE_MIN = 80
 FRAME_SIZE_MAX = 110
 ACCESSORY_TRAVEL_MIN = 0.0
 ACCESSORY_TRAVEL_MAX = 2.5
+ACCESSORY_VARIANTS = ("v5", "lowcost")
+ACCESSORY_VARIANT_DEFAULT = "lowcost"
 OFFSET_RANGES = {
     "x": (-15.0, 15.0),
     "y": (-15.0, 15.0),
@@ -34,6 +36,7 @@ def default_viewer_config(default_glasses: str | None = None) -> dict[str, Any]:
         "schema_version": SCHEMA_VERSION,
         "glasses": default_glasses,
         "accessory_visible": True,
+        "accessory_variant": ACCESSORY_VARIANT_DEFAULT,
         "frame_size_percent": 100,
         "accessory_travel_mm": 1.0,
         "glasses_offset_mm": {"x": 0.0, "y": 0.0, "z": 0.0},
@@ -104,6 +107,12 @@ def normalize_viewer_config(
             raise ValueError("accessory_visible must be a boolean")
         visible = defaults["accessory_visible"]
 
+    variant = raw.get("accessory_variant", defaults["accessory_variant"])
+    if variant not in ACCESSORY_VARIANTS:
+        if strict:
+            raise ValueError(f"unknown accessory_variant: {variant!r}")
+        variant = defaults["accessory_variant"]
+
     frame_percent = _number(
         raw.get("frame_size_percent", defaults["frame_size_percent"]),
         "frame_size_percent",
@@ -153,6 +162,7 @@ def normalize_viewer_config(
         "schema_version": SCHEMA_VERSION,
         "glasses": glasses,
         "accessory_visible": visible,
+        "accessory_variant": variant,
         "frame_size_percent": frame_percent,
         "accessory_travel_mm": travel,
         "glasses_offset_mm": offsets,

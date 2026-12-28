@@ -54,6 +54,76 @@
   "carrier_x_retaining_clip_mm3": 0.0,
   "screw_x_retaining_clip_mm3": 0.0,
   "carriage_x_retaining_clip_mm3": 0.0,
+  "t1.5xh3.5_0_carrier_x_temple_mm3": 0.0,
+  "t1.5xh3.5_0_carriage_x_temple_mm3": 0.0,
+  "t1.5xh3.5_0_pad_x_temple_mm3": 0.0,
+  "t1.5xh3.5_0_screw_x_temple_mm3": 0.0,
+  "t1.5xh3.5_0_clip_x_temple_mm3": 0.0,
+  "t1.5xh3.5_max_carrier_x_temple_mm3": 0.0,
+  "t1.5xh3.5_max_carriage_x_temple_mm3": 0.0,
+  "t1.5xh3.5_max_pad_x_temple_mm3": 0.0,
+  "t1.5xh3.5_max_screw_x_temple_mm3": 0.0,
+  "t1.5xh3.5_max_clip_x_temple_mm3": 0.0,
+  "t2xh4_0_carrier_x_temple_mm3": 0.0,
+  "t2xh4_0_carriage_x_temple_mm3": 0.0,
+  "t2xh4_0_pad_x_temple_mm3": 0.0,
+  "t2xh4_0_screw_x_temple_mm3": 0.0,
+  "t2xh4_0_clip_x_temple_mm3": 0.0,
+  "t2xh4_max_carrier_x_temple_mm3": 0.0,
+  "t2xh4_max_carriage_x_temple_mm3": 0.0,
+  "t2xh4_max_pad_x_temple_mm3": 0.0,
+  "t2xh4_max_screw_x_temple_mm3": 0.0,
+  "t2xh4_max_clip_x_temple_mm3": 0.0,
+  "t2.5xh4.5_0_carrier_x_temple_mm3": 0.0,
+  "t2.5xh4.5_0_carriage_x_temple_mm3": 0.0,
+  "t2.5xh4.5_0_pad_x_temple_mm3": 0.0,
+  "t2.5xh4.5_0_screw_x_temple_mm3": 0.0,
+  "t2.5xh4.5_0_clip_x_temple_mm3": 0.0,
+  "t2.5xh4.5_max_carrier_x_temple_mm3": 0.0,
+  "t2.5xh4.5_max_carriage_x_temple_mm3": 0.0,
+  "t2.5xh4.5_max_pad_x_temple_mm3": 0.0,
+  "t2.5xh4.5_max_screw_x_temple_mm3": 0.0,
+  "t2.5xh4.5_max_clip_x_temple_mm3": 0.0,
+  "t3xh5_0_carrier_x_temple_mm3": 0.0,
+  "t3xh5_0_carriage_x_temple_mm3": 0.0,
+  "t3xh5_0_pad_x_temple_mm3": 0.0,
+  "t3xh5_0_screw_x_temple_mm3": 0.0,
+  "t3xh5_0_clip_x_temple_mm3": 0.0,
+  "t3xh5_max_carrier_x_temple_mm3": 0.0,
+  "t3xh5_max_carriage_x_temple_mm3": 0.0,
+  "t3xh5_max_pad_x_temple_mm3": 0.0,
+  "t3xh5_max_screw_x_temple_mm3": 0.0,
+  "t3xh5_max_clip_x_temple_mm3": 0.0,
+  "t3.5xh5.5_0_carrier_x_temple_mm3": 0.0,
+  "t3.5xh5.5_0_carriage_x_temple_mm3": 0.0,
+  "t3.5xh5.5_0_pad_x_temple_mm3": 0.0,
+  "t3.5xh5.5_0_screw_x_temple_mm3": 0.0,
+  "t3.5xh5.5_0_clip_x_temple_mm3": 0.0,
+  "t3.5xh5.5_max_carrier_x_temple_mm3": 0.0,
+  "t3.5xh5.5_max_carriage_x_temple_mm3": 0.0,
+  "t3.5xh5.5_max_pad_x_temple_mm3": 0.0,
+  "t3.5xh5.5_max_screw_x_temple_mm3": 0.0,
+  "t3.5xh5.5_max_clip_x_temple_mm3": 0.0,
+  "t4xh6_0_carrier_x_temple_mm3": 0.0,
+  "t4xh6_0_carriage_x_temple_mm3": 0.0,
+  "t4xh6_0_pad_x_temple_mm3": 0.0,
+  "t4xh6_0_screw_x_temple_mm3": 0.0,
+  "t4xh6_0_clip_x_temple_mm3": 0.0,
+  "t4xh6_max_carrier_x_temple_mm3": 0.0,
+  "t4xh6_max_carriage_x_temple_mm3": 0.0,
+  "t4xh6_max_pad_x_temple_mm3": 0.0,
+  "t4xh6_max_screw_x_temple_mm3": 0.0,
+  "t4xh6_max_clip_x_temple_mm3": 0.0,
+  "t4.5xh6.5_0_carrier_x_temple_mm3": 0.0,
+  "t4.5xh6.5_0_carriage_x_temple_mm3": 0.0,
+  "t4.5xh6.5_0_pad_x_temple_mm3": 0.0,
+  "t4.5xh6.5_0_screw_x_temple_mm3": 0.0,
+  "t4.5xh6.5_0_clip_x_temple_mm3": 0.0,
+  "t4.5xh6.5_max_carrier_x_temple_mm3": 0.0,
+  "t4.5xh6.5_max_carriage_x_temple_mm3": 0.0,
+  "t4.5xh6.5_max_pad_x_temple_mm3": 0.0,
+  "t4.5xh6.5_max_screw_x_temple_mm3": 0.0,
+  "t4.5xh6.5_max_clip_x_temple_mm3": 0.0,
   "pad_centre_reach_at_min_adjustment_mm": 3.8,
   "pad_centre_reach_at_max_adjustment_mm": 6.3,
   "pad_max_reach_at_max_adjustment_mm": 7.286,
@@ -63,13 +133,22 @@
   "thread_pitch_mm": 0.5,
   "turns_full_range": 5.0,
   "turns_per_mm": 2.0,
-  "carrier_length_mm": 20.5,
+  "carrier_length_mm": 7.1,
+  "carrier_size_mm": [
+    7.15,
+    7.1,
+    11.75
+  ],
+  "carrier_saddle_x_range_mm": [
+    -2.3,
+    0.0
+  ],
   "pad_centre_from_hinge_mm": 68.0,
-  "carrier_body_proud_of_temple_mm": 0.95,
   "bearing_tower_proud_of_temple_mm": 1.85,
+  "carrier_max_x_proud_of_temple_mm": 1.85,
   "overall_proud_of_temple_mm": 3.5,
-  "overall_height_above_carrier_top_mm": 5.2,
-  "overall_height_above_temple_top_mm": 6.2,
+  "overall_height_above_carrier_top_mm": 0.25,
+  "overall_height_above_temple_top_mm": 7.0,
   "knob_diameter_mm": 5.2,
   "knob_grip_length_mm": 1.6,
   "screw_engagement_at_zero_travel_mm": 4.0,
@@ -80,19 +159,141 @@
   "axial_play_mm": 0.15,
   "adjuster_ahead_of_pad_centre_mm": 10.0,
   "screw_clears_pad_footprint_y_mm": 3.5,
-  "thrust_lug_to_temple_clearance_mm": 0.02,
-  "rounding": {
-    "carrier_profile": {
-      "arm_tip_mm": 0.3,
-      "clamp_root_mm": 0.34,
-      "outer_back_mm": 0.56,
-      "rear_top_outer_mm": 0.52,
-      "slot_root_mm": 0.2,
-      "end_cap_mm": 0.22
+  "adjuster_axis_z_mm": 9.4,
+  "saddle_thrust_face_x_mm": 0.0,
+  "band_checks": {
+    "band_count_per_side": 2,
+    "o_ring_nominal_size": "ID 4.0 mm x CS 1.0 mm skin-safe silicone O-ring (use ID 3.5 for very thin temples or ID 4.5 for very thick temples)",
+    "o_ring_id_mm": 4.0,
+    "o_ring_cord_mm": 1.0,
+    "o_ring_natural_centerline_mm": 15.71,
+    "nominal_path_length_mm": 19.72,
+    "nominal_stretch_percent": 25.5,
+    "adapt_thickness_range_mm": [
+      1.5,
+      4.5
+    ],
+    "adapt_height_range_mm": [
+      3.5,
+      6.5
+    ],
+    "temple_size_stretch_trials": {
+      "1.5x3.5mm": {
+        "path_length_mm": 16.72,
+        "stretch_ratio": 1.064,
+        "stretch_percent": 6.4,
+        "loop_top_surface_z_mm": 6.0
+      },
+      "2x4mm": {
+        "path_length_mm": 17.72,
+        "stretch_ratio": 1.128,
+        "stretch_percent": 12.8,
+        "loop_top_surface_z_mm": 6.0
+      },
+      "2.5x4.5mm": {
+        "path_length_mm": 18.72,
+        "stretch_ratio": 1.191,
+        "stretch_percent": 19.1,
+        "loop_top_surface_z_mm": 6.0
+      },
+      "3x5mm": {
+        "path_length_mm": 19.72,
+        "stretch_ratio": 1.255,
+        "stretch_percent": 25.5,
+        "loop_top_surface_z_mm": 6.0
+      },
+      "3.5x5.5mm": {
+        "path_length_mm": 21.72,
+        "stretch_ratio": 1.382,
+        "stretch_percent": 38.2,
+        "loop_top_surface_z_mm": 6.25
+      },
+      "4x6mm": {
+        "path_length_mm": 23.72,
+        "stretch_ratio": 1.51,
+        "stretch_percent": 51.0,
+        "loop_top_surface_z_mm": 6.5
+      },
+      "4.5x6.5mm": {
+        "path_length_mm": 25.72,
+        "stretch_ratio": 1.637,
+        "stretch_percent": 63.7,
+        "loop_top_surface_z_mm": 6.75
+      }
     },
+    "o_ring_volume_mm3_each": 12.34,
+    "geometric_clearances": {
+      "ring_tube_y_ranges_mm": [
+        [
+          0.5,
+          1.5
+        ],
+        [
+          3.8,
+          4.8
+        ]
+      ],
+      "ring_to_bridge_y_clearance_mm": [
+        0.4,
+        0.3
+      ],
+      "ring_to_nose_arm_y_clearance_mm": 0.2,
+      "ring_top_surface_z_at_max_height_mm": 6.75,
+      "ring_to_tower_bottom_z_clearance_mm": 0.2,
+      "ring_to_boss_bottom_z_clearance_mm": 0.15,
+      "ring_outer_max_x_at_max_thickness_mm": 5.5,
+      "boss_bottom_z_mm": 6.9,
+      "tower_bottom_z_mm": 6.95,
+      "clip_bottom_z_mm": 7.4,
+      "ring_in_tunnel_clearance_x_mm": 0.075,
+      "ring_in_tunnel_clearance_y_mm": 0.15
+    }
+  },
+  "adaptation_trials_mm": [
+    {
+      "thickness": 1.5,
+      "height": 3.5,
+      "centered": true
+    },
+    {
+      "thickness": 2.0,
+      "height": 4.0,
+      "centered": true
+    },
+    {
+      "thickness": 2.5,
+      "height": 4.5,
+      "centered": true
+    },
+    {
+      "thickness": 3.0,
+      "height": 5.0,
+      "centered": true
+    },
+    {
+      "thickness": 3.5,
+      "height": 5.5,
+      "centered": true
+    },
+    {
+      "thickness": 4.0,
+      "height": 6.0,
+      "centered": true
+    },
+    {
+      "thickness": 4.5,
+      "height": 6.5,
+      "centered": true
+    }
+  ],
+  "rounding": {
+    "carrier_saddle_mm": 0.6,
+    "carrier_riser_mm": 0.35,
+    "carrier_bridge_mm": 0.3,
+    "carrier_bearing_base_mm": 0.25,
+    "carrier_band_tunnel_corner_mm": 0.15,
     "carrier_bearing_tower_mm": 0.46,
     "carrier_bearing_bore_rim_mm": 0.16,
-    "carrier_thrust_fingers_mm": 0.235,
     "carriage_plate_corner_mm": 2.25,
     "carriage_plate_edge_mm": 0.3,
     "carriage_rail_mm": 0.38,
@@ -109,6 +310,26 @@
     "thumbscrew_face_roll_mm": 0.52,
     "thumbscrew_shank_tip_mm": 0.25,
     "retaining_clip_edge_mm": 0.12
+  },
+  "styling": {
+    "palette_srgb": {
+      "carrier": "#1c1c1e",
+      "carriage": "#ece9e2",
+      "pad": "#f8f5ef",
+      "screw": "#222224",
+      "clip": "#4a4a4e",
+      "insert": "#9a9a9c",
+      "temple": "#bdb9b2",
+      "band": "#3a3a3c"
+    },
+    "thumbscrew_face": {
+      "ring_major_radius_mm": 1.25,
+      "ring_tube_radius_mm": 0.17,
+      "ring_depth_mm": 0.13,
+      "dish_sphere_radius_mm": 4.0,
+      "dish_depth_mm": 0.075,
+      "note": "Shallow concentric machined-look ring and soft central dish on the outer face of the thumbscrew; purely cosmetic, keeps the Ø5.2 x 1.6 mm envelope."
+    }
   },
   "all_valid": true,
   "travel_sweep_mm": [
@@ -128,42 +349,42 @@
     "Carrier_L": {
       "file_stem": "Carrier_L",
       "size_mm": [
-        5.4,
-        20.5,
-        12.0
+        7.15,
+        7.1,
+        11.75
       ],
       "bbox_min_mm": [
         -4.85,
-        -0.0,
-        -1.0
+        -0.1,
+        -0.0
       ],
       "bbox_max_mm": [
-        0.55,
-        20.5,
-        11.0
+        2.3,
+        7.0,
+        11.75
       ],
-      "volume_mm3": 225.26,
+      "volume_mm3": 77.16,
       "is_valid": true,
       "is_single_solid": true
     },
     "Carrier_R": {
       "file_stem": "Carrier_R",
       "size_mm": [
-        5.4,
-        20.5,
-        12.0
+        7.15,
+        7.1,
+        11.75
       ],
       "bbox_min_mm": [
-        -0.55,
-        -0.0,
-        -1.0
+        -2.3,
+        -0.1,
+        -0.0
       ],
       "bbox_max_mm": [
         4.85,
-        20.5,
-        11.0
+        7.0,
+        11.75
       ],
-      "volume_mm3": 225.26,
+      "volume_mm3": 77.16,
       "is_valid": true,
       "is_single_solid": true
     },
@@ -172,19 +393,19 @@
       "size_mm": [
         4.25,
         15.0,
-        11.3
+        12.95
       ],
       "bbox_min_mm": [
         -3.15,
         1.5,
-        -0.2
+        -1.05
       ],
       "bbox_max_mm": [
         1.1,
         16.5,
-        11.1
+        11.9
       ],
-      "volume_mm3": 118.71,
+      "volume_mm3": 129.67,
       "is_valid": true,
       "is_single_solid": true
     },
@@ -193,19 +414,19 @@
       "size_mm": [
         4.25,
         15.0,
-        11.3
+        12.95
       ],
       "bbox_min_mm": [
         -1.1,
         1.5,
-        -0.2
+        -1.05
       ],
       "bbox_max_mm": [
         3.15,
         16.5,
-        11.1
+        11.9
       ],
-      "volume_mm3": 118.71,
+      "volume_mm3": 129.67,
       "is_valid": true,
       "is_single_solid": true
     },
@@ -219,12 +440,12 @@
       "bbox_min_mm": [
         -3.65,
         2.0,
-        6.6
+        7.4
       ],
       "bbox_max_mm": [
         -3.25,
         5.94,
-        10.6
+        11.4
       ],
       "volume_mm3": 2.51,
       "is_valid": true,
@@ -240,12 +461,12 @@
       "bbox_min_mm": [
         3.25,
         2.0,
-        6.6
+        7.4
       ],
       "bbox_max_mm": [
         3.65,
         5.94,
-        10.6
+        11.4
       ],
       "volume_mm3": 2.51,
       "is_valid": true,
@@ -303,14 +524,14 @@
       "bbox_min_mm": [
         -6.5,
         1.4,
-        6.0
+        6.8
       ],
       "bbox_max_mm": [
         3.1,
         6.6,
-        11.2
+        12.0
       ],
-      "volume_mm3": 84.69,
+      "volume_mm3": 84.42,
       "is_valid": true,
       "is_single_solid": true
     },
@@ -324,14 +545,14 @@
       "bbox_min_mm": [
         -3.1,
         1.4,
-        6.0
+        6.8
       ],
       "bbox_max_mm": [
         6.5,
         6.6,
-        11.2
+        12.0
       ],
-      "volume_mm3": 84.69,
+      "volume_mm3": 84.42,
       "is_valid": true,
       "is_single_solid": true
     }

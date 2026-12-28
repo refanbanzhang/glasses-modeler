@@ -1,29 +1,103 @@
 {
-  "description": "Temple support accessory v5 (compact, skin-soft rounded): wedge silicone pad on a guided carriage driven inward by a small, smoothly fluted top thumbscrew. Adjustment 0-2.5 mm (0.5 mm per turn). Every exposed hard-part edge is radiused, and the skin-facing pad uses a pillow outline with a broad rolled edge and low rounded grip ribs. Units mm.",
+  "description": "Temple support accessory (adjustable preload + self-adapting O-ring saddle). A compact inner saddle block clamps onto the temple with two standard skin-safe silicone O-rings passed through vertical tunnels; the O-rings stretch to fit different temple thicknesses (about 1.5-4.5 mm) and heights (about 3.5-6.5 mm) without reprinting the hard parts. A bridge over the temple carries the bearing tower and the same top thumbscrew / guided pad carriage / wedge silicone pad as before, giving 0-2.5 mm continuous preload adjustment (0.5 mm per turn). The saddle itself reacts the pad load into the temple inner face. The pad carriage plate, rail and nose arm are raised to clear taller temples, and the adjuster axis is raised accordingly. Hard-part edges are radiused, and the skin-facing pad uses a pillow outline with a broad rolled edge and low rounded grip ribs. Units mm.",
   "temple_nominal": {
     "width_z_mm": 5.0,
     "thickness_x_mm": 3.0,
-    "note": "Vertical width and horizontal thickness of a typical flat temple arm at the fitting zone. Regenerate with edited values for other temples."
+    "note": "Nominal temple reference for the CAD preview: 5.0 mm tall x 3.0 mm thick. The rigid saddle/tunnel/carrier bridge is sized to stay clear of 3.5-6.5 mm tall and 1.5-4.5 mm thick temples; both adapter O-rings are standard ID 4.0 x CS 1.0 mm silicone O-rings (ID 3.5 for very thin / ID 4.5 for very thick temples)."
   },
   "carrier": {
-    "length_y_mm": 20.5,
-    "flange_mm": 0.7,
-    "outer_plate_inner_clearance_mm": 0.2,
-    "window_height_clearance_mm": 0.6,
-    "arm_tip_x_mm": -0.5,
-    "outer_proud_mm": 0.95,
-    "top_slot_x_mm": [
-      -0.95,
-      3.19
-    ],
-    "top_slot_y_mm": [
-      8.7,
-      20.7
-    ],
-    "top_slot_z_mm": [
-      5.15,
-      6.1
-    ],
+    "design": "oring_saddle",
+    "length_y_mm": 7.1,
+    "saddle": {
+      "x_mm": [
+        -2.3,
+        0.0
+      ],
+      "y_mm": [
+        -0.1,
+        5.5
+      ],
+      "z_mm": [
+        0.0,
+        5.0
+      ],
+      "corner_radius_mm": 0.6,
+      "note": "Inner-side saddle block bearing directly on the temple inner face; it is also the thrust seat that takes the pad reaction. Two vertical tunnels carry the O-ring inner legs. The saddle stays inside the skin-side clearance envelope (head is >1.5 mm inboard of the saddle at the mounting depth)."
+    },
+    "bands": {
+      "count": 2,
+      "y_mm": [
+        1.0,
+        4.3
+      ],
+      "slot_x_mm": [
+        -1.8,
+        -0.65
+      ],
+      "slot_width_y_mm": 1.3,
+      "cord_diameter_mm": 1.0,
+      "path_corner_radius_mm": 1.0,
+      "slot_edge_radius_mm": 0.15,
+      "recommended_id_mm": 4.0,
+      "o_ring_size": "ID 4.0 mm x CS 1.0 mm skin-safe silicone O-ring (use ID 3.5 for very thin temples or ID 4.5 for very thick temples)",
+      "adapt_thickness_range_mm": [
+        1.5,
+        4.5
+      ],
+      "adapt_height_range_mm": [
+        3.5,
+        6.5
+      ],
+      "note": "Two standard silicone O-rings per side pass through the vertical tunnels and wrap around the temple cross-section. They are the sole temple-size adapter and clamp: no rigid fixed C-clamp jaws. The 3.3 mm ring spacing still forms a couple that resists rotation and sliding. slot_edge_radius_mm fillets the four vertical corner edges of each rectangular tunnel; tunnel mouths are deburred after printing."
+    },
+    "riser": {
+      "x_mm": [
+        -2.3,
+        -0.05
+      ],
+      "y_mm": [
+        1.9,
+        3.5
+      ],
+      "z_mm": [
+        4.9,
+        6.6
+      ],
+      "corner_radius_mm": 0.35,
+      "note": "Inner-side upstand between the two O-ring bands; lifts the bridge from the saddle top up to bridge level without touching the O-rings."
+    },
+    "bridge": {
+      "x_mm": [
+        -0.2,
+        4.85
+      ],
+      "y_mm": [
+        1.9,
+        3.5
+      ],
+      "z_mm": [
+        5.95,
+        6.6
+      ],
+      "corner_radius_mm": 0.3,
+      "note": "Top bridge crossing the temple between the two O-ring bands; bottom at z=5.95 clears even a 6.5 mm tall centered temple (top 5.75) by 0.2 mm. The narrow y span leaves >=0.3 mm to both O-ring tubes."
+    },
+    "bearing_base": {
+      "x_mm": [
+        3.35,
+        4.85
+      ],
+      "y_mm": [
+        1.9,
+        3.5
+      ],
+      "z_mm": [
+        6.5,
+        7.15
+      ],
+      "corner_radius_mm": 0.25,
+      "note": "Pedestal joining the bridge to the raised bearing tower; stays outside the pad-carriage boss (x<=3.15, boss bottom z=6.9) and below the retaining clip (z>=7.4)."
+    },
     "bearing_tower_x_mm": [
       3.75,
       4.85
@@ -33,62 +107,13 @@
       7.0
     ],
     "bearing_tower_z_mm": [
-      5.2,
-      11.0
+      6.95,
+      11.75
     ],
-    "bearing_base_x_mm": [
-      3.25,
-      4.85
-    ],
-    "bearing_base_y_mm": [
-      0.5,
-      7.6
-    ],
-    "bearing_base_z_mm": [
-      5.2,
-      6.1
-    ],
-    "profile_rounding_mm": {
-      "arm_tip": 0.3,
-      "clamp_root": 0.34,
-      "outer_back": 0.56,
-      "rear_top_outer": 0.52,
-      "slot_root": 0.2,
-      "end_cap": 0.22,
-      "note": "Rounded C-clamp and rear guide profiles. The front section ends at top_slot_y_mm[0] so the open top rail and the rounded end of the upper clamp arm are formed directly instead of leaving a sharp cut edge."
-    },
-    "slot_overlap_mm": 0.8,
-    "base_corner_radius_mm": 0.35,
     "tower_corner_radius_mm": 0.46,
     "bore_rim_radius_mm": 0.16,
-    "thrust_lug_corner_radius_mm": 0.235,
-    "anti_slide_rib_corner_radius_mm": 0.06,
     "bearing_hole_diameter_mm": 3.3,
-    "inner_thrust_lugs": {
-      "x_mm": [
-        -0.55,
-        -0.02
-      ],
-      "y_ranges_mm": [
-        [
-          1.0,
-          4.5
-        ],
-        [
-          5.5,
-          8.5
-        ]
-      ],
-      "z_mm": [
-        -0.35,
-        5.35
-      ],
-      "split_z_gap_mm": [
-        2.6,
-        3.0
-      ],
-      "note": "Fixed thrust fingers against the temple inner face (0.02 mm running clearance) in two Y bands ahead of the pad. Each band is split into an upper finger on the top arm and a lower finger on the bottom arm with a 0.4 mm gap, so the C clip arms can flex apart for snap-on assembly while still giving a positive outward load path."
-    }
+    "note": "The bearing tower is raised so its bottom (z=6.95) clears the O-ring outer loops (max z=6.75 for up to 6.5 mm tall temples) for every temple thickness, without notching the tower. The screw axis is raised to z=9.4; the screw, thumbwheel, retaining clip and pad carriage boss stay coaxial."
   },
   "pad_carriage": {
     "plate_x_mm": [
@@ -96,7 +121,7 @@
       0.0
     ],
     "length_y_mm": 7.5,
-    "height_z_mm": 5.4,
+    "height_z_mm": 7.1,
     "centre_y_mm": 12.75,
     "corner_radius_mm": 2.25,
     "plate_edge_radius_mm": 0.3,
@@ -116,16 +141,16 @@
       ]
     ],
     "rail_z_mm": [
-      5.15,
-      6.5
+      5.95,
+      7.3
     ],
     "web_y_range_mm": [
       11.0,
       14.5
     ],
     "web_z_mm": [
-      5.15,
-      5.85
+      5.95,
+      6.8
     ],
     "bond_rib_z_mm": [
       1.4,
@@ -147,14 +172,14 @@
       9.5
     ],
     "nose_arm_z_mm": [
-      6.15,
-      7.9
+      5.95,
+      7.55
     ],
-    "note": "The rigid plate/rails cover only the front 7.5 mm of the 10 mm pad (y=9..16.5). The rear 2.5 mm of silicone (y=16.5..19) is a free flexible tail, so the thin wedge edge can yield under skin load instead of the rigid plate reaching the head."
+    "note": "The rigid plate/rails cover only the front 7.5 mm of the 10 mm pad; the rear 2.5 mm of silicone is a free flexible tail. The plate is taller (z -1.05..6.05) so it reaches the raised rail above the tallest supported temple (6.5 mm tall centered top at z=5.75), and the rail/nose arm bottom is at z=5.95 with >=0.2 mm clearance over such a temple. The nose arm connects the rail to the boss at the raised axis z=9.4."
   },
   "adjuster": {
     "axis_y_mm": 4.0,
-    "axis_z_mm": 8.6,
+    "axis_z_mm": 9.4,
     "travel_mm": 2.5,
     "thread_pitch_mm": 0.5,
     "screw_underhead_length_mm": 8.0,
@@ -184,7 +209,7 @@
     "retaining_clip_gap_mm": 0.7,
     "retaining_clip_edge_radius_mm": 0.12,
     "viewer_display_travel_mm": 1.0,
-    "note": "The CAD shank and boss bore use nominal clearance dimensions; the physical thread is a standard right-hand M3x0.5 screw engaging a heat-set insert. The knob uses shallow sinusoidal flutes and rounded shoulders/outer rim instead of sharp star knurl points. The knob shoulder bears on the outside of the bearing tower and a retained E-clip bears on the inside, so the screw is axially captured. Turning the knob counter-clockwise as viewed from the outer face draws the pad carriage inward toward the skin; clockwise backs it out. The adjuster sits 10 mm ahead of the pad centre (y=4 vs pad y=14), so the fixed screw never enters the pad or skin."
+    "note": "The CAD shank and boss bore use nominal clearance dimensions; the physical thread is a standard right-hand M3x0.5 screw engaging a heat-set insert. The screw axis is raised to z=9.4 so the raised bearing tower and boss clear the O-ring loops and tallest supported temples. The knob uses shallow sinusoidal flutes and rounded shoulders/outer rim instead of sharp star knurl points. The knob shoulder bears on the outside of the bearing tower and a retained E-clip bears on the inside, so the screw is axially captured. Turning the knob counter-clockwise as viewed from the outer face draws the pad carriage inward toward the skin; clockwise backs it out. The adjuster sits 10 mm ahead of the pad centre (y=4 vs pad y=14), so the fixed screw never enters the pad or skin."
   },
   "silicone_pad": {
     "length_y_mm": 10.0,
@@ -207,43 +232,85 @@
     "carrier_front_from_hinge_mm": 54.0,
     "pad_centre_from_hinge_mm": 68.0,
     "pad_centre_local_y_mm": 14.0,
-    "note": "Compact carrier front 54 mm behind the geometric hinge, carrier rear 74.5 mm behind the hinge, pad centre 68 mm behind the hinge (span 63-73 mm). The raw temple hook starts about 87 mm behind the hinge and the fitted hook starts behind the ear; the carrier and pad remain on the straight temple section."
+    "note": "Carrier front at 54 mm behind the geometric hinge; the inner saddle spans local y -0.1..5.5 mm and the bearing tower local y 1..7 mm, so the rigid carrier footprint is only 0..7.3 mm. The two O-rings sit at local y=1.0 and 4.3 mm (about 55 and 58.3 mm behind the hinge), on the straight ear-front temple section. The pad spans local y 9..19 (63..73 mm behind hinge); the raw temple hook starts about 87 mm behind the hinge, so nothing crosses the ear hook."
+  },
+  "styling": {
+    "note": "Cosmetic finish only: minimal black-and-white palette keyed to the black frame. Palette values are sRGB hex used by previews, drawings and the viewer legend; the viewer converts them to linear PBR factors. The carrier is now a compact saddle+bridge+tower, so the former outer-plate pill recess and its parameter were removed. The thumbscrew face detail remains purely cosmetic.",
+    "palette_srgb": {
+      "carrier": "#1c1c1e",
+      "carriage": "#ece9e2",
+      "pad": "#f8f5ef",
+      "screw": "#222224",
+      "clip": "#4a4a4e",
+      "insert": "#9a9a9c",
+      "temple": "#bdb9b2",
+      "band": "#3a3a3c"
+    },
+    "material_pbr": {
+      "carrier": {
+        "roughness": 0.42,
+        "metallic": 0.0
+      },
+      "carriage": {
+        "roughness": 0.38,
+        "metallic": 0.0
+      },
+      "pad": {
+        "roughness": 0.92,
+        "metallic": 0.0
+      },
+      "screw": {
+        "roughness": 0.3,
+        "metallic": 0.6
+      },
+      "clip": {
+        "roughness": 0.38,
+        "metallic": 0.5
+      },
+      "band": {
+        "roughness": 0.84,
+        "metallic": 0.0
+      }
+    },
+    "thumbscrew_face": {
+      "ring_major_radius_mm": 1.25,
+      "ring_tube_radius_mm": 0.17,
+      "ring_depth_mm": 0.13,
+      "dish_sphere_radius_mm": 4.0,
+      "dish_depth_mm": 0.075,
+      "note": "Shallow concentric machined-look ring and soft central dish on the outer face of the thumbscrew; purely cosmetic, keeps the Ø5.2 x 1.6 mm envelope."
+    }
   },
   "lowcost": {
-    "description": "Minimum-cost fixed-preload variant: one printed C-clip with an integrated tilted pad seat, plus one die-cut 3 mm adhesive silicone sheet pad. No screw, nut, carriage, rails, retaining clip or separately moulded wedge pad.",
-    "fixed_preload_mm": 1.0,
-    "pad_sheet_thickness_mm": 3.0,
-    "clip_length_y_mm": 20.5,
-    "inner_rail_x_mm": [
-      -0.8,
-      0.0
+    "description": "Compact minimum-cost fixed-preload variant: one universal printed seat/backing block with an integrated tilted pad seat, plus one die-cut 2 mm adhesive silicone sheet pad. Two standard silicone O-rings per side wrap around the temple and pass through two vertical tunnels in the block, clamping the seat onto the temple inner face. The O-rings stretch to fit different temple thicknesses and heights, while the block stays compact.",
+    "fixed_preload_mm": 0.9,
+    "pad_sheet_thickness_mm": 2.0,
+    "height_tilt_deg": 0.0,
+    "seat_front_from_hinge_mm": 63.5,
+    "pad_centre_local_y_mm": 4.5,
+    "pad_length_y_mm": 9.0,
+    "pad_height_z_mm": 5.0,
+    "pad_corner_radius_mm": 2.2,
+    "bonded_length_y_mm": 6.5,
+    "seat_length_y_mm": 6.5,
+    "seat_height_z_mm": 5.0,
+    "seat_corner_radius_mm": 1.2,
+    "seat_extrude_mm": 6.0,
+    "band_count": 2,
+    "band_slot_x_mm": [
+      -1.8,
+      -0.65
     ],
-    "arm_clearance_z_mm": 0.15,
-    "arm_thickness_z_mm": 0.8,
-    "outer_proud_x_mm": 0.35,
-    "lip_lead_x_mm": 2.62,
-    "lip_flat_x_mm": 2.98,
-    "lip_grip_z_mm": 0.08,
-    "lip_bands_y_mm": [
-      [
-        1.2,
-        4.2
-      ],
-      [
-        16.3,
-        19.3
-      ]
+    "band_slot_width_y_mm": 1.3,
+    "band_y_mm": [
+      1.2,
+      5.3
     ],
-    "lip_overlap_into_arm_mm": 0.12,
-    "backing_margin_y_mm": 0.5,
-    "backing_margin_z_mm": 0.35,
-    "backing_corner_radius_mm": 1.0,
-    "backing_extrude_mm": 5.0,
-    "end_radius_mm": 0.35,
-    "arm_outer_corner_radius_mm": 0.55,
-    "arm_tip_radius_mm": 0.35,
-    "arm_inner_radius_mm": 0.18,
-    "lip_edge_radius_mm": 0.1,
-    "note": "The clip snaps over the temple from the outside: two short top/bottom lip bands deflect about 0.08 mm per side. The inner rail and the backing block bear directly on the temple inner face; the backing block's rear face is tilted 10 deg along Y and 2 deg across Z so an ordinary flat 3 mm silicone sheet produces the same wedge face as v5. Only the front 7.5 mm of the sheet is bonded; the rear 2.5 mm is an unsupported flexible tail."
+    "band_cord_diameter_mm": 1.0,
+    "band_recommended_id_mm": 4.0,
+    "band_path_corner_radius_mm": 1.0,
+    "band_slot_edge_radius_mm": 0.15,
+    "band_o_ring_size": "ID 4.0 mm x CS 1.0 mm skin-safe silicone O-ring (use ID 3.5 for very thin temples or ID 4.5 for very thick temples)",
+    "note": "The compact universal seat bears directly on the temple inner face; its rear face is tilted 10 deg along Y so a flat 2 mm silicone sheet forms the longitudinal wedge contact face. The 2 deg height tilt is omitted so one seat and one pad blank serve both sides. Two silicone O-rings pass through vertical tunnels in the seat and wrap around the temple: they replace the old fixed C-clip and adapt to different temple thicknesses/heights without reprinting. The front 6.5 mm of the pad is bonded; the rear 2.5 mm is an unsupported flexible tail. Pad centre remains 68 mm behind the hinge, but the rigid seat footprint is only 6.5 mm long and 5 mm tall."
   }
 }

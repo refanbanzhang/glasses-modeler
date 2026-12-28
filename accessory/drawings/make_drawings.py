@@ -34,7 +34,12 @@ from accessory.generate import (  # noqa: E402
     build_pad,
     build_retaining_clip,
     build_thumb_screw,
+    styling_palette,
 )
+
+
+def rgb_hex(rgb) -> str:
+    return "#%02x%02x%02x" % tuple(int(round(max(0.0, min(1.0, c)) * 255)) for c in rgb)
 
 OUT = ROOT / "accessory" / "drawings"
 SHEETS = OUT / "sheets"
@@ -319,11 +324,11 @@ def title_block(ax, code, name, material, process, scale, sheet_no, total, notes
     ax.text(x0 + 2.5, 22.4, name, fontsize=7.8, color=INK, fontfamily=FONT, zorder=14)
     # project / rev
     ax.text(x0 + 2, 32.2, "项目", fontsize=5.2, color=MUTED, fontfamily=FONT_BODY, zorder=14)
-    ax.text(x0 + 12, 30.3, "颞侧可调预紧支撑配件 v5（紧凑圆润版）", fontsize=6.9, color=INK,
+    ax.text(x0 + 12, 30.3, "颞侧可调自适支撑配件 v5s（双 O 圈自适版）", fontsize=6.9, color=INK,
             fontfamily=FONT, zorder=14)
-    ax.text(x1 - 2, 32.2, "REV v5", ha="right", fontsize=6.8, color=INK,
+    ax.text(x1 - 2, 32.2, "REV v5s", ha="right", fontsize=6.8, color=INK,
             fontfamily=FONT_BODY, zorder=14)
-    ax.text(x1 - 2, 28.5, "2026-12-27", ha="right", fontsize=5.9, color=MUTED,
+    ax.text(x1 - 2, 28.5, "2026-12-28", ha="right", fontsize=5.9, color=MUTED,
             fontfamily=FONT_BODY, zorder=14)
     if notes_line:
         ax.text(x1 - 2, 22.3, notes_line, ha="right", fontsize=5.4, color=MUTED,
@@ -351,7 +356,7 @@ def new_sheet(sheet_no, total, title, subtitle, code, material, process, scale,
             fontfamily=FONT_BODY)
     ax.text(W - 10, 198.5, "ACCESSORY V5 · ENGINEERING DRAWING", ha="right", va="center",
             fontsize=6.6, color=INK, fontfamily=FONT_BODY)
-    ax.text(W - 10, 193.2, f"A4 · mm · REV v5 · {sheet_no:02d}/{total:02d}", ha="right",
+    ax.text(W - 10, 193.2, f"A4 · mm · REV v5s · {sheet_no:02d}/{total:02d}", ha="right",
             va="center", fontsize=6.3, color=MUTED, fontfamily=FONT_BODY)
     # bottom boxes
     title_block(ax, code, part_name or (title.split(" ", 1)[1] if " " in title else title),
@@ -389,36 +394,41 @@ def key_feature_box(ax, x0, y0, x1, y1, title, rows):
 # =====================================================================
 # SHEET 00 — ASSEMBLY + BOM
 # =====================================================================
-def sheet_assembly(pdf):
+def sheet_assembly(pdf, p):
     fig, ax = new_sheet(
         1, 6,
         "01 总装图、爆炸图与物料清单  Assembly & BOM",
-        "颞侧可调预紧支撑配件 v5 紧凑圆润版 · 每副成品含左右各一套 · 图示为 1.0 mm（2 圈）预紧位置",
+        "颞侧可调自适支撑配件 · 双 O 形圈抱紧 + 顶部手拧轮 0–2.5 mm 预紧 · 每副左右各一套 · 图示 1.0 mm（2 圈）",
         "ACC-V5-00", "见 BOM 表", "", "见视图",
         [
-            "1. 总装关系：硅胶垫粘接在滑移垫座；垫座滑入夹体顶槽；M3×4 黄铜热熔螺母装入垫座；手拧螺钉穿过轴承塔并旋入螺母；保持夹卡入螺杆环槽并贴住轴承塔内侧。",
-            "2. 调节：0–2.5 mm 行程，0.5 mm/圈（共 5 圈）；推荐工作区间 0.8–1.2 mm（约 1.6–2.4 圈，默认 2 圈）。左右两侧均使用右旋 M3×0.5 螺纹。",
-            "3. 未注尺寸以对应 STEP 为准；未注线性公差 ±0.10 mm。滑动、夹持、轴承、螺母底孔与保持夹槽列为关键检验尺寸（见各零件图）。",
-            "4. L/R 为镜像件；同一副成品左右各 1 套。硅胶必须为皮肤接触级 35 Shore A；外露硬质棱边全部倒圆，粘接胶不得溢到接触面。",
+            "1. 总装关系：硅胶垫粘在滑移垫座；垫座贴合夹体；M3×4 螺母装入垫座；手拧螺钉穿过抬高轴承塔并旋入螺母；保持夹卡入螺杆槽并贴塔内侧；每侧两条 O 形圈穿过鞍座隧道绕镜腿抱紧。",
+            "2. 调节与镜腿适配：0–2.5 mm 行程，0.5 mm/圈（推荐 0.8–1.2 mm）；双 O 形圈弹性适配厚 1.5–4.5、高 3.5–6.5 mm（默认 ID4.0×CS1.0，极细/粗换 ID3.5/4.5）。左右均为右旋 M3×0.5。",
+            "3. 未注尺寸以 STEP 为准，线性公差 ±0.10 mm；滑动、夹持、轴承、螺母底孔与保持夹槽为关键检验尺寸。",
+            "4. L/R 为镜像件，每副左右各 1 套；硅胶为皮肤接触级 35 Shore A；硬质外棱倒圆，胶不得溢到接触面。",
         ],
         title_note="每副成品 2 套（L + R）",
         part_name="总装图 / Assembly & BOM"
     )
-    # Crop preview a little at top and use full preview (assembled | exploded)
+    # Crop the studio preview to its paper margin and use the full sheet
     img = Image.open(PREVIEW).convert("RGB")
     cw, ch = img.size
-    crop = img.crop((int(cw * 0.015), int(ch * 0.06), int(cw * 0.985), int(ch * 0.975)))
+    crop = img.crop((int(cw * 0.008), int(ch * 0.008), int(cw * 0.992), int(ch * 0.992)))
     ia = fig.add_axes([10 / W, 105 / H, 169 / W, 80 / H], zorder=2)
     ia.imshow(crop)
     ia.axis("off")
     ax.add_patch(Rectangle((10, 103), 169, 83, fill=False, ec=GRID, lw=0.55, zorder=3))
-    ax.text(12, 106, "装配与爆炸示意（彩色仅用于区分件号，不代表最终颜色）", ha="left", va="bottom",
+    ax.text(12, 106, "装配与爆炸示意（哑黑 / 柔白配色；双 O 形圈、顶桥与抬高轴承塔；端面环槽仅为外观细节）", ha="left", va="bottom",
             fontsize=5.8, color=MUTED, fontfamily=FONT_BODY, zorder=4)
     # color key: 3 columns x 2 rows so it stays clear of the BOM/key box
+    pal = styling_palette(p)
     chips = [
-        ("①", "#3b4553", "夹体 Carrier"), ("②", "#8195ad", "滑移垫座 PadCarriage"),
-        ("③", "#d8b58c", "硅胶垫 SiliconePad"), ("④", "#5e6870", "保持夹 RetainingClip"),
-        ("⑤", "#d66c1f", "手拧转轮 ThumbScrew"), ("⑥", "#b08d57", "M3×4 热熔螺母（未建模）"),
+        ("①", rgb_hex(pal["carrier"]), "夹体 Carrier"),
+        ("②", rgb_hex(pal["carriage"]), "滑移垫座 PadCarriage"),
+        ("③", rgb_hex(pal["pad"]), "硅胶垫 SiliconePad"),
+        ("④", rgb_hex(pal["clip"]), "保持夹 RetainingClip"),
+        ("⑤", rgb_hex(pal["screw"]), "手拧转轮 ThumbScrew"),
+        ("⑥", rgb_hex(pal["insert"]), "M3×4 热熔螺母（未建模）"),
+        ("⑦", rgb_hex(pal["band"]), "硅胶 O 形圈 ×4（标准件）"),
     ]
     for i, (num, col, name) in enumerate(chips):
         col_i, row_i = i % 3, i // 3
@@ -435,10 +445,10 @@ def sheet_assembly(pdf):
             color=INK, fontfamily=FONT, zorder=10)
     steps = [
         "1  硅胶垫背面两条定位槽对正垫座凸筋，压紧粘接；胶水不得溢到接触面。",
-        "2  垫座顶部导轨从夹体后端滑入顶槽，推至螺杆工作位置。",
-        "3  将 M3×4 黄铜热熔螺母装入垫座螺母座的 Ø4.1 底孔。",
-        "4  从外侧把 M3×8 右旋手拧螺钉穿过轴承塔并旋入热熔螺母。",
-        "5  保持夹卡入螺杆环槽并贴住轴承塔内侧；0–2.5 mm 全程滑动顺滑、无卡滞。",
+        "2  两条标准 O 形圈分别穿过鞍座前后两个竖向隧道，形成前后两道抱箍。",
+        "3  将 M3×4 黄铜热熔螺母装入垫座螺母座的 Ø4.1 底孔，垫座贴到内侧面。",
+        "4  从外侧把 M3×8 右旋手拧螺钉穿过抬高轴承塔并旋入热熔螺母；O 形圈绕过镜腿上下边与外侧套住镜腿。",
+        "5  保持夹卡入螺杆环槽并贴住轴承塔内侧；检查 O 形圈不压垫面，0–2.5 mm 全程滑动无卡滞。",
     ]
     for i, line in enumerate(steps):
         ax.text(12.2, 75.4 - i * 6.7, line, ha="left", va="top", fontsize=5.9,
@@ -452,21 +462,22 @@ def sheet_assembly(pdf):
         ["④", "保持夹 RetainingClip_L/R\nACC-V5-04", "2", "PA / PC 注塑\n或有同等弹性标准件"],
         ["⑤", "手拧转轮 ThumbScrew_L/R\nACC-V5-05", "2", "PC 圆润浅波浪轮 +\nM3×8 不锈钢手拧螺钉"],
         ["⑥", "M3×4 黄铜热熔螺母\n标准件", "2", "黄铜，外径 Ø4.2 mm\n每侧 1 件"],
+        ["⑦", "硅胶 O 形圈\n标准件 ID4.0×CS1.0", "4", "30–60 Shore A 皮肤接触级\n每侧 2 件（细/粗可换 ID3.5/4.5）"],
     ]
-    table(ax, 182, 124, 290, 187, [7.0, 51.0, 11.0, 53.0], bom_rows, fs=5.45, header_fs=5.9,
-          row_h=9.0, pad=1.15)
+    table(ax, 182, 124, 290, 187, [7.0, 49.0, 11.0, 55.0], bom_rows, fs=5.25, header_fs=5.8,
+          row_h=7.7, pad=1.05)
     ax.text(183, 121.0, "数量按每副成品（左右各一套）计；色块仅作件号识别。", ha="left", va="top",
             fontsize=5.5, color=MUTED, fontfamily=FONT_BODY)
     # key / acceptance box
     key_feature_box(ax, 182, 42, 290, 117,
                     "关键接口、调整与验收 / KEY REQUIREMENTS",
                     [
-                        ("镜腿接口", "名义镜腿 5.0×3.0 mm；适用宽 4.6–5.3、厚 2.7–3.2 mm。夹体 C 口须夹紧无晃动。"),
-                        ("滑动副", "垫座在夹体顶槽内沿 X 滑移 0–2.5 mm；全程无卡滞、无可见干涉。"),
+                        ("镜腿接口", "双 O 形圈抱箍（每侧 2 条 ID4.0×CS1.0）：适配厚 1.5–4.5、高 3.5–6.5 mm，极细/粗换 ID3.5/4.5。"),
+                        ("滑动副", "垫座沿 X 滑移 0–2.5 mm；鞍座内侧面直接承受垫座反力并传给镜腿内侧面，全程无卡滞/干涉。"),
                         ("螺纹 / 轴向限位", "M3×0.5 右旋，M3×8 不锈钢螺钉 + Ø4.2 M3×4 黄铜热熔螺母；保持夹卡入槽内，轴向不脱出。"),
                         ("硅胶接触", "35 Shore A，10×6 mm，楔角 10°（沿镜腿）+ 2°（沿高度）；R2.6 枕形轮廓、R1.05 皮肤侧圆边、三条圆头低筋；不得溢胶。"),
                         ("检验文件", "首件全尺寸报告（FAI）、材料证明、RoHS/REACH；皮肤接触硅胶按 ISO 10993-5/-10 或同等报告。"),
-                        ("装配工艺", "热熔螺母压入温度/时间按螺母供应商；粘接后做剥离/剪切抽检；轮体与螺杆不得打滑。"),
+                        ("装配工艺", "热熔螺母压入按供应商参数；粘接后做剥离/剪切抽检；轮体与螺杆不得打滑；O 形圈不得扭转/压垫面/被划伤。"),
                     ])
     return save_page(pdf, fig, "01_assembly_bom")
 
@@ -478,18 +489,17 @@ def sheet_carrier(pdf, p, shape):
     fig, ax = new_sheet(
         2, 6,
         "02 夹体 Carrier（L / R 镜像件）",
-        "C 形夹口 + 顶部滑槽 + 轴承塔 + 两根内侧止推指 · 每副成品 2 件（左各 1、右各 1）",
-        "ACC-V5-01", "量产：PC 注塑 / 打样：PA12-CF SLS", "", "主视图 4.2 : 1",
+        "内侧鞍座（双竖向 O 圈隧道）+ 顶桥 + 抬高轴承塔 · 每副成品 2 件（左各 1、右各 1）",
+        "ACC-V5-01", "量产：PC 注塑 / 打样：PA12-CF SLS", "", "主视图 4.15 : 1",
         [
             "1. 尺寸以 STEP（Carrier_L/R.step）为形状基准，关键尺寸按本图；未注线性公差 ±0.10 mm。",
-            "2. C 形夹口适配名义 5.0×3.0 mm 镜腿，适用高 4.6–5.3 mm、厚 2.7–3.2 mm；止推指上下各开 0.4 mm 缝，装配时可弹性张开。",
-            "3. 顶部滑槽宽 4.14 mm、高 0.95 mm；与垫座导轨配作滑动副，0–2.5 mm 行程不得卡滞。轴承孔 Ø3.3 mm，轴线位于 Y=4.0、Z=8.6（相对镜腿底面 Z=0）。",
-            "4. 量产件去毛刺，内腔和滑槽不得有披锋；外轮廓 R0.30–0.56、端部 R0.22、轴承塔 R0.46、孔口 R0.16。L 件为 R 件沿 X 镜像，注塑前做 DFM。",
+            "2. 鞍座 5.6×5.0×2.3（Y×Z×X），两个竖向隧道 1.15×1.3（X×Y），中心 Y=1.0/4.3、X=-1.225，竖向内角 R0.15（口部去毛刺）；x=0 平面贴镜腿并承受反力。",
+            "3. 顶桥 Y=1.9–3.5、底 Z=5.95，避让最高 6.5 镜腿（顶 5.75）留 0.2；轴承塔底 Z=6.95 高于最大 O 圈顶 6.75 留 0.2。",
+            "4. 轴承孔 Ø3.3，轴心 Y=4.0、Z=9.4，塔顶 Z=11.75；圆角 R0.16–0.60。适配镜腿厚 1.5–4.5、高 3.5–6.5（双 O 圈，默认 ID4.0×CS1.0）。L 镜像。",
         ],
         title_note="L/R 镜像 · 左右各 1 件",
         part_name="夹体 Carrier_L/R"
     )
-    # views
     side = View2D(shape, (1, 0, 0), (0, 1, 0), (14, 96, 108, 180), scale=4.15,
                   label="主视图（从外侧 +X 看）· Y–Z", show_hidden=False)
     top = View2D(shape, (0, 0, 1), (0, 1, 0), (14, 39, 108, 93), scale=4.15,
@@ -501,55 +511,48 @@ def sheet_carrier(pdf, p, shape):
     for v in (side, top, end, iso):
         v.draw(ax)
     # datums / centerlines
-    x0, y0 = side.s(0, 0)
-    x1, _ = side.s(20.5, 0)
+    x0, y0 = side.s(-0.1, 0)
+    x1, _ = side.s(7.0, 0)
     _line(ax, (x0 - 3, y0), (x1 + 3, y0), color=CENTRE, lw=0.42, ls=(0, (8, 2, 1.5, 2)), z=5)
     ax.text(x0 - 3.8, y0, "Z=0", ha="right", va="center", fontsize=5.2, color=CENTRE, fontfamily=FONT_BODY)
     # bearing axis cross
-    bx, by = side.s(4.0, 8.6)
+    bx, by = side.s(4.0, 9.4)
     centerline_h(ax, side.s(1.0, 0)[0] - 2, side.s(7.0, 0)[0] + 2, by)
-    centerline_v(ax, bx, side.s(0, 5.2)[1] - 2, side.s(0, 11.0)[1] + 2)
-    # side dims
-    s0 = side.s(0, -1.0)
-    s1 = side.s(20.5, -1.0)
-    dim_h(ax, s0, s1, side.bbox_sheet()[1] - 5.2, "20.5", text_above=False)
+    centerline_v(ax, bx, side.s(0, 6.95)[1] - 2, side.s(0, 11.75)[1] + 2)
+    # side dims: overall carrier footprint y -0.1..7.0 = 7.1
+    s0 = side.s(-0.1, -0.1)
+    s1 = side.s(7.0, -0.1)
+    dim_h(ax, s0, s1, side.bbox_sheet()[1] - 5.2, "7.1", text_above=False)
     # tower width 6.0 above side
     tw_y = side.bbox_sheet()[3] + 4.6
-    dim_h(ax, side.s(1.0, 11.0), side.s(7.0, 11.0), tw_y, "6.0", text_above=True)
-    # slot start from front
-    dim_h(ax, side.s(0, 6.0), side.s(8.7, 6.0), side.bbox_sheet()[3] + 9.9, "槽口起点 8.7",
-          text_above=True, fs=5.5)
-    # bearing axis Y=4.0 from front (small dim below tower? top)
+    dim_h(ax, side.s(1.0, 11.75), side.s(7.0, 11.75), tw_y, "6.0", text_above=True)
     # total height from bottom to tower top shown on end view
     eb = end.bbox_sheet()
-    dim_v(ax, end.s(0, -1.0), end.s(0, 11.0), eb[0] - 5.2, "12.0", text_right=False)
-    # depth width end view
-    dim_h(ax, end.s(-0.55, -1.0), end.s(4.851, -1.0), eb[1] - 5.0, "5.40", text_above=False)
-    # top view dims: overall depth 5.40 and slot 4.14
+    dim_v(ax, end.s(0, 0.0), end.s(0, 11.75), eb[0] - 5.2, "11.75", text_right=False, fs=5.6)
+    # depth width end view x -2.3..4.85
+    dim_h(ax, end.s(-2.3, 0.0), end.s(4.85, 0.0), eb[1] - 5.0, "7.15", text_above=False)
+    # top view dims: overall depth 7.15
     tb = top.bbox_sheet()
-    dim_v(ax, top.s(0, 0.55), top.s(0, -4.851), tb[0] - 5.2, "5.40", text_right=False)
-    # slot width X -0.95..3.19 at Y=12
-    dim_v(ax, top.s(12.0, 0.95), top.s(12.0, -3.19), tb[2] + 4.4, "4.14", text_right=True)
+    dim_v(ax, top.s(0, 2.3), top.s(0, -4.85), tb[0] - 5.2, "7.15", text_right=False)
     # callouts
-    leader(ax, (bx + 2.5, by + 1.5), (side.bbox_sheet()[0] + 72, side.bbox_sheet()[3] + 15.5),
-           "轴承孔 Ø3.3 通孔\n轴心：Y=4.0，Z=8.6", fs=5.75, ha="left")
-    leader(ax, end.s(0.0, 3.8), (eb[0] + 8, eb[3] + 6.0), "C 形夹口\n适配 5.0×3.0 镜腿", fs=5.75, ha="left")
-    leader(ax, top.s(15.0, -1.5), (tb[0] + 24, tb[1] - 8.0),
-           "顶槽：宽 4.14 × 高 0.95\n与垫座导轨滑动配合", fs=5.75, ha="left")
-    leader(ax, side.s(17.0, -0.6), (side.s(17, 0)[0] - 2, side.bbox_sheet()[1] - 8.5),
-           "C 口下沿止推指；上下指开缝 0.4", fs=5.55, ha="center")
+    leader(ax, (bx + 2.5, by + 1.5), (side.bbox_sheet()[0] + 70, side.bbox_sheet()[3] + 15.5),
+           "轴承孔 Ø3.3 通孔\n轴心：Y=4.0，Z=9.4", fs=5.75, ha="left")
+    leader(ax, end.s(-1.225, 2.5), (eb[0] + 8, eb[3] + 6.0),
+           "内侧鞍座\n双竖向 O 圈隧道", fs=5.75, ha="left")
+
+    leader(ax, side.s(13.0, 0), (side.s(7.0, 0)[0] + 4, side.bbox_sheet()[1] - 8.5),
+           "轴承塔底 Z=6.95 高于最大 O 圈顶面 6.75", fs=5.45, ha="left")
     # key box
     key_feature_box(ax, 161, 40, 289, 93,
                     "关键尺寸与检验 / KEY FEATURES",
                     [
-                        ("夹口", "名义 5.0×3.0 mm；适用 4.6–5.3 × 2.7–3.2 mm；夹持无晃动。"),
-                        ("顶槽", "X 宽 4.14、Z 高 0.95；Y 向自 8.7 mm 至后端开口。"),
-                        ("轴承", "Ø3.3 通孔；孔轴线 Y=4.0、Z=8.6；与轴承塔外侧垂直度按样件确认。"),
-                        ("止推", "内侧上下指之间 0.4 mm 开缝；可弹性张开装到镜腿上，不变形。"),
-                        ("材料", "建议 PC；0.75 mm 薄壁处不得脆裂。颜色按双方确认色板。"),
+                        ("镜腿适配", "双 O 形圈弹性抱箍（每侧 2 条 ID4.0×CS1.0）：适用厚 1.5–4.5、高 3.5–6.5 mm。"),
+                        ("鞍座/隧道", "鞍座 5.6×5.0×2.3；隧道 1.15×1.3，中心 Y=1.0/4.3、X=-1.225；竖向内角 R0.15。"),
+                        ("顶桥/塔", "顶桥底 Z=5.95；塔底 Z=6.95；轴承孔 Ø3.3，轴心 Y=4.0、Z=9.4。"),
+                        ("反力路径", "垫座反力由 x=0 鞍座平面直接传给镜腿内侧面；O 形圈负责夹紧/防滑/防转。"),
+                        ("材料", "建议 PC；隧道壁 0.50–0.65 mm、顶桥 0.65 mm 处不得脆裂。颜色按双方确认色板。"),
                     ])
     return save_page(pdf, fig, "02_carrier")
-
 
 # =====================================================================
 # SHEET 02 — PAD CARRIAGE
@@ -562,9 +565,9 @@ def sheet_carriage(pdf, p, shape):
         "ACC-V5-02", "量产：PC 注塑 / 打样：PA12-CF SLS", "", "主视图 4.2 : 1",
         [
             "1. 尺寸以 STEP（PadCarriage_L/R.step）为形状基准，关键尺寸按本图；未注线性公差 ±0.10 mm。",
-            "2. 背板尺寸 7.5×5.4×0.85 mm，只承托硅胶垫前 7.5 mm；硅胶后 2.5 mm 为自由尾。导轨宽 3.9 mm，与夹体顶槽滑动配合。",
-            "3. 热熔螺母座：轴线 Y=4.0、Z=8.6，外圆 Ø5.0；底孔按选定 M3×4 黄铜热熔螺母（外径 Ø4.2）供应商推荐值加工，暂按 Ø4.1。",
-            "4. 调节行程 0–2.5 mm（沿 X，向皮肤方向为压紧）；垫座与夹体、螺杆、硅胶垫全程无干涉。背板四角 R2.25、周圈 R0.30、鼻臂 R0.55、导轨 R0.38。L 件为 R 件沿 X 镜像。",
+            "2. 背板 7.5×7.1×0.85（z=-1.05..6.05），只托硅胶前 7.5，后 2.5 为自由尾；导轨/鼻臂底 Z=5.95。",
+            "3. 热熔螺母座：轴心 Y=4.0、Z=9.4（与抬高轴承塔同轴），外圆 Ø5.0；底孔配 M3×4 黄铜热熔螺母，暂按 Ø4.1。",
+            "4. 行程 0–2.5 mm（沿 X 压紧）；全程无干涉。背板四角 R2.25、周圈 R0.30、鼻臂 R0.55、导轨 R0.38；L 为 R 沿 X 镜像。",
         ],
         title_note="滑块行程 0–2.5 mm",
         part_name="滑移垫座 PadCarriage_L/R"
@@ -580,46 +583,46 @@ def sheet_carriage(pdf, p, shape):
     for v in (side, top, end, iso):
         v.draw(ax)
     # axis cross in side
-    bx, by = side.s(4.0, 8.6)
+    bx, by = side.s(4.0, 9.4)
     centerline_h(ax, side.s(1.5, 0)[0] - 2, side.s(6.5, 0)[0] + 2, by)
-    centerline_v(ax, bx, side.s(0, 5.9)[1] - 2, side.s(0, 11.1)[1] + 2)
+    centerline_v(ax, bx, side.s(0, 6.0)[1] - 2, side.s(0, 11.9)[1] + 2)
     # Z=0 datum line
-    zx0, zy0 = side.s(1.498, 0)
+    zx0, zy0 = side.s(9.0, 0)
     zx1, _ = side.s(16.5, 0)
     _line(ax, (zx0 - 2, zy0), (zx1 + 2, zy0), color=CENTRE, lw=0.42, ls=(0, (8, 2, 1.5, 2)), z=5)
     ax.text(zx0 - 2.8, zy0, "Z=0", ha="right", va="center", fontsize=5.2, color=CENTRE, fontfamily=FONT_BODY)
     # side dims
     sb = side.bbox_sheet()
     dim_h(ax, side.s(1.498, -0.201), side.s(16.501, -0.201), sb[1] - 5.0, "15.0", text_above=False)
-    dim_h(ax, side.s(9.0, 6.5), side.s(16.5, 6.5), sb[3] + 4.7, "7.5 背板 / 导轨长", text_above=True, fs=5.55)
-    # plate height 5.4 at right
-    dim_v(ax, side.s(16.5, -0.2), side.s(16.5, 5.2), sb[2] + 4.5, "5.4", text_right=True, fs=5.8)
+    dim_h(ax, side.s(9.0, 7.3), side.s(16.5, 7.3), sb[3] + 4.7, "7.5 背板 / 导轨长", text_above=True, fs=5.55)
+    # plate height 7.1 at right
+    dim_v(ax, side.s(16.5, -1.05), side.s(16.5, 6.05), sb[2] + 4.5, "7.1", text_right=True, fs=5.8)
     # top view dims
     tb = top.bbox_sheet()
     dim_v(ax, top.s(12.5, 0.85), top.s(12.5, -3.05), tb[0] - 5.2, "导轨宽 3.9", text_right=False, fs=5.65)
     dim_v(ax, top.s(13.0, 1.1), top.s(13.0, -3.152), tb[2] + 4.8, "总深 4.25", text_right=True, fs=5.55)
     # end dims
     eb = end.bbox_sheet()
-    dim_v(ax, end.s(-0.85, -0.2), end.s(-0.85, 11.1), eb[0] - 5.0, "11.3", text_right=False, fs=5.7)
-    dim_h(ax, end.s(-1.1, -0.2), end.s(3.152, -0.2), eb[1] - 5.0, "4.25", text_above=False, fs=5.7)
+    dim_v(ax, end.s(-0.85, -1.05), end.s(-0.85, 11.9), eb[0] - 5.0, "12.95", text_right=False, fs=5.6)
+    dim_h(ax, end.s(-1.1, -1.05), end.s(3.152, -1.05), eb[1] - 5.0, "4.25", text_above=False, fs=5.7)
     # plate thickness leader on top view
     leader(ax, top.s(10.0, 0.0), (tb[2] + 12, tb[1] - 5.0),
-           "背板厚 0.85（×5.4 高 ×7.5 长）", fs=5.55, ha="left")
+           "背板厚 0.85（×7.1 高 ×7.5 长）", fs=5.55, ha="left")
     # boss callouts
     leader(ax, (bx + 7.5, by), (sb[0] + 53, sb[3] + 11.5),
-           "Ø5.0 热熔螺母座\n轴心 Y=4.0，Z=8.6", fs=5.7, ha="left")
-    leader(ax, side.s(4.0, 7.1), (sb[0] + 2, sb[3] + 12.0),
+           "Ø5.0 热熔螺母座\n轴心 Y=4.0，Z=9.4", fs=5.7, ha="left")
+    leader(ax, side.s(4.0, 7.9), (sb[0] + 2, sb[3] + 12.0),
            "Ø4.1 底孔（配 Ø4.2×4 热熔螺母）", fs=5.65, ha="left")
     # rail callout
-    leader(ax, side.s(12.0, 6.1), (sb[0] + 55, sb[3] + 5.0),
-           "导轨 3.9 宽 × 1.35 高", fs=5.55, ha="left")
+    leader(ax, side.s(12.0, 6.6), (sb[0] + 55, sb[3] + 5.0),
+           "导轨 3.9 宽 × 1.35 高\n底 Z=5.95", fs=5.55, ha="left")
     # key feature box
     key_feature_box(ax, 155, 40, 289, 93,
                     "关键尺寸与检验 / KEY FEATURES",
                     [
-                        ("承托", "背板 7.5×5.4×0.85；只托硅胶前 7.5，后 2.5 为自由尾。"),
+                        ("承托", "背板 7.5×7.1×0.85；只托硅胶前 7.5，后 2.5 为自由尾；导轨/鼻臂底 Z=5.95。"),
                         ("滑动", "顶部导轨 3.9×1.35；装配夹体后在 0–2.5 mm 行程内滑动顺畅。"),
-                        ("螺母座", "外圆 Ø5.0；底孔按 Ø4.2×4 黄铜热熔螺母供应商规范；轴心 Y=4、Z=8.6。"),
+                        ("螺母座", "外圆 Ø5.0；底孔按 Ø4.2×4 黄铜热熔螺母供应商规范；轴心 Y=4、Z=9.4。"),
                         ("行程", "0–2.5 mm（向 -X 压紧）；与螺杆、保持夹及硅胶垫不得互相干涉。"),
                         ("材料", "建议 PC；0.85 mm 背板和导轨根部不得脆断。"),
                     ])
@@ -727,19 +730,19 @@ def sheet_clip(pdf, p, shape):
     dim_h(ax, (cx - 2.0 * 11.0, fb[1]), (cx + 2.0 * 11.0, fb[1]), fb[1] - 6.5,
           "Ø4.0", text_above=False, fs=6.2)
     # gap width 0.7 is a Z-direction dimension (opening spans Z = 8.6 ± 0.35)
-    dim_v(ax, front.s(4.0, 8.25), front.s(4.0, 8.95), fb[2] + 6.2, "0.7",
+    dim_v(ax, front.s(4.0, 8.95), front.s(4.0, 9.65), fb[2] + 6.2, "0.7",
           text_right=True, fs=5.9)
     # inner dia leader
-    leader(ax, front.s(4.0 + 1.32, 8.6), (fb[2] + 5.0, cy + 8),
+    leader(ax, front.s(4.0 + 1.32, 9.4), (fb[2] + 5.0, cy + 8),
            "内径 Ø2.64\n配螺杆槽 Ø2.56 × 宽 0.4", fs=5.75, ha="left")
     # outer leader
-    leader(ax, front.s(4.0 - 1.5, 8.6), (fb[0] - 1.0, cy - 18.0),
+    leader(ax, front.s(4.0 - 1.5, 9.4), (fb[0] - 1.0, cy - 18.0),
            "外径 Ø4.0\n带宽 0.4", fs=5.75, ha="left")
     # side thickness
     sb = side.bbox_sheet()
     # thickness X span 0.403: map edges at z mid
-    dim_h(ax, side.s(3.249, 8.6), side.s(3.651, 8.6), sb[1] - 5.5, "0.4", text_above=False, fs=6.0)
-    leader(ax, side.s(3.45, 10.6), (sb[2] - 1.0, sb[3] + 4.5), "矩形带宽 0.4", fs=5.7, ha="left")
+    dim_h(ax, side.s(3.249, 9.4), side.s(3.651, 9.4), sb[1] - 5.5, "0.4", text_above=False, fs=6.0)
+    leader(ax, side.s(3.45, 11.4), (sb[2] - 1.0, sb[3] + 4.5), "矩形带宽 0.4", fs=5.7, ha="left")
     # key
     key_feature_box(ax, 155, 40, 289, 93,
                     "关键尺寸与检验 / KEY FEATURES",
@@ -763,7 +766,7 @@ def sheet_screw(pdf, p, shape):
         "Ø5.2×1.6 十二瓣浅波浪光滑轮 + M3×8 右旋不锈钢低轮廓手拧螺钉 + 挡圈槽 · 每副成品 2 件",
         "ACC-V5-05", "PC/PA 圆润浅波浪轮 + A2/A4 不锈钢螺杆", "压装/嵌件一体", "主视图 7.5 : 1",
         [
-            "1. 手拧轮 Ø5.2×1.6 mm，12 瓣浅波浪握面；轮肩 R0.24、外端面圆角 R0.52，轮廓连续光滑、无尖形滚花；螺杆 M3×0.5 右旋（RIGHT-HAND），头下长 8.0 mm，轮体与螺杆不得打滑。",
+            "1. 手拧轮 Ø5.2×1.6 mm，12 瓣浅波浪握面；轮肩 R0.24、外端面圆角 R0.52；外端面浅环槽 R1.25 与柔凹心仅作装饰，不改变包络。螺杆 M3×0.5 右旋，头下长 8.0 mm，轮体与螺杆不得打滑。",
             "2. 螺杆环槽：槽底 Ø2.56 × 宽 0.4 mm，位置距轮体内端面 1.25 mm（见尺寸）；配保持夹 ACC-V5-04 形成轴向限位。",
             "3. STEP 中螺杆为无螺纹光杆简化；实际按标准 M3×8 不锈钢手拧螺钉制造/采购。L 件仅轮体外形与出轴方向镜像，螺纹仍为右旋。",
             "4. 外露握面须去除合模线与毛刺，不得出现尖角或刮手感；圆滑波浪仍须提供基本防滑握感。轮肩、槽口与轴承塔接触面去披锋。未注线性公差 ±0.10 mm。",
@@ -813,7 +816,7 @@ def sheet_screw(pdf, p, shape):
     key_feature_box(ax, 155, 40, 289, 93,
                     "关键尺寸与检验 / KEY FEATURES",
                     [
-                        ("手拧轮", "Ø5.2×1.6；12 瓣浅波浪连续圆滑；轮肩/外端 R0.24/R0.52；手感无尖点、无毛刺。"),
+                        ("手拧轮", "Ø5.2×1.6；12 瓣浅波浪连续圆滑；轮肩/外端 R0.24/R0.52；端面环槽 R1.25 + 柔凹心；无尖点、无毛刺。"),
                         ("螺纹", "M3×0.5 右旋，不锈钢 A2/A4；装配后 0 圈处啮合 4.0，满行程仍啮合 ≥3.75。"),
                         ("槽位", "环槽 Ø2.56×0.4，距轮体内肩 1.25；与保持夹及轴承塔总轴向间隙约 0.15。"),
                         ("固定", "轮体与螺杆压装/嵌件一体；施加调整扭矩不得打滑（样件确认）。"),
@@ -853,14 +856,14 @@ def main():
     pdf_path = OUT / "ACC-V5_engineering_drawings.pdf"
     paths = []
     with PdfPages(pdf_path) as pdf:
-        paths.append(sheet_assembly(pdf))
+        paths.append(sheet_assembly(pdf, p))
         paths.append(sheet_carrier(pdf, p, shapes["carrier"]))
         paths.append(sheet_carriage(pdf, p, shapes["carriage"]))
         paths.append(sheet_pad(pdf, p, shapes["pad"]))
         paths.append(sheet_clip(pdf, p, shapes["clip"]))
         paths.append(sheet_screw(pdf, p, shapes["screw"]))
         info = pdf.infodict()
-        info["Title"] = "Temple support accessory v5 (skin-soft rounded) - engineering drawings"
+        info["Title"] = "Temple support accessory v5s (O-ring self-adapting saddle + adjustable preload) - engineering drawings"
         info["Author"] = "glasses-modeler"
         info["Subject"] = "Assembly, BOM, part drawings and inspection requirements"
     print(f"PDF: {pdf_path} ({pdf_path.stat().st_size/1024:.0f} KB)")

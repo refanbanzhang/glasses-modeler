@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 635" width="1000" height="635">
+
+<defs>
+  <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f9f6ef"/><stop offset="1" stop-color="#f0e9de"/>
+  </linearGradient>
+  <linearGradient id="skin" x1="0" y1="0" x2="0.6" y2="1">
+    <stop offset="0" stop-color="#f8dcc5"/><stop offset="0.6" stop-color="#f0c8aa"/><stop offset="1" stop-color="#e6b391"/>
+  </linearGradient>
+  <linearGradient id="skinSide" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#f8dcc5"/><stop offset="1" stop-color="#e6b391"/>
+  </linearGradient>
+  <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#c5e1ea" stop-opacity="0.72"/><stop offset="1" stop-color="#8bb8cb" stop-opacity="0.52"/>
+  </linearGradient>
+  <linearGradient id="char" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3b3b3e"/><stop offset="1" stop-color="#1b1b1d"/>
+  </linearGradient>
+  <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#c6e8f5"/><stop offset="0.55" stop-color="#8fc6de"/><stop offset="1" stop-color="#5c99b6"/>
+  </linearGradient>
+  <linearGradient id="sage" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#a9c3ad"/><stop offset="0.55" stop-color="#7f9d87"/><stop offset="1" stop-color="#5f7b67"/>
+  </linearGradient>
+  <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f4c17e"/><stop offset="0.6" stop-color="#df9a55"/><stop offset="1" stop-color="#b97134"/>
+  </linearGradient>
+  <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e3bd7b"/><stop offset="1" stop-color="#a87537"/>
+  </linearGradient>
+  <linearGradient id="burgundy" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#7f3f4d"/><stop offset="0.5" stop-color="#9c5262"/><stop offset="1" stop-color="#703442"/>
+  </linearGradient>
+  <linearGradient id="pad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fbf6ec"/><stop offset="1" stop-color="#e5dccb"/>
+  </linearGradient>
+  <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+    <circle cx="4" cy="4" r="1.05" fill="#8d7e6c" opacity="0.16"/>
+  </pattern>
+  <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+    <line x1="0" y1="0" x2="0" y2="9" stroke="#5a5048" stroke-width="1.2" opacity="0.22"/>
+  </pattern>
+  <filter id="rough" x="-4%" y="-4%" width="108%" height="108%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="2" seed="9" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.0" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="rough2" x="-4%" y="-4%" width="108%" height="108%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="3" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="1.5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="10"/>
+  </filter>
+  <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%">
+    <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#59483a" flood-opacity="0.18"/>
+  </filter>
+  <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+    <path d="M0,0 L10,5 L0,10 Z" fill="#3d3833"/>
+  </marker>
+  <marker id="arrO" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+    <path d="M0,0 L10,5 L0,10 Z" fill="#c36a2c"/>
+  </marker>
+  <marker id="arrR" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+    <path d="M0,0 L10,5 L0,10 Z" fill="#b24a37"/>
+  </marker>
+  
+</defs>
+<rect width="1000" height="635" fill="url(#paper)"/>
+<rect width="1000" height="635" fill="url(#dots)"/>
+<ellipse cx="820" cy="520" rx="170" ry="120" fill="#dfe6dc" opacity="0.5" filter="url(#soft)"/>
+<ellipse cx="130" cy="140" rx="150" ry="100" fill="#ecdbc9" opacity="0.35" filter="url(#soft)"/>
+<path d="M140 635 C210 588 380 566 540 576 L660 570 C740 582 800 602 840 635 Z" fill="#e8ded1" stroke="#b7a898" stroke-width="4" filter="url(#rough)"/>
+<g filter="url(#rough)"><path d="M486 64 C652 68 764 172 768 322 C772 438 726 524 656 572 C642 592 648 610 666 635 L496 635 C492 592 482 554 452 530 C420 542 372 534 346 506 C334 492 330 474 334 458 C308 450 300 430 312 414 C288 402 292 378 310 366 C282 354 266 328 254 304 C236 304 220 286 228 262 C238 230 262 204 282 180 C302 148 348 98 410 78 C434 68 460 64 486 64 Z" fill="url(#skin)" stroke="#2c2622" stroke-width="5.5"/>
+<path d="M330 430 C360 474 410 496 458 492 C420 512 368 500 342 466 Z" fill="#d9a17f" opacity="0.35"/>
+<path d="M520 190 C610 200 678 270 690 370 C660 300 610 250 540 236 Z" fill="#fbe8d8" opacity="0.5"/>
+</g>
+<path d="M292 244 C308 236 330 236 348 244" fill="none" stroke="#4a392f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" />
+<path d="M308 276 C320 284 336 284 348 276" fill="none" stroke="#3f342d" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" />
+<circle cx="328" cy="276" r="4" fill="#3f342d"/>
+<path d="M252 290 C260 296 270 298 278 292" fill="none" stroke="#9d6a58" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" />
+<path d="M300 392 C314 398 328 397 340 390" fill="none" stroke="#9d6657" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" />
+<path d="M306 410 C318 414 330 412 338 406" fill="none" stroke="#bb8a78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" />
+<g filter="url(#rough)"><path d="M590 318 C606 286 646 282 664 308 C680 334 676 376 660 404 C648 424 622 438 602 424 C588 412 590 392 596 378 C580 370 574 340 590 318 Z" fill="url(#skin)" stroke="#5c4233" stroke-width="5"/>
+<path d="M604 324 C618 304 644 304 654 324 C662 342 656 368 646 382" fill="none" stroke="#9f6e55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" />
+<path d="M608 348 C618 338 634 340 640 352 C644 364 636 378 626 386" fill="none" stroke="#9f6e55" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" />
+<path d="M602 404 C612 408 624 400 630 388" fill="none" stroke="#b07d63" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" />
+</g>
+<ellipse cx="344" cy="310" rx="42" ry="76" fill="url(#lens)" transform="rotate(-5 344 310)"/>
+<path d="M306 274 C300 296 302 324 312 346" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.5" />
+<ellipse cx="344" cy="310" rx="42" ry="76" fill="none" stroke="#1a1a1c" stroke-width="11" transform="rotate(-5 344 310)"/>
+<ellipse cx="344" cy="310" rx="42" ry="76" fill="none" stroke="#5a5a60" stroke-width="2" opacity="0.6" transform="rotate(-5 344 310)"/>
+<rect x="372" y="270" width="26" height="16" rx="5" fill="#3d3d42" stroke="#151517" stroke-width="3"/>
+<path d="M392 278 C442 283 484 290 524 296 C548 300 566 302 586 304" fill="none" stroke="#1c1c1e" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" filter="url(#rough2)"/>
+<path d="M392 278 C442 283 484 290 524 296 C548 300 566 302 586 304" fill="none" stroke="#55555a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.55" transform="translate(0,-3)"/>
+<rect x="540" y="284" width="58" height="30" rx="12" transform="rotate(7 569 299)" fill="#333337" stroke="#141416" stroke-width="3.5" filter="url(#rough2)"/>
+<g filter="url(#rough)"><path d="M632 300 C672 272 718 296 718 342 C718 392 694 442 650 458 C660 426 676 386 670 348 C664 320 648 304 632 300 Z" fill="url(#sage)" stroke="#33493a" stroke-width="5"/><path d="M676 302 C694 312 702 334 702 356" fill="none" stroke="#c6d8c7" stroke-width="5" opacity="0.7"/><path d="M680 388 C674 414 662 434 646 446" fill="none" stroke="#4f6a57" stroke-width="4" opacity="0.7"/></g>
+<g filter="url(#rough)"><path d="M580 304 C592 272 628 258 654 276 C668 286 672 304 666 320 C646 300 620 294 596 308 Z" fill="url(#sage)" stroke="#33493a" stroke-width="5"/><path d="M598 288 C614 274 638 274 652 286" fill="none" stroke="#c6d8c7" stroke-width="5" opacity="0.75"/></g>
+<path d="M606 316 C618 306 640 304 656 314" fill="none" stroke="#f6e9d6" stroke-width="3" opacity="0.6" stroke-dasharray="7 6"/>
+<circle cx="728" cy="190" r="15" fill="#5f7c69"/><text x="728" y="196.12" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<polyline points="714,198 682,236 646,278" fill="none" stroke="#5a5148" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="746" y="184" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="21" font-weight="700" fill="#3d3731" text-anchor="start" opacity="1.0"  >上瓣托住耳根</text>
+<text x="746" y="213" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="15.5" font-weight="500" fill="#7a7066" text-anchor="start" opacity="1.0"  >接触面积变大，不是细钩点压</text>
+<circle cx="754" cy="286" r="15" fill="#5f7c69"/><text x="754" y="292.12" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<polyline points="740,294 724,322 708,362" fill="none" stroke="#5a5148" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="772" y="280" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="21" font-weight="700" fill="#3d3731" text-anchor="start" opacity="1.0"  >后瓣挂住耳背</text>
+<text x="772" y="309" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="15.5" font-weight="500" fill="#7a7066" text-anchor="start" opacity="1.0"  >像马鞍一样“坐”在耳后</text>
+<text x="498" y="160" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="20" font-weight="700" fill="#3d3731" text-anchor="middle" opacity="1.0"  >细镜腿只做连接</text>
+<text x="498" y="185" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="15.5" font-weight="600" fill="#a84332" text-anchor="middle" opacity="1.0"  >太阳穴不再夹垫</text>
+<circle cx="498" cy="207" r="15" fill="#5f7c69"/><text x="498" y="213.12" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<polyline points="498,224 500,256 510,288" fill="none" stroke="#5a5148" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="46" y="86" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="23" font-weight="700" fill="#3d3731" text-anchor="start" opacity="1.0"  >正面几乎看不见</text>
+<text x="46" y="116" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="15.5" font-weight="500" fill="#7a7066" text-anchor="start" opacity="1.0"  >可做透明／肤色／哑光硅胶</text>
+<text x="46" y="141" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="15.5" font-weight="500" fill="#7a7066" text-anchor="start" opacity="1.0"  >S / M / L 或热塑定制耳型</text>
+<rect x="742" y="426" width="218" height="176" rx="18" fill="#fbf8f1" fill-opacity="0.92" stroke="#c6bcae" stroke-width="2"/><rect x="742" y="426" width="218" height="176" rx="18" fill="url(#dots)" opacity="0.5"/><text x="760" y="456" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="17" font-weight="700" fill="#4a443d" text-anchor="start" opacity="1.0"  >耳根截面：两瓣抱住</text>
+<ellipse cx="858" cy="526" rx="30" ry="42" fill="url(#skin)" stroke="#8f6b54" stroke-width="3.5"/>
+<path d="M822 492 C856 464 912 482 916 528 C920 568 882 590 846 580" fill="none" stroke="#3f5848" stroke-width="25" stroke-linecap="round"/>
+<path d="M822 492 C856 464 912 482 916 528 C920 568 882 590 846 580" fill="none" stroke="#8eab94" stroke-width="17" stroke-linecap="round"/>
+<text x="770" y="584" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="13.5" font-weight="500" fill="#7a7066" text-anchor="start" opacity="1.0"  >耳根</text>
+<path d="M806 546 L820 546" stroke="#c36a2c" stroke-width="3" marker-end="url(#arrO)"/>
+<text x="48" y="612" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="17.5" font-weight="600" fill="#5f574e" text-anchor="start" opacity="1.0"  >载荷从“镜腿点压耳后”改为“耳根大面积承托”</text>
+</svg>

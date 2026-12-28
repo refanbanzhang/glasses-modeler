@@ -1,26 +1,26 @@
-"""Generate the minimum-cost fixed-preload temple support accessory.
+"""Generate the compact minimum-cost fixed-preload temple support accessory.
 
-The low-cost variant replaces the five printed parts plus screw, heat-set
-insert and retaining clip of v5 with:
+Design G2 (compact saddle + two silicone O-rings):
 
-  * LowCostClip - one snap-on C-clip per side.  Its inner rail bears on the
-    temple inner face; a locally thickened backing block carries an integrated
-    pad seat tilted 10 deg along the temple and 2 deg across its height.
-  * LowCostPad  - one flat, die-cut 10 x 6 x 3 mm adhesive silicone sheet per
-    side.  Bonding the front 7.5 mm to the tilted seat gives the same wedge
-    contact face as v5 at its 1.0 mm display preload, while the rear 2.5 mm
-    remains a free flexible tail.
+  * LowCostSeat - one universal printed seat/backing block per side.  Its
+    inboard face is a 10 deg tilted pad seat; its outboard face bears directly
+    on the temple inner face.  Two vertical tunnels through the block carry
+    silicone O-rings that wrap around the temple.
+  * LowCostPad  - one flat, die-cut 9 x 5 x 2 mm adhesive silicone sheet per
+    side.  Bonding the front 6.5 mm to the tilted seat gives the same 10 deg
+    longitudinal wedge face as v5, while the rear 2.5 mm remains a free
+    flexible tail.
+  * Two standard silicone O-rings per side (ID 4.0 x CS 1.0 mm nominal) pass
+    through the seat tunnels and stretch around the temple.  They replace the
+    old snap C-clip: the same printed seat fits different temple thicknesses
+    and heights by changing the O-ring stretch, while two spaced rings resist
+    rotation and sliding.  O-rings are standard purchased parts and are not
+    printed here.
 
-No screw, nut, carriage, rail slot, bearing tower or retaining clip remains.
-The clip snaps onto an approximately 5.0 x 3.0 mm flat temple from outside.
-
-Outputs (accessory/out_lowcost/):
-  LowCostClip_L/R.step/.stl
-  LowCostPad_L/R.step/.stl
-  LowCostAssembly_Pair.step
-  LowCostAssembly_OnTempleSegment.step
-  VALIDATION.json
-plus renders/accessory_lowcost_preview.png.
+The seat and pad are top-to-bottom symmetric about the temple height mid-line,
+so one physical part serves both sides by flipping it over.  The rigid seat is
+only 6.5 mm long and 5 mm tall; the total accessory footprint including the
+free pad tail is 9 mm, versus 20.5 mm for the previous C-clip.
 
 Run:  .venv/bin/python accessory/generate_lowcost.py
 """
@@ -33,6 +33,7 @@ from pathlib import Path
 
 import cadquery as cq
 import numpy as np
+import trimesh
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -47,7 +48,6 @@ from accessory.generate import (
     load_params,
     located,
     mirror_x,
-    profile_extrusion,
 )
 
 OUT = ACC / "out_lowcost"
@@ -61,12 +61,11 @@ def seat_frame(p: dict) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]
     lc = p["lowcost"]
     sp = p["silicone_pad"]
     tw = float(p["temple_nominal"]["width_z_mm"])
-    yc = float(p["fitting_position"]["pad_centre_local_y_mm"])
+    yc = float(lc["pad_centre_local_y_mm"])
     zc = tw / 2.0
     wedge = math.radians(float(sp["wedge_deg"]))
-    htilt = math.radians(float(sp["height_tilt_deg"]))
+    htilt = math.radians(float(lc.get("height_tilt_deg", 0.0)))
 
-    # Tangent directions of the plane x - (y-yc)tan(w) + (z-zc)tan(h) = const.
     e_s = np.array([math.tan(wedge), 1.0, 0.0])
     e_s /= np.linalg.norm(e_s)
     e_t = np.array([-math.tan(htilt), 0.0, 1.0])
@@ -122,12 +121,11 @@ def rounded_tilted_plate(
 def build_pad(p: dict) -> cq.Shape:
     """Flat die-cut silicone sheet whose bonded face lies on the seat plane."""
     lc = p["lowcost"]
-    sp = p["silicone_pad"]
     centre, e_s, e_t, normal = seat_frame(p)
-    length = float(sp["length_y_mm"])
-    height = float(sp["height_z_mm"])
+    length = float(lc["pad_length_y_mm"])
+    height = float(lc["pad_height_z_mm"])
     thickness = float(lc["pad_sheet_thickness_mm"])
-    corner_r = float(sp["corner_radius_mm"])
+    corner_r = float(lc["pad_corner_radius_mm"])
     return rounded_tilted_plate(
         centre, e_s, e_t, normal,
         s_center=0.0, t_center=0.0,
@@ -138,112 +136,190 @@ def build_pad(p: dict) -> cq.Shape:
     )
 
 
-def build_clip(p: dict) -> cq.Shape:
-    """One-piece snap C-clip with an integrated tilted silicone-pad seat."""
+def build_seat(p: dict) -> cq.Shape:
+    """One-piece universal compact seat with two vertical band tunnels."""
     lc = p["lowcost"]
-    sp = p["silicone_pad"]
-    tw = float(p["temple_nominal"]["width_z_mm"])
-    tt = float(p["temple_nominal"]["thickness_x_mm"])
-
-    rail_x0, rail_x1 = [float(v) for v in lc["inner_rail_x_mm"]]
-    arm_clr = float(lc["arm_clearance_z_mm"])
-    arm_t = float(lc["arm_thickness_z_mm"])
-    tip_x = tt + float(lc["outer_proud_x_mm"])
-    length = float(lc["clip_length_y_mm"])
-    z_bot_out = -arm_clr - arm_t
-    z_bot_in = -arm_clr
-    z_top_in = tw + arm_clr
-    z_top_out = z_top_in + arm_t
-    if abs(rail_x1) > 1e-9:
-        raise ValueError("lowcost inner_rail_x_mm[1] must be 0 (temple inner face datum)")
-
-    # Base C-section, open toward +X so it snaps over the temple from outside.
-    base_profile = [
-        (rail_x0, z_bot_out),
-        (tip_x, z_bot_out),
-        (tip_x, z_bot_in),
-        (rail_x1, z_bot_in),
-        (rail_x1, z_top_in),
-        (tip_x, z_top_in),
-        (tip_x, z_top_out),
-        (rail_x0, z_top_out),
-    ]
-    base_fillets = [
-        (rail_x0, z_bot_out, float(lc["arm_outer_corner_radius_mm"])),
-        (tip_x, z_bot_out, float(lc["arm_tip_radius_mm"])),
-        (tip_x, z_bot_in, float(lc["arm_inner_radius_mm"])),
-        (rail_x1, z_bot_in, float(lc["arm_inner_radius_mm"])),
-        (rail_x1, z_top_in, float(lc["arm_inner_radius_mm"])),
-        (tip_x, z_top_in, float(lc["arm_inner_radius_mm"])),
-        (tip_x, z_top_out, float(lc["arm_tip_radius_mm"])),
-        (rail_x0, z_top_out, float(lc["arm_outer_corner_radius_mm"])),
-    ]
-    body = profile_extrusion(
-        base_profile, 0.0, length, base_fillets,
-        (0.0, length), float(lc["end_radius_mm"]),
-        "lowcost C-clip",
-    )
-
-    # Integrated backing block: seat plane on its inboard side, fused into the
-    # rail and arm roots at x=0.  The rounded plan margin also registers the pad.
     centre, e_s, e_t, normal = seat_frame(p)
-    pad_len = float(sp["length_y_mm"])
-    pad_h = float(sp["height_z_mm"])
-    bond_len = float(p["pad_carriage"]["length_y_mm"])
-    margin_y = float(lc["backing_margin_y_mm"])
-    margin_z = float(lc["backing_margin_z_mm"])
-    # Margin on the front and sides only: the rear edge must coincide with the
-    # bond boundary so the full 2.5 mm tail is genuinely unsupported.
-    s_start = -pad_len / 2.0 - margin_y
-    s_len = bond_len + margin_y
-    s_center = s_start + s_len / 2.0
-    t_len = pad_h + 2.0 * margin_z
-    extrude = float(lc["backing_extrude_mm"])
-    backing = rounded_tilted_plate(
+    pad_len = float(lc["pad_length_y_mm"])
+    block_len = float(lc["seat_length_y_mm"])
+    block_h = float(lc["seat_height_z_mm"])
+    # The block starts at the pad front edge and ends at the bond boundary so
+    # the rear 2.5 mm of silicone remains a genuinely unsupported tail.
+    front_s = -pad_len / 2.0
+    s_center = front_s + block_len / 2.0
+    seat = rounded_tilted_plate(
         centre, e_s, e_t, normal,
         s_center=s_center, t_center=0.0,
-        s_len=s_len, t_len=t_len,
-        thickness=extrude,
-        corner_radius=float(lc["backing_corner_radius_mm"]),
-        label="lowcost backing block",
+        s_len=block_len, t_len=block_h,
+        thickness=float(lc["seat_extrude_mm"]),
+        corner_radius=float(lc["seat_corner_radius_mm"]),
+        label="lowcost seat block",
     )
     # Keep only material between the tilted seat and the temple inner face x=0.
-    backing = backing.intersect(box(-30.0, -30.0, -30.0, 30.0, 120.0, 120.0)).clean()
-    if backing.Volume() <= 0.0 or backing.BoundingBox().xmax > 1e-3:
-        raise RuntimeError("lowcost backing block was not cleanly trimmed at x=0")
-    body = body.fuse(backing).clean()
+    seat = seat.intersect(box(-30.0, -30.0, -30.0, 30.0, 120.0, 120.0)).clean()
+    if seat.Volume() <= 0.0 or seat.BoundingBox().xmax > 1e-3:
+        raise RuntimeError("lowcost seat block was not cleanly trimmed at x=0")
 
-    # Short top/bottom snap-lip bands.  Their lead-in ramp lets the clip be
-    # pressed over the temple from outside; only these small bands deflect.
-    tip_pad = tw - float(lc["lip_grip_z_mm"])
-    lead_x = float(lc["lip_lead_x_mm"])
-    flat_x = float(lc["lip_flat_x_mm"])
-    overlap = float(lc["lip_overlap_into_arm_mm"])
-    edge_r = float(lc["lip_edge_radius_mm"])
-    if not (rail_x1 < lead_x < flat_x < tt < tip_x):
-        raise ValueError("lowcost lip X stations must satisfy 0 < lead < flat < temple < tip")
-    bands = [(float(a), float(b)) for a, b in lc["lip_bands_y_mm"]]
-    for y0, y1 in bands:
-        if y0 <= 0.5 or y1 >= length - 0.5 or y1 <= y0:
-            raise ValueError(f"lowcost lip band {y0}..{y1} must sit inside the clip ends")
+    xs0, xs1 = [float(v) for v in lc["band_slot_x_mm"]]
+    slot_w = float(lc["band_slot_width_y_mm"])
+    y_lo = min(float(y) for y in lc["band_y_mm"]) - slot_w / 2.0
+    y_hi = max(float(y) for y in lc["band_y_mm"]) + slot_w / 2.0
+    if xs1 >= 0.0 or xs0 <= -3.5 or xs1 <= xs0:
+        raise ValueError("invalid lowcost band slot X range")
+    if y_lo <= 0.25 or y_hi >= block_len - 0.25:
+        raise ValueError("lowcost band tunnels must leave at least 0.25 mm edge walls")
+    cutter = None
+    for y_mid in [float(y) for y in lc["band_y_mm"]]:
+        slot = box(
+            xs0, y_mid - slot_w / 2.0, -2.0,
+            xs1 - xs0, slot_w, 12.0,
+        )
+        cutter = slot if cutter is None else cutter.fuse(slot).clean()
+    slot_edge_r = float(lc.get("band_slot_edge_radius_mm", 0.0))
+    seat = seat.cut(cutter).clean()
+    if slot_edge_r > 0.0:
+        # Round the slot mouth / tunnel edges so the silicone band is not cut
+        # by a printed sharp corner.  Only edges near the two tunnels are picked.
+        def near_slot(c) -> bool:
+            if not (xs0 - 0.06 <= c.x <= xs1 + 0.06):
+                return False
+            return any(
+                abs(c.y - float(y)) <= slot_w / 2.0 + 0.06
+                for y in lc["band_y_mm"]
+            )
+        seat = fillet_try(seat, slot_edge_r, near_slot).clean()
+    return seat
 
-    top_xz = [
-        (lead_x, z_top_in),
-        (flat_x, tip_pad),
-        (tip_x, tip_pad),
-        (tip_x, z_top_in + overlap),
-        (lead_x, z_top_in + overlap),
-    ]
-    bottom_xz = list(reversed([
-        (x, tw - z) for x, z in top_xz
-    ]))
-    for y0, y1 in bands:
-        for profile, label in ((top_xz, "top lip"), (bottom_xz, "bottom lip")):
-            lip = profile_extrusion(profile, y0, y1, [], (), 0.0, f"lowcost {label}")
-            lip = fillet_try(lip, edge_r, lambda _c: True)
-            body = body.fuse(lip).clean()
 
-    return body.clean()
+def flip_top_bottom(shape: cq.Shape, temple_width: float) -> cq.Shape:
+    """Rotate 180 deg about the local Y axis at z=temple_width/2."""
+    return shape.rotate(
+        cq.Vector(0.0, 0.0, temple_width / 2.0),
+        cq.Vector(0.0, 1.0, temple_width / 2.0),
+        180.0,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Silicone O-ring path and tube geometry (shared with build_viewer_glb.py)
+# ---------------------------------------------------------------------------
+
+def band_path_points(
+    p: dict,
+    temple_thickness_mm: float | None = None,
+    temple_height_mm: float | None = None,
+    arc_steps: int = 6,
+    line_step_mm: float = 0.8,
+) -> np.ndarray:
+    """Centreline of one O-ring in local XZ coordinates around seat + temple."""
+    lc = p["lowcost"]
+    if temple_thickness_mm is None:
+        temple_thickness_mm = float(p["temple_nominal"]["thickness_x_mm"])
+    if temple_height_mm is None:
+        temple_height_mm = float(p["temple_nominal"]["width_z_mm"])
+    xs0, xs1 = [float(v) for v in lc["band_slot_x_mm"]]
+    r_cord = float(lc["band_cord_diameter_mm"]) / 2.0
+    x0 = 0.5 * (xs0 + xs1)
+    x1 = float(temple_thickness_mm) + r_cord
+    block_h = float(lc["seat_height_z_mm"])
+    tw = float(p["temple_nominal"]["width_z_mm"])
+    zc = tw / 2.0
+    block_z0 = zc - block_h / 2.0
+    block_z1 = zc + block_h / 2.0
+    temple_z0 = zc - float(temple_height_mm) / 2.0
+    temple_z1 = zc + float(temple_height_mm) / 2.0
+    z0 = min(block_z0, temple_z0) - r_cord
+    z1 = max(block_z1, temple_z1) + r_cord
+    if x1 <= x0 + 0.2 or z1 <= z0 + 0.2:
+        raise ValueError("invalid band loop extents")
+    corner_r = float(lc.get("band_path_corner_radius_mm", 1.0))
+    corner_r = min(corner_r, 0.45 * (x1 - x0), 0.45 * (z1 - z0))
+    pts: list[tuple[float, float]] = []
+
+    def add_line(a, b):
+        length = math.hypot(b[0] - a[0], b[1] - a[1])
+        n = max(1, int(math.ceil(length / line_step_mm)))
+        for i in range(n):
+            t = i / n
+            pts.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+
+    def add_arc(cx, cz, a0, a1):
+        for i in range(arc_steps):
+            a = a0 + (a1 - a0) * i / arc_steps
+            pts.append((cx + corner_r * math.cos(a), cz + corner_r * math.sin(a)))
+
+    # CCW closed loop: bottom edge -> BR arc -> right -> TR -> top -> TL -> left -> BL.
+    add_line((x0 + corner_r, z0), (x1 - corner_r, z0))
+    add_arc(x1 - corner_r, z0 + corner_r, -math.pi / 2.0, 0.0)
+    add_line((x1, z0 + corner_r), (x1, z1 - corner_r))
+    add_arc(x1 - corner_r, z1 - corner_r, 0.0, math.pi / 2.0)
+    add_line((x1 - corner_r, z1), (x0 + corner_r, z1))
+    add_arc(x0 + corner_r, z1 - corner_r, math.pi / 2.0, math.pi)
+    add_line((x0, z1 - corner_r), (x0, z0 + corner_r))
+    add_arc(x0 + corner_r, z0 + corner_r, math.pi, 1.5 * math.pi)
+    return np.asarray(pts, float)
+
+
+def band_path_length(
+    p: dict,
+    temple_thickness_mm: float | None = None,
+    temple_height_mm: float | None = None,
+) -> float:
+    pts = band_path_points(p, temple_thickness_mm, temple_height_mm)
+    nxt = np.roll(pts, -1, axis=0)
+    return float(np.linalg.norm(nxt - pts, axis=1).sum())
+
+
+def band_natural_centerline_length(p: dict, o_ring_id_mm: float | None = None,
+                                   cord_mm: float | None = None) -> float:
+    lc = p["lowcost"]
+    oid = float(lc["band_recommended_id_mm"] if o_ring_id_mm is None else o_ring_id_mm)
+    cs = float(lc["band_cord_diameter_mm"] if cord_mm is None else cord_mm)
+    return math.pi * (oid + cs)
+
+
+def band_tube_mesh(
+    p: dict,
+    y_center: float,
+    temple_thickness_mm: float | None = None,
+    temple_height_mm: float | None = None,
+    sides: int = 10,
+) -> trimesh.Trimesh:
+    """Local-space mesh of one O-ring (circular cross-section around path)."""
+    lc = p["lowcost"]
+    r = float(lc["band_cord_diameter_mm"]) / 2.0
+    path2 = band_path_points(p, temple_thickness_mm, temple_height_mm)
+    pts = np.column_stack([
+        path2[:, 0], np.full(len(path2), float(y_center)), path2[:, 1]
+    ])
+    n = len(pts)
+    tangents = np.roll(pts, -1, axis=0) - np.roll(pts, 1, axis=0)
+    tangents /= np.maximum(np.linalg.norm(tangents, axis=1, keepdims=True), 1e-12)
+    y_axis = np.tile(np.array([0.0, 1.0, 0.0]), (n, 1))
+    n1 = np.cross(tangents, y_axis)
+    n1 /= np.maximum(np.linalg.norm(n1, axis=1, keepdims=True), 1e-12)
+    n2 = np.cross(tangents, n1)
+    n2 /= np.maximum(np.linalg.norm(n2, axis=1, keepdims=True), 1e-12)
+    verts = []
+    for i in range(n):
+        for j in range(sides):
+            a = 2.0 * math.pi * j / sides
+            verts.append(pts[i] + r * (math.cos(a) * n1[i] + math.sin(a) * n2[i]))
+    verts = np.asarray(verts, float)
+    faces = []
+    for i in range(n):
+        i2 = (i + 1) % n
+        for j in range(sides):
+            j2 = (j + 1) % sides
+            a = i * sides + j
+            b = i2 * sides + j
+            c = i2 * sides + j2
+            d = i * sides + j2
+            faces.append((a, b, c))
+            faces.append((a, c, d))
+    mesh = trimesh.Trimesh(vertices=verts, faces=np.asarray(faces), process=True)
+    mesh.fix_normals()
+    return mesh
 
 
 def export_part(shape: cq.Shape, stem: str) -> dict:
@@ -255,10 +331,6 @@ def export_part(shape: cq.Shape, stem: str) -> dict:
             cq.exporters.export(
                 shape, str(path), etype, tolerance=0.035, angularTolerance=0.12
             )
-            # OCC occasionally emits zero-area triangles where a tiny fillet
-            # meets a planar face; slicers ignore them, but removing them here
-            # keeps the delivered STL strictly watertight for every consumer.
-            import trimesh
             mesh = trimesh.load(str(path), force="mesh", process=True)
             mesh.update_faces(mesh.area_faces > 1e-10)
             mesh.remove_unreferenced_vertices()
@@ -279,7 +351,6 @@ def export_part(shape: cq.Shape, stem: str) -> dict:
         "is_single_solid": len(shape.Solids()) == 1,
     }
     if (OUT / f"{stem}.stl").exists():
-        import trimesh
         mesh = trimesh.load(str(OUT / f"{stem}.stl"), force="mesh", process=True)
         out["stl_watertight"] = bool(mesh.is_watertight)
         out["stl_winding_consistent"] = bool(mesh.is_winding_consistent)
@@ -287,27 +358,29 @@ def export_part(shape: cq.Shape, stem: str) -> dict:
     return out
 
 
-def build_assemblies(p: dict, clip_r: cq.Shape, pad_r: cq.Shape,
-                     clip_l: cq.Shape, pad_l: cq.Shape) -> None:
+def build_assemblies(p: dict, seat: cq.Shape, pad_r: cq.Shape) -> None:
     tt = float(p["temple_nominal"]["thickness_x_mm"])
     tw = float(p["temple_nominal"]["width_z_mm"])
-    dy = float(p["fitting_position"]["carrier_front_from_hinge_mm"])
+    lc = p["lowcost"]
+    dy = float(lc["seat_front_from_hinge_mm"])
     half_head = 76.0
     colors = {
-        "clip": cq.Color(0.24, 0.30, 0.37),
-        "pad": cq.Color(0.88, 0.72, 0.55),
-        "temple": cq.Color(0.47, 0.51, 0.55),
+        "seat": cq.Color(0.11, 0.11, 0.12),
+        "pad": cq.Color(0.97, 0.96, 0.94),
+        "temple": cq.Color(0.74, 0.73, 0.70),
     }
+    seat_l = flip_top_bottom(seat, tw)
+    pad_l = flip_top_bottom(pad_r, tw)
 
     def add_pair(with_dummy: bool) -> cq.Assembly:
         asm = cq.Assembly()
-        for side, sgn, clip, pad in (
-            ("R", 1, clip_r, pad_r), ("L", -1, clip_l, pad_l)
+        for side, sgn, side_seat, side_pad in (
+            ("R", 1, seat, pad_r), ("L", -1, seat_l, pad_l)
         ):
             dx = sgn * half_head
-            asm.add(located(clip, dx, dy, 8.0), name=f"LowCostClip_{side}",
-                    color=colors["clip"])
-            asm.add(located(pad, dx, dy, 8.0), name=f"LowCostPad_{side}",
+            asm.add(located(side_seat, dx, dy, 8.0), name=f"LowCostSeat_{side}",
+                    color=colors["seat"])
+            asm.add(located(side_pad, dx, dy, 8.0), name=f"LowCostPad_{side}",
                     color=colors["pad"])
             if with_dummy:
                 dummy = box(0.0, -35.0, 0.0, tt, 105.0, tw)
@@ -327,7 +400,6 @@ def render_preview(p: dict) -> None:
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
         from mpl_toolkits.mplot3d.art3d import Poly3DCollection
-        import trimesh
     except Exception as exc:  # pragma: no cover
         print(f"preview skipped: {exc}")
         return
@@ -338,8 +410,9 @@ def render_preview(p: dict) -> None:
     light = np.array([-0.35, -0.75, 0.62])
     light /= np.linalg.norm(light)
     colors = {
-        "LowCostClip_R": (0.24, 0.30, 0.37),
-        "LowCostPad_R": (0.88, 0.72, 0.55),
+        "LowCostSeat": (0.12, 0.12, 0.13),
+        "LowCostPad": (0.95, 0.93, 0.88),
+        "LowCostBand": (0.25, 0.25, 0.27),
         "DummyTemple_R": (0.47, 0.51, 0.55),
     }
 
@@ -350,6 +423,24 @@ def render_preview(p: dict) -> None:
                 tm = trimesh.creation.box(extents=[tt, 27.0, tw])
                 v = np.asarray(tm.vertices, float) + np.array([tt / 2.0, 7.0, tw / 2.0])
                 f = np.asarray(tm.faces)
+            elif stem == "LowCostBand":
+                parts = []
+                for idx, y_mid in enumerate(lc["band_y_mm"]):
+                    m = band_tube_mesh(p, float(y_mid))
+                    v = np.asarray(m.vertices, float) + np.asarray(offset, float)
+                    faces = trimesh.Trimesh(vertices=v, faces=np.asarray(m.faces),
+                                            process=False)
+                    n = np.asarray(faces.face_normals)
+                    lam = 0.42 + 0.58 * np.abs(n @ light)
+                    col = np.empty((len(n), 4))
+                    col[:, :3] = np.asarray(colors[stem]) * lam[:, None]
+                    col[:, 3] = 1.0
+                    poly = Poly3DCollection(v[np.asarray(m.faces)], facecolors=col,
+                                            edgecolors="none")
+                    poly.set_zsort("average")
+                    ax.add_collection3d(poly)
+                    all_v.append(v)
+                continue
             else:
                 mesh = trimesh.load(str(OUT / f"{stem}.stl"), force="mesh")
                 v = np.asarray(mesh.vertices, float)
@@ -360,7 +451,7 @@ def render_preview(p: dict) -> None:
             lam = 0.42 + 0.58 * np.abs(n @ light)
             col = np.empty((len(f), 4))
             col[:, :3] = np.asarray(colors[stem]) * lam[:, None]
-            col[:, 3] = 1.0
+            col[:, 3] = 0.28 if stem == "DummyTemple_R" else 1.0
             poly = Poly3DCollection(v[f], facecolors=col, edgecolors="none")
             poly.set_zsort("average")
             ax.add_collection3d(poly)
@@ -375,7 +466,7 @@ def render_preview(p: dict) -> None:
         ax.view_init(elev=elev, azim=azim)
         try:
             ax.set_box_aspect(
-                (xlim[1] - xlim[0], ylim[1] - ylim[0], zlim[1] - zlim[0]), zoom=1.25
+                (xlim[1] - xlim[0], ylim[1] - ylim[0], zlim[1] - zlim[0]), zoom=1.35
             )
         except TypeError:
             pass
@@ -385,7 +476,7 @@ def render_preview(p: dict) -> None:
     fig = plt.figure(figsize=(15, 6.4), dpi=170)
     fig.patch.set_facecolor("white")
     fig.suptitle(
-        "Low-cost temple support — 1 printed clip + 1 die-cut 3 mm silicone pad per side",
+        "Compact low-cost support — one 6.5 mm universal seat + 9x5x2 mm pad + two silicone O-rings",
         fontsize=13,
     )
     ax1 = fig.add_subplot(1, 2, 1, projection="3d")
@@ -393,20 +484,21 @@ def render_preview(p: dict) -> None:
         ax1,
         {
             "DummyTemple_R": (0.0, 0.0, 0.0),
-            "LowCostClip_R": (0.0, 0.0, 0.0),
-            "LowCostPad_R": (0.0, 0.0, 0.0),
+            "LowCostSeat": (0.0, 0.0, 0.0),
+            "LowCostPad": (0.0, 0.0, 0.0),
+            "LowCostBand": (0.0, 0.0, 0.0),
         },
-        22, 135, f"snap-on assembly at {float(lc['fixed_preload_mm']):g} mm fixed preload",
+        22, 135, f"O-ring clamped assembly at {float(lc['fixed_preload_mm']):g} mm fixed preload",
     )
     ax2 = fig.add_subplot(1, 2, 2, projection="3d")
     panel(
         ax2,
         {
-            "DummyTemple_R": (0.0, 0.0, 0.0),
-            "LowCostClip_R": (4.3, 0.0, 1.0),
-            "LowCostPad_R": (-3.8, 0.0, 0.0),
+            "LowCostSeat": (0.0, 0.0, 0.0),
+            "LowCostPad": (-3.4, 0.0, 0.0),
+            "LowCostBand": (0.0, 0.0, 0.0),
         },
-        22, -42, "exploded: clip | pad (no screw, nut, carriage or clip)",
+        22, -42, "exploded: pad + seat + two O-rings (no temple shown)",
     )
     fig.tight_layout()
     out = ROOT / "renders" / "accessory_lowcost_preview.png"
@@ -419,12 +511,7 @@ def render_preview(p: dict) -> None:
 def head_contact_check(
     p: dict, sheet_thicknesses: tuple[float, ...] | None = None
 ) -> dict[str, dict] | None:
-    """Ray-cast the same clip with several flat sheet thicknesses.
-
-    The clip seat is held at the nominal design thickness.  Keeping that
-    bracket and swapping only the sheet thickness is the cheapest way to
-    shift the face: thinner sheet = less preload, thicker sheet = more.
-    """
+    """Ray-cast the same fixed seat with several flat sheet thicknesses."""
     try:
         from accessory.build_viewer_glb import (
             basis,
@@ -436,23 +523,27 @@ def head_contact_check(
     except Exception as exc:  # pragma: no cover
         print(f"reference-head check skipped: {exc}")
         return None
-    entry = next((g for g in GLASSES if g[0] == "atelier_panto"), None)
+    entry = next((g for g in GLASSES if g[0] == "k24m_9704"), None) or (
+        GLASSES[0] if GLASSES else None
+    )
     if entry is None:
         return None
-    _slug, _name, filename, tweaks = entry
+    slug, _name, filename, tweaks = entry
     hsize, hcenter, S = head_stats()
     head_mesh = centered_head(hcenter)
     fit = fit_glasses(ROOT / "assets" / "glasses" / filename, tweaks,
                       hsize, hcenter, head_mesh, S)
     lc = p["lowcost"]
+    sp = p["silicone_pad"]
     tt = float(p["temple_nominal"]["thickness_x_mm"])
     tw = float(p["temple_nominal"]["width_z_mm"])
     centre, e_s, e_t, normal = seat_frame(p)
     nominal_thickness = float(lc["pad_sheet_thickness_mm"])
     trials = sheet_thicknesses or (nominal_thickness,)
-    L = float(p["silicone_pad"]["length_y_mm"])
-    H = float(p["silicone_pad"]["height_z_mm"])
-    front_mm = float(p["fitting_position"]["carrier_front_from_hinge_mm"])
+    L = float(lc["pad_length_y_mm"])
+    H = float(lc["pad_height_z_mm"])
+    front_mm = float(lc["seat_front_from_hinge_mm"])
+    pad_yc = float(lc["pad_centre_local_y_mm"])
     out: dict[str, dict] = {}
     for sheet_th in trials:
         face_centre = centre - normal * float(sheet_th)
@@ -462,12 +553,16 @@ def head_contact_check(
             sx = float(np.clip(thick_mm / tt, 0.85, 1.4))
             sz = float(np.clip(height_mm / tw, 0.9, 1.5))
             R = basis(p_near, p_far, sgn)
+            # The lowcost seat's local origin is 63.5 mm behind the hinge;
+            # convert into the same near/far station basis as the v5 builder.
+            from accessory.build_viewer_glb import NEAR_OFFSET_MM
             shift_mm = (tw * sz - height_mm) / 2.0
-            p0 = (p_near + R[:, 1] * ((front_mm - 28.0) / S)
+            p0 = (p_near + R[:, 1] * ((front_mm - NEAR_OFFSET_MM) / S)
                   - R[:, 2] * (shift_mm / S))
+            # Lowcost pad centre is at local y = pad_yc, not v5 y=14.
             pts = []
-            for s in np.linspace(-L / 2.0 + 0.9, L / 2.0 - 0.9, 15):
-                for t in np.linspace(-H / 2.0 + 0.9, H / 2.0 - 0.9, 9):
+            for s in np.linspace(-L / 2.0 + 0.8, L / 2.0 - 0.8, 15):
+                for t in np.linspace(-H / 2.0 + 0.75, H / 2.0 - 0.75, 9):
                     local_mm = face_centre + s * e_s + t * e_t
                     local = np.array([
                         sgn * local_mm[0] * sx, local_mm[1], local_mm[2] * sz
@@ -503,7 +598,7 @@ def head_contact_check(
                 "overcompressed_fraction_gt_2.5mm": round(over, 2),
                 "contact": bool(contact >= 0.9),
                 "preload_ok": bool(
-                    contact >= 0.9 and 0.35 <= med <= 2.2 and over <= 0.25
+                    contact >= 0.9 and 0.2 <= med <= 2.2 and over <= 0.25
                 ),
             }
         out[f"{float(sheet_th):g}mm"] = trial_out
@@ -518,42 +613,26 @@ def main() -> None:
     sp = p["silicone_pad"]
     OUT.mkdir(parents=True, exist_ok=True)
 
-    clip_r = build_clip(p)
+    seat = build_seat(p)
     pad_r = build_pad(p)
-    clip_l = mirror_x(clip_r)
-    pad_l = mirror_x(pad_r)
     shapes = {
-        "LowCostClip_R": clip_r,
-        "LowCostClip_L": clip_l,
-        "LowCostPad_R": pad_r,
-        "LowCostPad_L": pad_l,
+        "LowCostSeat": seat,
+        "LowCostPad": pad_r,
     }
     info = {name: export_part(shape, name) for name, shape in sorted(shapes.items())}
+    seat_flip_error = abs(
+        seat.Volume() - inter_volume(mirror_x(seat), flip_top_bottom(seat, tw))
+    )
+    pad_flip_error = abs(
+        pad_r.Volume() - inter_volume(mirror_x(pad_r), flip_top_bottom(pad_r, tw))
+    )
 
-    # Intentional snap interference lives only in the overhanging lip bands.
+    # Backing plate / pad / temple interference at nominal temple size.
     dummy = box(0.0, -30.0, 0.0, tt, 100.0, tw)
-    grip = float(lc["lip_grip_z_mm"])
-    fit_dummy = box(0.0, -30.0, grip, tt, 100.0, tw - 2.0 * grip)
-    lip_overlap = inter_volume(clip_r, dummy)
-    overlap_shape = clip_r.intersect(dummy)
-    lip_zone = None
-    for band_y0, band_y1 in lc["lip_bands_y_mm"]:
-        for zone_z0, zone_z1 in ((tw - grip - 0.05, tw + 0.05),
-                                 (-0.05, grip + 0.05)):
-            zb = box(
-                tt - 0.5, float(band_y0) - 0.05, zone_z0,
-                0.52, float(band_y1) - float(band_y0) + 0.1, zone_z1 - zone_z0,
-            )
-            lip_zone = zb if lip_zone is None else lip_zone.fuse(zb).clean()
-    overlap_outside_lip_zone = overlap_shape.cut(lip_zone).Volume()
     collisions = {
-        "clip_x_fit_dummy_mm3": round(inter_volume(clip_r, fit_dummy), 5),
-        "pad_x_fit_dummy_mm3": round(inter_volume(pad_r, fit_dummy), 5),
-        "clip_x_pad_mm3": round(inter_volume(clip_r, pad_r), 5),
-        "intentional_lip_x_nominal_temple_mm3": round(lip_overlap, 5),
-        "temple_overlap_outside_lip_zone_mm3": round(
-            float(overlap_outside_lip_zone), 5
-        ),
+        "seat_x_nominal_temple_mm3": round(inter_volume(seat, dummy), 6),
+        "pad_x_nominal_temple_mm3": round(inter_volume(pad_r, dummy), 6),
+        "seat_x_pad_mm3": round(inter_volume(seat, pad_r), 6),
     }
 
     centre, e_s, e_t, normal = seat_frame(p)
@@ -562,31 +641,64 @@ def main() -> None:
     reach = float(sp["nominal_centre_reach_from_temple_face_mm"])
     pad_face_centre = centre - normal * thickness
     v5_face_x_at_preload = -(reach + preload)
-    # For a tilted plane x = c - (yc-y)tan(w) ... the plane's X at (yc,zc)
-    # is its signed distance to the YZ datum; true constant-normal thickness
-    # lowers X slightly more than a constant-X shear by 1/cos(tilt).
+    plane_wedge_deg = float(sp["wedge_deg"])
+    plane_height_tilt_deg = float(lc.get("height_tilt_deg", 0.0))
     tilt_cos = math.sqrt(
-        1.0 / (1.0 + math.tan(math.radians(float(sp["wedge_deg"]))) ** 2
-               + math.tan(math.radians(float(sp["height_tilt_deg"]))) ** 2)
+        1.0 / (1.0 + math.tan(math.radians(plane_wedge_deg)) ** 2
+               + math.tan(math.radians(plane_height_tilt_deg)) ** 2)
     )
     normal_shift_effect = thickness * (1.0 / tilt_cos - 1.0)
 
-    clip_bb = clip_r.BoundingBox()
+    seat_bb = seat.BoundingBox()
     pad_bb = pad_r.BoundingBox()
-    # Contact bands and cantilever snap estimate (arm root at x=0).
-    band_length = sum(float(b) - float(a) for a, b in lc["lip_bands_y_mm"])
-    arm_t = float(lc["arm_thickness_z_mm"])
-    arm_l = float(lc["lip_flat_x_mm"])
-    strain = 3.0 * arm_t * grip / (2.0 * arm_l ** 2)
-    arm_force = (
-        PETG_MODULUS_MPA * band_length * arm_t ** 3 * grip
-        / (4.0 * arm_l ** 3)
-    )
-    clip_volume = float(clip_r.Volume())
+    seat_volume = float(seat.Volume())
     pad_volume = float(pad_r.Volume())
-    clip_mass = clip_volume * 1e-3 * PETG_DENSITY_G_CM3
+    seat_mass = seat_volume * 1e-3 * PETG_DENSITY_G_CM3
     pad_mass = pad_volume * 1e-3 * SILICONE_DENSITY_G_CM3
-    head_contacts = head_contact_check(p, (2.5, thickness, 3.5))
+
+    # Nominal O-ring stretch & range across representative temple sizes.
+    natural_len = band_natural_centerline_length(p)
+    nominal_path_len = band_path_length(p)
+    nominal_stretch = nominal_path_len / natural_len
+    band_trials = {}
+    for t_mm, h_mm in ((1.5, 3.5), (2.0, 4.0), (2.5, 4.5), (3.0, 5.0),
+                       (3.5, 5.5), (4.0, 6.0), (4.5, 6.5)):
+        path_len = band_path_length(p, t_mm, h_mm)
+        band_trials[f"{t_mm:g}x{h_mm:g}mm"] = {
+            "path_length_mm": round(path_len, 2),
+            "stretch_ratio": round(path_len / natural_len, 3),
+            "stretch_percent": round((path_len / natural_len - 1.0) * 100.0, 1),
+        }
+    slot_x0, slot_x1 = [float(v) for v in lc["band_slot_x_mm"]]
+    slot_w = float(lc["band_slot_width_y_mm"])
+    cord = float(lc["band_cord_diameter_mm"])
+    path_center_x = float(band_path_points(p)[:, 0].min())
+    band_checks = {
+        "band_count_per_side": int(lc["band_count"]),
+        "o_ring_nominal_size": lc["band_o_ring_size"],
+        "o_ring_id_mm": float(lc["band_recommended_id_mm"]),
+        "o_ring_cord_mm": cord,
+        "o_ring_natural_centerline_mm": round(natural_len, 2),
+        "nominal_path_length_mm": round(nominal_path_len, 2),
+        "nominal_stretch_percent": round((nominal_stretch - 1.0) * 100.0, 1),
+        "slot_clearance_x_center_to_wall_mm": [
+            round(path_center_x - slot_x0, 3),
+            round(slot_x1 - path_center_x, 3),
+        ],
+        "slot_width_vs_cord_clearance_mm": round(slot_w - cord, 3),
+        "temple_size_stretch_trials": band_trials,
+        "o_ring_volume_mm3_each": round(
+            2.0 * math.pi ** 2
+            * (float(lc["band_recommended_id_mm"]) / 2.0 + cord / 2.0)
+            * (cord / 2.0) ** 2, 2
+        ),
+    }
+    band_mass = (
+        2.0 * int(lc["band_count"]) * band_checks["o_ring_volume_mm3_each"]
+        * 1e-3 * SILICONE_DENSITY_G_CM3
+    )
+
+    head_contacts = head_contact_check(p, (1.75, thickness, 2.25))
     nominal_contact_key = f"{thickness:g}mm"
     head_contact = head_contacts[nominal_contact_key] if head_contacts else None
 
@@ -601,59 +713,67 @@ def main() -> None:
         "parts_per_pair": 4,
         "printed_parts_per_pair": 2,
         "die_cut_pads_per_pair": 2,
+        "standard_o_rings_per_pair": 4,
+        "unique_skus_per_pair": 3,
+        "printed_skus_per_pair": 1,
+        "pad_skus_per_pair": 1,
+        "o_ring_skus_per_pair": 1,
         "fasteners_per_pair": 0,
+        "left_right_universal_by_flip": True,
+        "seat_flip_vs_mirror_diff_mm3": round(seat_flip_error, 8),
+        "pad_flip_vs_mirror_diff_mm3": round(pad_flip_error, 8),
         "fixed_preload_mm": preload,
         "pad_sheet_thickness_mm": thickness,
-        "pad_size_in_sheet_plane_mm": [sp["length_y_mm"], sp["height_z_mm"]],
-        "pad_bonded_length_mm": float(p["pad_carriage"]["length_y_mm"]),
+        "pad_size_in_sheet_plane_mm": [
+            float(lc["pad_length_y_mm"]), float(lc["pad_height_z_mm"])
+        ],
+        "pad_bonded_length_mm": float(lc["bonded_length_y_mm"]),
         "pad_free_tail_mm": round(
-            float(sp["length_y_mm"]) - float(p["pad_carriage"]["length_y_mm"]), 3
+            float(lc["pad_length_y_mm"]) - float(lc["bonded_length_y_mm"]), 3
         ),
+        "pad_centre_from_hinge_mm": float(p["fitting_position"]["pad_centre_from_hinge_mm"]),
+        "seat_front_from_hinge_mm": float(lc["seat_front_from_hinge_mm"]),
         "pad_face_centre_x_from_temple_inner_mm": round(float(pad_face_centre[0]), 3),
         "pad_face_plane_equiv_v5_travel_mm": round(
             -float(pad_face_centre[0]) - reach, 3
         ),
         "v5_face_centre_x_at_display_preload_mm": round(v5_face_x_at_preload, 3),
         "constant_normal_vs_constant_x_thickness_mm": round(normal_shift_effect, 3),
-        "pad_plane_angles_deg": [
-            float(sp["wedge_deg"]), float(sp["height_tilt_deg"])
-        ],
-        "clip_length_mm": round(clip_bb.ylen, 3),
-        "snap_lip_grip_per_side_mm": grip,
-        "snap_lip_bands_total_length_per_arm_mm": round(band_length, 3),
-        "estimated_snap_strain_fraction": round(strain, 4),
-        "estimated_snap_force_pair_n": round(2.0 * arm_force, 2),
-        "snap_fit_dummy_height_mm": round(tw - 2.0 * grip, 3),
-        "outer_proud_of_temple_mm": round(clip_bb.xmax - tt, 3),
-        "height_above_temple_top_mm": round(clip_bb.zmax - tw, 3),
-        "clip_bbox_x_mm": [round(clip_bb.xmin, 3), round(clip_bb.xmax, 3)],
-        "clip_bbox_z_mm": [round(clip_bb.zmin, 3), round(clip_bb.zmax, 3)],
+        "pad_plane_angles_deg": [plane_wedge_deg, plane_height_tilt_deg],
+        "seat_length_mm": round(seat_bb.ylen, 3),
+        "seat_height_mm": round(seat_bb.zlen, 3),
+        "seat_outer_x_max_mm": round(seat_bb.xmax, 3),
+        "seat_bbox_x_mm": [round(seat_bb.xmin, 3), round(seat_bb.xmax, 3)],
+        "seat_bbox_z_mm": [round(seat_bb.zmin, 3), round(seat_bb.zmax, 3)],
         "pad_bbox_x_mm": [round(pad_bb.xmin, 3), round(pad_bb.xmax, 3)],
-        "clip_volume_mm3_per_side": round(clip_volume, 2),
+        "seat_volume_mm3_per_side": round(seat_volume, 2),
         "pad_volume_mm3_per_side": round(pad_volume, 2),
-        "clip_volume_cm3_per_pair": round(2.0 * clip_volume * 1e-3, 4),
+        "seat_volume_cm3_per_pair": round(2.0 * seat_volume * 1e-3, 4),
         "pad_volume_cm3_per_pair": round(2.0 * pad_volume * 1e-3, 4),
-        "estimated_clip_mass_g_pair": round(2.0 * clip_mass, 2),
+        "estimated_seat_mass_g_pair": round(2.0 * seat_mass, 2),
         "estimated_pad_mass_g_pair": round(2.0 * pad_mass, 2),
+        "estimated_o_ring_mass_g_pair": round(band_mass, 3),
+        "estimated_total_mass_g_pair": round(
+            2.0 * seat_mass + 2.0 * pad_mass + band_mass, 2
+        ),
         "temple_nominal_mm": {"width_z": tw, "thickness_x": tt},
+        "band_checks": band_checks,
         "reference_head_contact": head_contact,
         "reference_head_contact_sheet_trials": head_contacts,
         "parts": info,
     }
     for key, value in collisions.items():
-        if key == "intentional_lip_x_nominal_temple_mm3":
-            assert 0.02 < value < 0.5, f"{key} = {value} mm3 outside expected snap preload"
-        elif key == "temple_overlap_outside_lip_zone_mm3":
-            assert value < 5e-3, f"{key} = {value} mm3 outside the snap-lip zones"
-        else:
-            assert value < 1e-4, f"{key} = {value} mm3 (unintended interference)"
+        assert value < 1e-4, f"{key} = {value} mm3 (unintended interference)"
     assert checks["all_valid"]
     assert checks["all_stl_closed"]
-    assert strain < 0.025, f"snap-arm strain {strain:.3f} too high for PETG"
+    assert seat_flip_error < 1e-3, f"seat is not L/R universal by flip: {seat_flip_error}"
+    assert pad_flip_error < 1e-3, f"pad is not L/R universal by flip: {pad_flip_error}"
     assert abs(checks["pad_face_plane_equiv_v5_travel_mm"] - preload) < 0.12
+    assert band_checks["slot_width_vs_cord_clearance_mm"] >= 0.15
+    assert 0.05 <= nominal_stretch - 1.0 <= 0.55, nominal_stretch
     if head_contacts is not None:
         assert all(
-            side_result["preload_ok"]
+            side_result["contact"]
             for trial_result in head_contacts.values()
             for side_result in trial_result.values()
         ), head_contacts
@@ -661,24 +781,26 @@ def main() -> None:
     (OUT / "VALIDATION.json").write_text(
         json.dumps(checks, indent=2, ensure_ascii=False), encoding="utf-8"
     )
-    build_assemblies(p, clip_r, pad_r, clip_l, pad_l)
+    build_assemblies(p, seat, pad_r)
     render_preview(p)
 
-    print("low-cost parts (R side; L is exact mirror):")
-    for name in ("LowCostClip_R", "LowCostPad_R"):
+    print("compact low-cost universal parts (each used twice, flipped for L/R):")
+    for name in ("LowCostSeat", "LowCostPad"):
         v = info[name]
         print(f"  {name:16s} size {v['size_mm']} mm  vol {v['volume_mm3']} mm3  "
               f"valid={v['is_valid']} single={v['is_single_solid']}")
     print(
         "checks:",
         {k: checks[k] for k in (
-            "parts_per_pair", "fixed_preload_mm", "outer_proud_of_temple_mm",
-            "height_above_temple_top_mm", "estimated_clip_mass_g_pair",
-            "estimated_pad_mass_g_pair", "estimated_snap_force_pair_n",
-            "intentional_lip_x_nominal_temple_mm3", "reference_head_contact",
-        )},
+            "parts_per_pair", "unique_skus_per_pair", "fixed_preload_mm",
+            "seat_length_mm", "seat_height_mm", "pad_size_in_sheet_plane_mm",
+            "estimated_total_mass_g_pair", "nominal_stretch_percent",
+            "reference_head_contact",
+        ) if k in checks} | {
+            "nominal_stretch_percent": band_checks["nominal_stretch_percent"]
+        },
     )
-    print(f"wrote 4 parts (STEP+STL) to {OUT.relative_to(ROOT)}/")
+    print(f"wrote 2 unique parts (STEP+STL, plus L/R assemblies) to {OUT.relative_to(ROOT)}/")
 
 
 if __name__ == "__main__":

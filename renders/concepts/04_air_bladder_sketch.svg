@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 635" width="1000" height="635">
+<defs>
+  <filter id="cardShadow" x="-10%" y="-20%" width="120%" height="150%">
+    <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#4a4035" flood-opacity="0.13"/>
+  </filter>
+  <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#d7eaf2" stop-opacity="0.66"/><stop offset="1" stop-color="#b4d3e0" stop-opacity="0.46"/>
+  </linearGradient>
+</defs>
+<rect width="1000" height="635" fill="#f5f3ee"/>
+<rect x="34" y="32" width="93" height="38" rx="19" fill="#202124"/><text x="80.5" y="58" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle" opacity="1.0">俯视图</text>
+<ellipse cx="445" cy="180" rx="19" ry="25" fill="#d8d2c8" stroke="#a9a095" stroke-width="3.5"/>
+<ellipse cx="303" cy="365" rx="15" ry="33" fill="#e7e2da" stroke="#a9a095" stroke-width="4"/>
+<ellipse cx="587" cy="365" rx="15" ry="33" fill="#e7e2da" stroke="#a9a095" stroke-width="4"/>
+<ellipse cx="445" cy="345" rx="134" ry="176" fill="#e7e2da" stroke="#a9a095" stroke-width="4"/>
+<g fill="none" stroke="#1f1f21" stroke-linecap="round">
+<path d="M321 212 C325 176 355 156 387 158 C413 160 433 176 439 196" stroke-width="12"/>
+<path d="M451 196 C457 176 477 160 503 158 C535 156 565 176 569 212" stroke-width="12"/>
+<path d="M439 192 Q445 182 451 192" stroke-width="10"/>
+<path d="M321 212 C292 268 279 338 291 424 L307 478" stroke-width="13"/>
+<path d="M569 212 C598 268 611 338 599 424 L583 478" stroke-width="13"/>
+</g>
+<rect x="292" y="282" width="26" height="102" rx="13" fill="#2f8fbd" stroke="#17475e" stroke-width="4"/>
+<rect x="298" y="292" width="5" height="58" rx="2.5" fill="#9fd4ec" opacity="0.85"/>
+<rect x="297" y="274" width="16" height="16" rx="6" fill="#2f8fbd" stroke="#17475e" stroke-width="3"/>
+<rect x="576" y="282" width="26" height="102" rx="13" fill="#2f8fbd" stroke="#17475e" stroke-width="4"/>
+<rect x="582" y="292" width="5" height="58" rx="2.5" fill="#9fd4ec" opacity="0.85"/>
+<rect x="581" y="274" width="16" height="16" rx="6" fill="#2f8fbd" stroke="#17475e" stroke-width="3"/>
+<path d="M305 274 C316 246 330 220 350 202 C374 180 408 156 438 150" fill="none" stroke="#17475e" stroke-width="9" stroke-linecap="round"/>
+<path d="M593 274 C582 246 568 220 548 202 C524 180 490 156 460 150" fill="none" stroke="#17475e" stroke-width="9" stroke-linecap="round"/>
+<path d="M446 150 C486 132 532 128 566 142 C604 158 626 236 628 326 C630 394 638 440 652 470" fill="none" stroke="#17475e" stroke-width="9" stroke-linecap="round"/>
+<path d="M305 274 C316 246 330 220 350 202 C374 180 408 156 438 150" fill="none" stroke="#8ccbe6" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M593 274 C582 246 568 220 548 202 C524 180 490 156 460 150" fill="none" stroke="#8ccbe6" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M446 150 C486 132 532 128 566 142 C604 158 626 236 628 326 C630 394 638 440 652 470" fill="none" stroke="#8ccbe6" stroke-width="4.5" stroke-linecap="round"/>
+<circle cx="446" cy="150" r="10" fill="#2f8fbd" stroke="#17475e" stroke-width="3.5"/>
+<path d="M646 478 C652 462 680 458 692 476 C702 492 692 508 702 528 C720 564 700 602 664 602 C628 602 606 568 628 532 C640 514 636 494 646 478 Z" fill="#e8792e" stroke="#202124" stroke-width="4.5"/>
+<path d="M636 540 C628 560 636 580 654 590" fill="none" stroke="#ffd0a8" stroke-width="6" stroke-linecap="round" opacity="0.85"/>
+<rect x="643" y="456" width="30" height="24" rx="9" transform="rotate(-12 658 468)" fill="#ffffff" stroke="#202124" stroke-width="3.5"/>
+<circle cx="649" cy="468" r="5" fill="#c94b39"/>
+<line x1="183.9" y1="144.0" x2="306.0" y2="322.0" stroke="#5b5650" stroke-width="2.6" stroke-linecap="round"/><circle cx="306" cy="322" r="6" fill="#5b5650" stroke="#ffffff" stroke-width="2.5"/><g filter="url(#cardShadow)"><rect x="34" y="86" width="260" height="58" rx="14" fill="#ffffff" stroke="#d9d3c9" stroke-width="2"/></g><circle cx="63" cy="115.0" r="17" fill="#e8792e"/><text x="63" y="122.0" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="19" font-weight="800" fill="#ffffff" text-anchor="middle" opacity="1.0">1</text><text x="90" y="123.64" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="24" font-weight="700" fill="#202124" text-anchor="start" opacity="1.0">两侧气囊同时鼓</text>
+<line x1="674.0" y1="133.3" x2="568.0" y2="146.0" stroke="#5b5650" stroke-width="2.6" stroke-linecap="round"/><circle cx="568" cy="146" r="6" fill="#5b5650" stroke="#ffffff" stroke-width="2.5"/><g filter="url(#cardShadow)"><rect x="674" y="86" width="304" height="58" rx="14" fill="#ffffff" stroke="#d9d3c9" stroke-width="2"/></g><circle cx="703" cy="115.0" r="17" fill="#e8792e"/><text x="703" y="122.0" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="19" font-weight="800" fill="#ffffff" text-anchor="middle" opacity="1.0">2</text><text x="730" y="123.28" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="23" font-weight="700" fill="#202124" text-anchor="start" opacity="1.0">一根细管沿镜框连通</text>
+<line x1="794.4" y1="396.0" x2="680.0" y2="512.0" stroke="#5b5650" stroke-width="2.6" stroke-linecap="round"/><circle cx="680" cy="512" r="6" fill="#5b5650" stroke="#ffffff" stroke-width="2.5"/><g filter="url(#cardShadow)"><rect x="670" y="338" width="306" height="58" rx="14" fill="#ffffff" stroke="#d9d3c9" stroke-width="2"/></g><circle cx="699" cy="367.0" r="17" fill="#e8792e"/><text x="699" y="374.0" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="19" font-weight="800" fill="#ffffff" text-anchor="middle" opacity="1.0">3</text><text x="726" y="375.28" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="23" font-weight="700" fill="#202124" text-anchor="start" opacity="1.0">捏球充气，按阀放气</text>
+<rect x="34" y="550" width="252" height="50" rx="25.0" fill="#e6f2f8" stroke="#b7d5e4" stroke-width="2"/><text x="160.0" y="582.56" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="21" font-weight="700" fill="#1c5f82" text-anchor="middle" opacity="1.0">两侧压力自动相等</text>
+</svg>

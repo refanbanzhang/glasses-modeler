@@ -1,4 +1,4 @@
-"""Sketch v5: compact adjustable temple-support accessory with a top thumbwheel.
+"""Sketch v5s: adjustable-preload temple support with O-ring self-adapting saddle.
 
 Writes renders/temple_adjustable_accessory_sketch.png (+ .svg).
 Schematic, not to scale; real dimensions are called out on the sheet.
@@ -14,13 +14,13 @@ from matplotlib.patches import (Circle, Ellipse, FancyArrowPatch, FancyBboxPatch
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "renders"
 
-INK = "#223140"; GREY = "#75879A"; LIGHT = "#D9E2EA"
-ORANGE = "#D96A20"; ORANGE_D = "#A94C10"
+INK = "#1E1E20"; GREY = "#77777A"; LIGHT = "#DEDEDB"
+ORANGE = "#1C1C1E"; ORANGE_D = "#000000"
 SKIN = "#F4DCC8"; SKIN_D = "#D5A783"
-BLUE = "#A9C7DE"; CARRIAGE = "#9FB2C5"
-CLIP = "#3A4656"; PAD = "#E8C39A"; PAD_EC = "#B98A5E"
-STEEL = "#66727E"; INSERT = "#C2A15A"
-RED = "#C8402E"; TEAL = "#2E7D78"; PAPER = "#FBF8F1"
+BLUE = "#DADAD7"; CARRIAGE = "#ECE9E2"
+CLIP = "#1C1C1E"; PAD = "#F8F5EF"; PAD_EC = "#B9B6AF"
+STEEL = "#4A4A4E"; INSERT = "#9A9A9C"
+RED = "#B83A2A"; TEAL = "#3A3A3D"; PAPER = "#F7F6F2"
 
 plt.rcParams["font.sans-serif"] = ["Heiti SC", "Arial Unicode MS", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
@@ -58,18 +58,18 @@ def main():
     ax.set_aspect("equal"); ax.axis("off")
 
     # ---------------- header ----------------
-    txt(ax, 2, 65.6, "无鼻托 · 可调夹紧力颞侧支撑配件 — 设计草图（紧凑版 v5）",
+    txt(ax, 2, 65.6, "无鼻托 · 可调夹紧力颞侧支撑配件 — 设计草图（v5s 自适可调版）",
         size=22, weight="bold")
     txt(ax, 2, 62.8,
-        "普通眼镜后装：硅胶垫贴在耳前太阳穴侧面；镜腿顶部的滚花转轮带动 M3 自锁螺杆，"
-        "把垫座向内推 0–2.5 mm（每圈 0.5 mm，共 5 圈），夹紧力与支撑力可调。",
-        size=11.5, color="#44576B")
+        "普通眼镜后装：硅胶垫贴在耳前太阳穴侧面；顶部手拧转轮带动 M3 自锁螺杆把垫座向内推 0–2.5 mm。"
+        "夹体改为双 O 形圈抱紧的紧凑内鞍座，弹性适配厚 1.5–4.5 mm、高 3.5–6.5 mm 的不同镜腿。",
+        size=11.5, color="#4A4A4D")
     box(ax, 73, 61.5, 25.0, 4.9, fc=INK, ec=INK, r=1.0, z=5)
-    txt(ax, 74.1, 64.7, "紧凑版 v5 关键改动", size=10.5, color="#FFD9B8", weight="bold", z=20)
-    txt(ax, 74.1, 62.9, "顶部转轮调预紧  ·  行程 2.5 mm  ·  0.5 mm/圈", size=9.3,
+    txt(ax, 74.1, 64.7, "v5s 自适可调版 关键改动", size=10.5, color="#E6E6E4", weight="bold", z=20)
+    txt(ax, 74.1, 62.9, "双 O 形圈自适镜腿  ·  转轮调预紧 0–2.5 mm", size=9.3,
         color="white", z=20)
-    txt(ax, 74.1, 61.85, "不用手弯镜腿；夹体 20.5 mm；转轮 Ø5.2 mm", size=9.0,
-        color="#E4EDF4", z=20)
+    txt(ax, 74.1, 61.85, "不用固定 C 口；鞍座仅 7.1 mm；适配厚 1.5–4.5、高 3.5–6.5", size=8.4,
+        color="#D6D6D4", z=20)
 
     # ---------------- 1 front view ----------------
     box(ax, 1, 41.5, 30.0, 19.0)
@@ -90,7 +90,7 @@ def main():
     arrow(ax, (5.8, 51.1), (8.15, 51.1), lw=1.8)
     arrow(ax, (26.2, 51.1), (23.85, 51.1), lw=1.8)
     txt(ax, 16, 43.5, "转轮调紧 → 两侧软垫向内夹住太阳穴\n鼻梁悬空、不接触鼻子", size=9.2,
-        color="#44576B", ha="center")
+        color="#4A4A4D", ha="center")
     txt(ax, 4.1, 55.9, "转轮", size=8.5, color=ORANGE, weight="bold")
     ax.plot([5.1, 7.8], [55.3, 54.75], color=ORANGE, lw=1.0, zorder=20)
     ax.add_patch(Circle((16, 48.7), 0.95, fc="none", ec=RED, lw=1.6, zorder=15))
@@ -113,21 +113,22 @@ def main():
                                     boxstyle="round,pad=0,rounding_size=0.65",
                                     fc=ORANGE, ec=ORANGE_D, lw=1.0, zorder=13))
         for dx in (-1.7, -1.2, -0.7, -0.2):
-            ax.plot([x0 + dx, x0 + dx], [47.8, 49.2], color="#FFE0C7", lw=0.8, zorder=14)
+            ax.plot([x0 + dx, x0 + dx], [47.8, 49.2], color="#D4D4D2", lw=0.8, zorder=14)
     arrow(ax, (38.0, 50.3), (39.9, 50.3), lw=1.7)
     arrow(ax, (58.2, 50.3), (56.3, 50.3), lw=1.7)
-    txt(ax, 48, 45.5, "橙色滚花转轮位于镜腿顶部外侧，指腹可拨", size=9.2,
-        color="#44576B", ha="center")
-    txt(ax, 48, 43.7, "垫藏在前方耳前鬓角区，正面不增加镜片遮挡", size=8.8,
-        color=GREY, ha="center", style="italic")
-    txt(ax, 48, 42.3, "两边各调各的，可按左右头型不同分别设定", size=8.6,
-        color=GREY, ha="center")
+    box(ax, 37.6, 41.8, 20.8, 5.1, fc="#FDFDFB", ec=LIGHT, lw=0.8, r=1.1, z=24)
+    txt(ax, 48, 45.6, "哑黑圆润手拧转轮位于顶部外侧，指腹可拨", size=8.9,
+        color="#5A4938", ha="center", z=25)
+    txt(ax, 48, 43.8, "垫座藏在耳前鬓角区，正面不增加镜片遮挡", size=8.5,
+        color=GREY, ha="center", z=25, style="italic")
+    txt(ax, 48, 42.5, "两边各调各的，可按左右头型不同分别设定", size=8.4,
+        color=GREY, ha="center", z=25)
 
     # ---------------- 3 enlarged section ----------------
     box(ax, 65.0, 10.8, 34.0, 49.7)
     txt(ax, 66.2, 58.9, "③ 剖面放大 A–A：转轮怎样产生可调夹紧力", size=12, weight="bold", z=20)
     txt(ax, 66.2, 57.0, "横切镜腿看（放大）。左＝脸，右＝镜腿外侧；转轮在垫中心前 10 mm，剖面合并示意。", size=8.6,
-        color="#44576B")
+        color="#4A4A4D")
 
     # skin
     ax.add_patch(Rectangle((67.0, 33.0), 4.0, 14.5, fc=SKIN, ec=SKIN_D, lw=1.3, zorder=3))
@@ -153,12 +154,17 @@ def main():
     ax.add_patch(Rectangle((77.0, 36.0), 5.0, 8.0, fc=CLIP, ec=INK, lw=1.2, zorder=8))
     txt(ax, 79.5, 40.0, "镜腿", size=8.8, color="white", ha="center", z=20, weight="bold")
 
-    # fixed carrier: bottom arm, outer wall, bearing tower
-    ax.add_patch(Rectangle((74.3, 33.3), 16.0, 2.0, fc=CLIP, ec=INK, lw=1.1, zorder=7))
-    ax.add_patch(Rectangle((90.3, 33.3), 2.2, 13.2, fc=CLIP, ec=INK, lw=1.1, zorder=8))
+    # self-adapting carrier: inner saddle, top bridge, raised bearing tower
+    ax.add_patch(Rectangle((75.3, 35.4), 1.7, 8.5, fc=CLIP, ec=INK, lw=1.1, zorder=7))
+    ax.add_patch(Rectangle((76.0, 44.2), 14.3, 1.1, fc=CLIP, ec=INK, lw=1.0, zorder=7))
     ax.add_patch(Rectangle((90.3, 45.3), 5.7, 9.2, fc=CLIP, ec=INK, lw=1.1, zorder=9))
     ax.add_patch(Rectangle((88.2, 44.4), 4.2, 2.9, fc=CLIP, ec=INK, lw=1.0, zorder=8))
     ax.add_patch(Rectangle((90.2, 47.0), 6.0, 2.0, fc="#F8F5ED", ec=INK, lw=0.8, zorder=10))
+    # two silicone O-rings wrapping saddle + temple
+    for xx in (75.0, 75.8):
+        ax.add_patch(FancyBboxPatch((xx, 34.2), 8.6, 11.0,
+                                    boxstyle="round,pad=0,rounding_size=1.4",
+                                    fc="none", ec="#3A3A3C", lw=1.5, zorder=6))
 
     # M3 screw shaft
     ax.add_patch(Rectangle((82.0, 47.2), 11.4, 1.6, fc=STEEL, ec=INK, lw=0.8, zorder=14))
@@ -171,15 +177,15 @@ def main():
                                 boxstyle="round,pad=0,rounding_size=0.45",
                                 fc=ORANGE, ec=ORANGE_D, lw=1.3, zorder=17))
     for yy in (46.0, 46.7, 47.4, 48.1, 48.8, 49.5, 50.2):
-        ax.plot([95.9, 98.6], [yy, yy], color="#FFE0C7", lw=0.8, zorder=18)
+        ax.plot([95.9, 98.6], [yy, yy], color="#D4D4D2", lw=0.8, zorder=18)
     ax.add_patch(Wedge((96.6, 51.0), 1.7, 25, 250, width=0.22, fc=ORANGE, zorder=20))
     arrow(ax, (98.7, 51.0), (97.8, 52.5), color=ORANGE, lw=1.3, ms=9)
 
     # push / reaction arrows inside lower part of the drawing
     arrow(ax, (78.2, 38.2), (71.4, 38.2), color=ORANGE, lw=2.1)
     arrow(ax, (69.4, 35.2), (76.0, 35.2), color=TEAL, lw=1.9)
-    txt(ax, 78.5, 32.2, "垫座向皮肤推；反作用力由夹体与镜腿承受", size=8.5,
-        color="#44576B", ha="center")
+    txt(ax, 78.5, 32.2, "垫座向皮肤推；反力经鞍座直接压在镜腿内侧面", size=8.5,
+        color="#4A4A4D", ha="center")
 
     # numbered callouts
     badge(ax, 73.0, 34.2, 1)
@@ -192,14 +198,14 @@ def main():
     legend = [
         "1 楔形硅胶垫 10×6 mm，厚 1.96–3.94 mm（沿镜腿 10°），三条纵向防滑筋",
         "2 滑移垫座：0.85 mm 背板只托住垫前 7.5 mm；后 2.5 mm 为自由软尾",
-        "3 固定夹体：C 口包住镜腿，顶部轴承塔支撑螺杆",
-        "4 滚花转轮 Ø5.2×1.6 + M3×8 手拧螺钉 + M3 轴用挡圈（外侧看逆时针内紧）",
+        "3 自适夹体：7.1 mm 内鞍座＋顶桥＋抬高轴承塔；双 O 圈抱紧镜腿",
+        "4 圆润手拧转轮 Ø5.2×1.6 + M3×8 手拧螺钉 + M3 轴用挡圈（外侧看逆时针内紧）",
         "5 垫座内 M3 黄铜热熔螺母（Ø4.2×4 mm），与 M3×0.5 小导程螺纹自锁",
-        "6 名义镜腿 5×3 mm；夹体前缘距铰链 54 mm，垫中心在铰链后 68 mm",
+        "6 适配镜腿厚 1.5–4.5、高 3.5–6.5 mm；鞍座前缘距铰链 54 mm，垫中心 68 mm",
     ]
     for i, s in enumerate(legend):
         txt(ax, 66.2, 28.5 - i * 1.68, s, size=9.0, color=INK)
-    box(ax, 66.2, 11.0, 31.4, 8.0, fc="#FFF6EC", ec="#F2D3B3", r=1.0, z=4)
+    box(ax, 66.2, 11.0, 31.4, 8.0, fc="#F3F3F0", ec="#D4D4D1", r=1.0, z=4)
     txt(ax, 67.2, 17.8, "调节逻辑与数值", size=10.2, weight="bold", z=20)
     txt(ax, 67.2, 16.2, "每转 1 圈：垫向内 0.5 mm；全程 5 圈 = 2.5 mm", size=8.8, z=20)
     txt(ax, 67.2, 14.7, "垫面中心距镜腿内侧：3.8 mm（0 圈）→ 6.3 mm（5 圈）", size=8.8, z=20)
@@ -210,7 +216,7 @@ def main():
     # ---------------- 4 side position + steps ----------------
     box(ax, 1, 1.5, 38.0, 37.3)
     txt(ax, 2.2, 36.7, "④ 单侧镜腿侧面：位置与操作", size=12, weight="bold", z=20)
-    txt(ax, 2.2, 34.2, "夹体长 20.5 mm，前缘距铰链 54 mm；垫中心在铰链后 68 mm", size=9.0, color="#44576B")
+    txt(ax, 2.2, 34.2, "鞍座仅 7.1 mm，前缘距铰链 54 mm；垫中心在铰链后 68 mm", size=9.0, color="#4A4A4D")
 
     ax.add_patch(FancyBboxPatch((4.0, 27.8), 1.7, 2.7, boxstyle="round,pad=0,rounding_size=0.45",
                                 fc=GREY, ec=INK, lw=1.0, zorder=8))
@@ -226,25 +232,25 @@ def main():
         ax.plot([19.1, 23.5], [yy, yy], color="#FFF2E1", lw=0.8, zorder=9)
     ax.add_patch(Ellipse((16.3, 31.8), 3.0, 2.0, fc=ORANGE, ec=ORANGE_D, lw=1.2, zorder=14))
     for xx in (15.2, 15.8, 16.4, 17.0, 17.6):
-        ax.plot([xx, xx], [30.95, 32.65], color="#FFE0C7", lw=0.8, zorder=15)
+        ax.plot([xx, xx], [30.95, 32.65], color="#D4D4D2", lw=0.8, zorder=15)
     arrow(ax, (18.5, 33.2), (20.0, 32.2), color=ORANGE, lw=1.4, ms=10)
     txt(ax, 20.3, 33.3, "转轮在垫前 10 mm", size=8.5, color=ORANGE, weight="bold")
-    txt(ax, 20.3, 32.0, "0.5 mm/圈", size=8.2, color="#44576B")
+    txt(ax, 20.3, 32.0, "0.5 mm/圈", size=8.2, color="#4A4A4D")
     txt(ax, 2.2, 32.4, "镜腿", size=8.2, color=GREY)
     txt(ax, 2.2, 31.3, "铰链", size=8.2, color=GREY)
 
     steps = [
         "1  硅胶垫背面槽对准垫座两条筋，压紧粘合。",
-        "2  把垫座导轨从夹体后端的顶部槽插入，向前推到螺杆位置。",
-        "3  垫座孔装 M3 螺母；从外侧穿入手拧螺钉旋紧，塔内侧把挡圈卡进螺杆槽。",
-        "4  捏开上下臂，从镜腿内侧跨过镜腿套入（止推指中缝 0.4 mm）；前缘距铰链 54 mm。",
+        "2  垫座孔装 M3 螺母；螺钉穿过抬高轴承塔旋入，塔内侧把挡圈卡进螺杆槽。",
+        "3  两条标准 O 形圈穿过鞍座前后竖向隧道，绕镜腿上下边和外侧套成两道抱箍。",
+        "4  鞍座内侧面贴镜腿内侧，前缘距铰链 54 mm；O 圈不扭转、不压垫面。",
         "5  戴上后先把转轮退到底，再从外侧逆时针逐圈拧紧，直到低头摇头不下滑；",
         "    以轻压不胀痛为准，不要继续硬拧；左右两侧分别微调到舒适。",
     ]
     for i, s in enumerate(steps):
         txt(ax, 2.2, 21.6 - i * 2.25, s, size=9.1, color=INK)
-    txt(ax, 2.2, 8.0, "注意：太阳穴反作用力经夹体 C 口传给镜腿；夹体须贴合，", size=8.7, color=RED)
-    txt(ax, 2.2, 5.8, "细金属丝 / 过细镜腿不适用。", size=8.7, color=RED)
+    txt(ax, 2.2, 8.0, "注意：鞍座由双 O 形圈压紧在镜腿内侧；超出厚 1.5–4.5/高 3.5–6.5 mm 需实测，", size=8.2, color=RED)
+    txt(ax, 2.2, 5.8, "偏松换 ID3.5、偏紧换 ID4.5 O 形圈；长期使用每 3–6 个月检查/更换 O 圈。", size=8.2, color=RED)
 
     # ---------------- 5 options comparison ----------------
     box(ax, 40.5, 1.5, 22.5, 37.3)
@@ -253,7 +259,7 @@ def main():
         ("A  顶部 M3 自锁手拧轮（推荐）", TEAL, [
             "可连续调 0–2.5 mm，自锁不松",
             "不用弯镜腿，单手可调",
-            "代价：顶 +5.2 mm、外凸 +3.5 mm",
+            "代价：顶 +7.0 mm、外凸 +3.5 mm",
         ]),
         ("B  换 3 档厚垫（原 v3 方法）", GREY, [
             "最轻、最不显眼",
@@ -276,10 +282,10 @@ def main():
     txt(ax, 41.7, 4.2, "用少量顶部/外侧空间换取可调、自锁与舒适。", size=8.7, color=TEAL, weight="bold")
 
     # ---------------- bottom strip ----------------
-    box(ax, 65.0, 1.5, 34.0, 8.2, fc="#EFF4F8", ec=LIGHT, r=1.0)
+    box(ax, 65.0, 1.5, 34.0, 8.2, fc="#F0F0EE", ec=LIGHT, r=1.0)
     txt(ax, 66.0, 8.2, "设计数据与试戴边界", size=10.6, weight="bold", z=20)
     rows = [
-        "夹体 20.5 mm · 垫 10×6 mm · 垫座板 0.85 mm · 导轨 3.9×1.35 mm",
+        "鞍座 7.1 mm · 垫 10×6 mm · O 圈 ID4.0×CS1.0 ×4 · 转轮 Ø5.2×1.6 mm",
         "转轮 Ø5.2×1.6 · M3×8 螺钉/挡圈 · Ø4.2×4 螺母 · 0.5 mm/圈",
         "干涉体积 = 0；参考头刚背板安全行程约 2.16–2.20 mm，勿追满 2.5 mm",
         "仍需试戴：压痕/胀痛、出汗防滑、塑料长期压缩与侧向扭转刚度",

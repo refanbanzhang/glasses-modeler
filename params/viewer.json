@@ -1,7 +1,8 @@
 {
   "schema_version": 1,
-  "glasses": "atelier_panto",
+  "glasses": "k24m_9704",
   "accessory_visible": true,
+  "accessory_variant": "lowcost",
   "frame_size_percent": 82,
   "accessory_travel_mm": 1.0,
   "glasses_offset_mm": {

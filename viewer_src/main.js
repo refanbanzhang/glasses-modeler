@@ -27,6 +27,7 @@ const state = {
   ready: false,
   glasses: null,
   accessory: true,
+  accessoryVariant: 'lowcost',
   accessoryTravelMm: 1.0,
   accessoryTravelTouched: false,
   frameScale: 1.0,
@@ -61,6 +62,59 @@ let currentGlassesObj = null;
 let glassesSwitchToken = 0;
 const accessoryCache = new Map();
 let currentAccessoryObj = null;
+let partLabelEls = null;
+
+const ACCESSORY_VARIANTS = {
+  v5: {
+    id: 'v5',
+    fixed: false,
+    glbIdPrefix: 'accessory-glb-',
+    accessoryGlbDir: 'accessory/out/accessory_per_glasses/',
+    brandSoloHtml: '支撑配件 3D <span>可调自适版</span>',
+    soloPanelTitleHtml: '颞侧可调自适支撑配件 <span>双 O 圈抱紧镜腿</span>',
+    soloSub: 'accessory/out/Assembly_Pair.step + 5 个自制件 + 4 个标准 O 形圈 · 0–2.5 mm 可调预紧',
+    note: '可调自适版：双 O 形圈抱紧镜腿（厚 1.5–4.5 / 高 3.5–6.5 mm），顶部手拧轮 0–2.5 mm 连续预紧',
+    legend: [
+      { label: '夹体 Carrier', color: '#1c1c1e' },
+      { label: '滑移垫座', color: '#ece9e2' },
+      { label: '硅胶垫', color: '#f8f5ef' },
+      { label: '保持夹', color: '#4a4a4e' },
+      { label: '手拧转轮', color: '#222224' },
+      { label: '硅胶 O 形圈 ×4', color: '#3a3a3c' },
+      { label: 'M3 热熔螺母*', color: '#9a9a9c' },
+    ],
+    partLabels: [
+      { key: 'Carrier', label: '夹体 Carrier（鞍座＋顶桥＋轴承塔）', color: '#1c1c1e', offset: [20, 86] },
+      { key: 'PadCarriage', label: '滑移垫座 PadCarriage', color: '#ece9e2', offset: [-14, -78] },
+      { key: 'SiliconePad', label: '硅胶垫 SiliconePad', color: '#f8f5ef', offset: [-30, 72] },
+      { key: 'RetainingClip', label: '保持夹 RetainingClip', color: '#4a4a4e', offset: [52, -64] },
+      { key: 'ThumbScrew', label: '手拧转轮 ThumbScrew', color: '#222224', offset: [94, -22] },
+      { key: 'CarrierBand1', label: '硅胶 O 形圈 ×2（每侧，标准件）', color: '#3a3a3c', offset: [46, 34] },
+    ],
+    foot: '“拆解查看”把硅胶垫、滑移垫座、双 O 形圈、夹体、保持夹与手拧转轮沿装配方向拉开（左右成对时标注右件）。夹体由内侧鞍座＋顶桥＋抬高轴承塔组成：两道标准硅胶 O 形圈穿过鞍座竖向隧道绕镜腿抱紧，靠弹性适配不同镜腿粗细，不再用固定尺寸的 C 形卡口；鞍座内侧平面直接把垫座反力传给镜腿。*M3×4 黄铜热熔螺母与硅胶 O 形圈为采购标准件，螺母在 3D 中未建模。',
+  },
+  lowcost: {
+    id: 'lowcost',
+    fixed: true,
+    glbIdPrefix: 'accessory-lowcost-glb-',
+    accessoryGlbDir: 'accessory/out_lowcost/accessory_per_glasses/',
+    brandSoloHtml: '支撑配件 3D <span>紧凑 O 圈版</span>',
+    soloPanelTitleHtml: '颞侧支撑配件 <span>紧凑 O 圈版</span>',
+    soloSub: 'accessory/out_lowcost/ · 6.5 mm 通用底座 + 9×5×2 mm 平板垫 + 每侧 2 道硅胶 O 形圈',
+    note: '紧凑版：6.5 mm 通用底座＋2 mm 平板垫，双 O 形圈抱紧镜腿，适配不同粗细，固定 0.9 mm 预紧',
+    legend: [
+      { label: '通用底座 LowCostSeat ×2', color: '#1c1c1e' },
+      { label: '平板硅胶垫 LowCostPad ×2', color: '#f8f5ef' },
+      { label: '硅胶 O 形圈 ×4（标准件）', color: '#3a3a3c' },
+    ],
+    partLabels: [
+      { key: 'LowCostSeat', label: '通用底座 LowCostSeat（左右翻转）', color: '#1c1c1e', offset: [20, 86] },
+      { key: 'LowCostPad', label: '9×5×2 mm 平板硅胶垫 LowCostPad', color: '#f8f5ef', offset: [-14, -78] },
+      { key: 'LowCostBand1', label: '硅胶 O 形圈（每侧 2 道）', color: '#3a3a3c', offset: [58, -54] },
+    ],
+    foot: '“拆解查看”把硅胶垫从倾斜座面拉开；底座由两道硅胶 O 形圈穿过竖向隧道抱紧镜腿，O 形圈可随镜腿粗细伸缩，左右用同一个底座和同一片垫翻面安装。整副 2 个打印底座＋2 片裁切垫＋4 个标准 O 形圈（ID 4.0×CS 1.0 mm；极细或极粗镜腿可换 ID 3.5/4.5），无螺杆、螺母、滑移垫座或保持夹；固定 0.9 mm 预紧。',
+  },
+};
 
 const VIEWER_CONFIG_LIMITS = {
   frameSize: { min: 80, max: 110, step: 1, digits: 0 },
@@ -70,6 +124,7 @@ const VIEWER_CONFIG_LIMITS = {
   offsetZ: { min: -20, max: 30, step: 0.5, digits: 1 },
   accessorySlide: { min: -15, max: 50, step: 0.5, digits: 1 },
 };
+const ACCESSORY_VARIANT_IDS = Object.keys(ACCESSORY_VARIANTS);
 
 function clampConfigNumber(value, range, fallback) {
   if (typeof value !== 'number' && typeof value !== 'string') return fallback;
@@ -100,10 +155,13 @@ function normalizeViewerConfig(raw) {
     clampConfigNumber(src.accessory_travel_mm, VIEWER_CONFIG_LIMITS.accessoryTravel, 1.0),
     VIEWER_CONFIG_LIMITS.accessoryTravel,
   );
+  const variant = ACCESSORY_VARIANT_IDS.includes(src.accessory_variant)
+    ? src.accessory_variant : 'lowcost';
   return {
     schema_version: 1,
     glasses,
     accessory_visible: typeof src.accessory_visible === 'boolean' ? src.accessory_visible : true,
+    accessory_variant: variant,
     frame_size_percent: frame,
     accessory_travel_mm: travel,
     glasses_offset_mm: {
@@ -156,6 +214,7 @@ function currentViewerConfig() {
     schema_version: 1,
     glasses: state.glasses,
     accessory_visible: state.accessory,
+    accessory_variant: state.accessoryVariant,
     frame_size_percent: state.frameScale * 100,
     accessory_travel_mm: state.accessoryTravelMm,
     glasses_offset_mm: { ...state.glassesOffsetMm },
@@ -168,6 +227,7 @@ function applyViewerConfig(raw) {
   state.accessory = config.accessory_visible;
   const tgAcc = $('#tgAccessory');
   if (tgAcc) tgAcc.classList.toggle('on', state.accessory);
+  setAccessoryVariantState(config.accessory_variant);
   setFrameScale(config.frame_size_percent / 100);
   state.accessoryTravelTouched = true;
   setAccessoryTravel(config.accessory_travel_mm);
@@ -475,8 +535,13 @@ function prepareFrameResize(model, meta) {
   const rig = {
     eyeYMm: eyeY * mmPerUnit,
     mmPerUnit,
+    frontZ,
     zpMm: frontZ * mmPerUnit - pivotDepthMm,
     hinge,
+    slideCenterX: Array.isArray(meta.fit && meta.fit.temple_slide_center_x_mm)
+      ? meta.fit.temple_slide_center_x_mm : null,
+    slideMountDepthMm: Number.isFinite(meta.fit && meta.fit.temple_slide_mount_depth_mm)
+      ? meta.fit.temple_slide_mount_depth_mm : null,
   };
   model.userData.frameResize = { meshes, eyeY, rig, scale: 1, applied: false };
 }
@@ -608,13 +673,52 @@ function applyAccessoryFrameResize(obj, rig, scale) {
   const groups = prepareAccessoryFrameGroups(obj);
   if (!groups) return;
   const tf = frameResizeTransforms(rig, scale);
-  /* Slide along the straight temple in its fitted coordinates, before the
-   * rigid frame-scale transform, so the clamp stays on the temple axis even
-   * when the frame is not at 100%. */
-  const slide = new THREE.Matrix4().makeTranslation(
-    0, 0, state.accessorySlideMm / mmScale());
+  /* Slide along the fitted temple centreline before the rigid frame-scale
+   * rotation: the accessory follows the small in/out bow of the front and
+   * rear temple transitions and turns with its local tangent, so the clamp
+   * stays seated on the arm at every slide position and frame scale. */
+  const slideMm = state.accessorySlideMm;
+  const pathX = rig.slideCenterX;
+  const mountD = rig.slideMountDepthMm;
+  const usePath = Array.isArray(pathX) && pathX.length > 1
+    && Number.isFinite(mountD) && Number.isFinite(rig.frontZ);
+  const sampleX = (depth) => {
+    if (!usePath) return 0;
+    const maxI = pathX.length - 1;
+    const d = Math.min(maxI, Math.max(0, depth));
+    const i0 = Math.floor(d);
+    const i1 = Math.min(maxI, i0 + 1);
+    const f = d - i0;
+    return pathX[i0] + (pathX[i1] - pathX[i0]) * f;
+  };
+  const slopeAt = (depth) => {
+    const e = 0.5;
+    const lo = Math.max(0, depth - e);
+    const hi = Math.min(pathX.length - 1, depth + e);
+    return hi > lo ? (sampleX(hi) - sampleX(lo)) / (hi - lo) : 0;
+  };
   for (const key of ['R', 'L']) {
     const g = groups[key];
+    const sgn = key === 'R' ? 1 : -1;
+    const slide = new THREE.Matrix4();
+    if (Math.abs(slideMm) > 1e-9) {
+      if (usePath) {
+        const inv = 1 / rig.mmPerUnit;
+        const d0 = mountD;
+        const d1 = mountD - slideMm;
+        const x0 = sgn * sampleX(d0) * inv;
+        const x1 = sgn * sampleX(d1) * inv;
+        const z0 = rig.frontZ - d0 * inv;
+        const z1 = rig.frontZ - d1 * inv;
+        const yaw0 = -Math.atan(sgn * slopeAt(d0));
+        const yaw1 = -Math.atan(sgn * slopeAt(d1));
+        slide.makeTranslation(x1, 0, z1)
+          .multiply(new THREE.Matrix4().makeRotationY(yaw1 - yaw0))
+          .multiply(new THREE.Matrix4().makeTranslation(-x0, 0, -z0));
+      } else {
+        slide.makeTranslation(0, 0, slideMm / mmScale());
+      }
+    }
     g.matrix.copy(tf[key].matrix).multiply(slide);
     g.matrixWorldNeedsUpdate = true;
   }
@@ -759,21 +863,36 @@ function markGlassesButtons(activeSlug) {
   });
 }
 
+function currentVariantConfig() {
+  return ACCESSORY_VARIANTS[state.accessoryVariant] || ACCESSORY_VARIANTS.lowcost;
+}
+
 function accessoryRigFor(slug) {
   const meta = glassesManifest.find((m) => m.slug === slug);
-  return meta && meta.fit && meta.fit.rig ? meta.fit.rig : null;
+  if (!meta || !meta.fit) return null;
+  if (currentVariantConfig().fixed) return meta.fit.lowcost_rig || null;
+  return meta.fit.rig || null;
+}
+
+function fixedPreloadMm(rig) {
+  const adj = rig && rig.adjuster;
+  return adj && Number.isFinite(adj.default_travel_mm) ? adj.default_travel_mm : 1.0;
 }
 
 function updateAccessoryReadout(mm, pitch) {
-  const turns = pitch ? mm / pitch : 0;
-  const text = `${mm.toFixed(2)} mm · ${turns.toFixed(1)} 圈`;
+  const fixed = currentVariantConfig().fixed;
+  const value = fixed ? fixedPreloadMm(accessoryRigFor(state.glasses)) : mm;
+  const turns = pitch ? value / pitch : 0;
+  const text = fixed
+    ? `固定 ${value.toFixed(2)} mm`
+    : `${value.toFixed(2)} mm · ${turns.toFixed(1)} 圈`;
   for (const [sliderSel, valSel] of [
     ['#accessoryTravel', '#accessoryTravelVal'],
     ['#soloTravel', '#soloTravelVal'],
   ]) {
     const slider = $(sliderSel);
     const val = $(valSel);
-    if (slider && Math.abs(Number(slider.value) - mm) > 1e-6) slider.value = String(mm);
+    if (slider && Math.abs(Number(slider.value) - value) > 1e-6) slider.value = String(value);
     if (val) val.textContent = text;
   }
 }
@@ -796,18 +915,23 @@ function configureAccessoryControl(rig) {
     soloSlider.max = String(max);
     soloSlider.step = String(step);
   }
-  if (!state.accessoryTravelTouched) state.accessoryTravelMm = def;
-  state.accessoryTravelMm = Math.min(max, Math.max(min, state.accessoryTravelMm));
+  if (!currentVariantConfig().fixed) {
+    if (!state.accessoryTravelTouched) state.accessoryTravelMm = def;
+    state.accessoryTravelMm = Math.min(max, Math.max(min, state.accessoryTravelMm));
+  }
   updateAccessoryReadout(state.accessoryTravelMm, pitch);
 }
 
 /* Prepare the accessory's movable parts once. GLB vertices are baked in
  * world coordinates with identity node transforms; carriage/pad translate
  * along inward_per_mm, and the thumbscrew pivots about its own shaft axis.
+ * The low-cost variant is fixed: only its silicone pad separates inward when
+ * exploded, while the universal clip stays put.
  */
 function prepareAccessoryRig(obj, rig) {
   if (!rig || !rig.sides) return null;
   if (obj.userData.accessoryRig) return obj.userData.accessoryRig;
+  const fixed = rig.variant === 'lowcost' || rig.fixed === true;
   const parts = new Map();
   obj.traverse((o) => { if (o.isMesh) parts.set(o.name, o); });
   const sideMeshes = { R: [], L: [] };
@@ -817,16 +941,15 @@ function prepareAccessoryRig(obj, rig) {
   }
   const sides = {};
   for (const [side, s] of Object.entries(rig.sides)) {
-    const moving = [
-      [`PadCarriage_${side}`, 5],
-      [`SiliconePad_${side}`, 10],
-    ]
+    const movingSpecs = fixed
+      ? [[`LowCostPad_${side}`, 8]]
+      : [[`PadCarriage_${side}`, 5], [`SiliconePad_${side}`, 10]];
+    const moving = movingSpecs
       .map(([name, explodeMm]) => {
         const mesh = parts.get(name);
         return mesh ? { mesh, base: mesh.position.clone(), explodeMm } : null;
       })
-      .filter(Boolean)
-      ;
+      .filter(Boolean);
     let screw = null;
     const screwMesh = parts.get(`ThumbScrew_${side}`);
     if (screwMesh && Array.isArray(s.screw_axis_origin) && Array.isArray(s.screw_axis_dir)) {
@@ -853,6 +976,7 @@ function prepareAccessoryRig(obj, rig) {
   const info = {
     sides,
     sideMeshes,
+    fixed,
     pitchMm: Number.isFinite(rig.adjuster && rig.adjuster.pitch_mm) ? rig.adjuster.pitch_mm : 0.5,
   };
   obj.userData.accessoryRig = info;
@@ -864,12 +988,12 @@ function applyAccessoryRig(obj, rig, travelMm, explode = false) {
   const info = prepareAccessoryRig(obj, rig);
   if (!info) return;
   for (const s of Object.values(info.sides)) {
-    const deltaMm = travelMm - s.bakedTravelMm;
+    const deltaMm = info.fixed ? 0 : travelMm - s.bakedTravelMm;
     for (const { mesh, base, explodeMm } of s.moving) {
-      mesh.position.copy(base).addScaledVector(
-        s.inwardPerMm,
-        deltaMm + (explode ? explodeMm : 0),
-      );
+      const offset = info.fixed
+        ? (explode ? explodeMm : 0)
+        : deltaMm + (explode ? explodeMm : 0);
+      mesh.position.copy(base).addScaledVector(s.inwardPerMm, offset);
     }
     if (s.screw) {
       const angle = s.turnSign * (deltaMm / info.pitchMm) * Math.PI * 2;
@@ -886,6 +1010,7 @@ function applyAccessoryRig(obj, rig, travelMm, explode = false) {
       if (explode) s.clip.mesh.position.addScaledVector(s.outwardPerMm, 3.4);
     }
   }
+  if (state.accessorySolo && currentAccessoryObj === obj) applyAccessorySoloPose();
 }
 
 function setAccessoryTravel(mm) {
@@ -911,30 +1036,38 @@ function applyAccessorySoloPose() {
       g.matrix.identity();
       g.matrixWorldNeedsUpdate = true;
     }
-    if (state.accessorySoloSide === 'both') {
-      currentAccessoryObj.updateMatrixWorld(true);
-      const info = currentAccessoryObj.userData.accessoryRig
-        || prepareAccessoryRig(currentAccessoryObj, accessoryRigFor(state.glasses));
-      if (info && info.sideMeshes) {
-        const centers = {};
+    currentAccessoryObj.updateMatrixWorld(true);
+    const info = currentAccessoryObj.userData.accessoryRig
+      || prepareAccessoryRig(currentAccessoryObj, accessoryRigFor(state.glasses));
+    if (info && info.sideMeshes) {
+      /* Measure the current (possibly exploded) bounds of each side so the
+       * paired view separates the full exploded assemblies instead of just
+       * their assembled centres. */
+      const boxes = {};
+      const tmp = new THREE.Box3();
+      for (const side of ['R', 'L']) {
         const total = new THREE.Box3();
-        const tmp = new THREE.Box3();
-        for (const side of ['R', 'L']) {
-          total.makeEmpty();
-          for (const mesh of info.sideMeshes[side]) {
-            mesh.geometry.computeBoundingBox();
-            if (!mesh.geometry.boundingBox) continue;
-            tmp.copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrixWorld);
-            total.union(tmp);
-          }
-          if (!total.isEmpty()) centers[side] = total.getCenter(new THREE.Vector3()).x;
+        for (const mesh of info.sideMeshes[side]) {
+          mesh.geometry.computeBoundingBox();
+          if (!mesh.geometry.boundingBox) continue;
+          tmp.copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrixWorld);
+          total.union(tmp);
         }
-        const gap = 0.075;
-        if (Number.isFinite(centers.R) && Number.isFinite(centers.L)) {
-          groups.R.matrix.makeTranslation(gap - centers.R, 0, 0);
-          groups.R.matrixWorldNeedsUpdate = true;
-          groups.L.matrix.makeTranslation(-gap - centers.L, 0, 0);
-          groups.L.matrixWorldNeedsUpdate = true;
+        if (!total.isEmpty()) boxes[side] = total;
+      }
+      if (state.accessorySoloSide === 'both' && boxes.R && boxes.L) {
+        const gap = headSize ? (headSize.x / 152) * 20.0 : 0.14;
+        groups.R.matrix.makeTranslation(gap / 2 - boxes.R.min.x, 0, 0);
+        groups.L.matrix.makeTranslation(-gap / 2 - boxes.L.max.x, 0, 0);
+        groups.R.matrixWorldNeedsUpdate = true;
+        groups.L.matrixWorldNeedsUpdate = true;
+      } else {
+        const side = state.accessorySoloSide === 'L' ? 'L' : 'R';
+        const box = boxes[side];
+        if (box && groups[side]) {
+          const cx = (box.min.x + box.max.x) / 2;
+          groups[side].matrix.makeTranslation(-cx, 0, 0);
+          groups[side].matrixWorldNeedsUpdate = true;
         }
       }
     }
@@ -959,20 +1092,70 @@ function applyAccessoryVisibility() {
 
 function syncAccessoryToggleUI() {
   const btn = $('#tgAccessory');
+  const vc = currentVariantConfig();
   if (btn) {
     btn.classList.toggle('on', state.accessory);
     btn.disabled = state.accessorySolo;
   }
   const slider = $('#accessoryTravel');
-  if (slider) slider.disabled = !state.accessory || !state.glasses;
+  if (slider) slider.disabled = vc.fixed || !state.accessory || !state.glasses;
   const slide = $('#accessorySlide');
   if (slide) slide.disabled = !state.accessory || !state.glasses || state.accessorySolo;
   const soloSlider = $('#soloTravel');
-  if (soloSlider) soloSlider.disabled = !state.accessorySolo;
+  if (soloSlider) soloSlider.disabled = vc.fixed || !state.accessorySolo;
+}
+
+function syncVariantUI() {
+  const vc = currentVariantConfig();
+  document.querySelectorAll('[data-variant]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.variant === vc.id);
+  });
+  const note = $('#variantNote');
+  if (note) note.textContent = vc.note;
+  const legend = $('#soloLegend');
+  if (legend) {
+    legend.innerHTML = '';
+    for (const item of vc.legend) {
+      const span = document.createElement('span');
+      const swatch = document.createElement('i');
+      swatch.style.background = item.color;
+      span.appendChild(swatch);
+      span.appendChild(document.createTextNode(item.label));
+      legend.appendChild(span);
+    }
+  }
+  const foot = $('#soloFoot');
+  if (foot) foot.textContent = vc.foot;
+  const panelTitle = $('#soloPanelTitle');
+  if (panelTitle) panelTitle.innerHTML = vc.soloPanelTitleHtml;
+  rebuildPartLabels();
+}
+
+function setAccessoryVariantState(variant) {
+  if (!ACCESSORY_VARIANTS[variant]) return false;
+  const changed = state.accessoryVariant !== variant;
+  state.accessoryVariant = variant;
+  syncVariantUI();
+  return changed;
+}
+
+async function setAccessoryVariant(variant) {
+  if (!ACCESSORY_VARIANTS[variant]) return;
+  const changed = setAccessoryVariantState(variant);
+  if (state.glasses) configureAccessoryControl(accessoryRigFor(state.glasses));
+  syncAccessoryToggleUI();
+  updateSoloUI();
+  if (changed && state.glasses) {
+    await setAccessory(state.glasses);
+    if (state.accessorySolo) setView(state.view, false);
+  }
 }
 
 function updateSoloUI() {
+  const vc = currentVariantConfig();
+  const exploded = state.accessorySolo && state.accessoryExplode;
   document.body.classList.toggle('accessory-solo', state.accessorySolo);
+  document.body.classList.toggle('accessory-exploded', exploded);
   const brandTitle = document.querySelector('#topbar .brand h1');
   const brandSub = document.querySelector('#topbar .brand p');
   if (brandTitle) {
@@ -980,19 +1163,25 @@ function updateSoloUI() {
       brandTitle.dataset.normalHtml = brandTitle.innerHTML;
     }
     brandTitle.innerHTML = state.accessorySolo
-      ? '支撑配件 3D <span>v5 圆润版</span>'
+      ? vc.brandSoloHtml
       : brandTitle.dataset.normalHtml;
   }
   if (brandSub) {
     if (brandSub.dataset.normalText === undefined) {
       brandSub.dataset.normalText = brandSub.textContent;
     }
-    brandSub.textContent = state.accessorySolo
-      ? 'accessory/out/Assembly_Pair.step + 5 个自制件 · 0–2.5 mm 可调预紧'
-      : brandSub.dataset.normalText;
+    const normalSub = brandSub.dataset.normalText.replace(
+      /accessory\/out(?:_lowcost)?\/accessory_per_glasses\//,
+      vc.accessoryGlbDir,
+    );
+    brandSub.textContent = state.accessorySolo ? vc.soloSub : normalSub;
   }
   const soloBtn = $('#tgAccessorySolo');
   if (soloBtn) soloBtn.classList.toggle('on', state.accessorySolo);
+  const breakdownBtn = $('#tgAccessoryBreakdown');
+  if (breakdownBtn) {
+    breakdownBtn.classList.toggle('on', exploded && state.accessorySoloSide === 'both');
+  }
   document.querySelectorAll('#soloSide button').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.side === state.accessorySoloSide);
   });
@@ -1016,10 +1205,12 @@ async function setAccessory(slug) {
     currentAccessoryObj = null;
   }
   if (!slug || (!state.accessory && !state.accessorySolo)) return;
+  const vc = currentVariantConfig();
+  const cacheKey = `${vc.id}:${slug}`;
   try {
-    let obj = accessoryCache.get(slug);
+    let obj = accessoryCache.get(cacheKey);
     if (!obj) {
-      const el = $(`#accessory-glb-${CSS.escape(slug)}`);
+      const el = $(`#${CSS.escape(vc.glbIdPrefix + slug)}`);
       if (!el) return;
       const buffer = decodeBase64(el.textContent);
       const gltf = await new GLTFLoader().parseAsync(buffer, '');
@@ -1030,7 +1221,7 @@ async function setAccessory(slug) {
         mats.forEach((mat) => { mat.transparent = false; mat.opacity = 1; mat.depthWrite = true; mat.needsUpdate = true; });
       });
       prepareAccessoryFrameGroups(obj);
-      accessoryCache.set(slug, obj);
+      accessoryCache.set(cacheKey, obj);
     }
     if (state.glasses !== slug || (!state.accessory && !state.accessorySolo)) return;
     applyAccessoryRig(
@@ -1130,15 +1321,80 @@ async function setAccessorySolo(on) {
   }
 }
 
+async function showAccessoryBreakdown() {
+  if (!state.accessorySolo) await setAccessorySolo(true);
+  if (!state.accessorySolo) return;
+  state.accessorySoloSide = 'both';
+  state.accessoryExplode = true;
+  if (currentAccessoryObj) {
+    applyAccessoryRig(
+      currentAccessoryObj,
+      accessoryRigFor(state.glasses),
+      state.accessoryTravelMm,
+      true,
+    );
+  }
+  applySceneModeVisibility();
+  updateSoloUI();
+  setView(state.view, false);
+}
+
+function rebuildPartLabels() {
+  const host = $('#partLabels');
+  if (!host) return;
+  host.innerHTML = '';
+  partLabelEls = currentVariantConfig().partLabels.map((part) => {
+    const el = document.createElement('div');
+    el.className = 'part-label';
+    const swatch = document.createElement('i');
+    swatch.style.background = part.color;
+    const text = document.createElement('span');
+    text.textContent = part.label;
+    el.appendChild(swatch);
+    el.appendChild(text);
+    host.appendChild(el);
+    return { ...part, el };
+  });
+}
+
+function updatePartLabels() {
+  if (!partLabelEls || !currentAccessoryObj) return;
+  const stage = $('#stage');
+  const w = stage.clientWidth;
+  const h = stage.clientHeight;
+  const side = state.accessorySoloSide === 'L' ? 'L' : 'R';
+  const info = currentAccessoryObj.userData.accessoryRig
+    || prepareAccessoryRig(currentAccessoryObj, accessoryRigFor(state.glasses));
+  if (!info) return;
+  const world = new THREE.Vector3();
+  for (const part of partLabelEls) {
+    const mesh = currentAccessoryObj.getObjectByName(`${part.key}_${side}`);
+    if (!mesh || !mesh.geometry.boundingBox) {
+      part.el.style.display = 'none';
+      continue;
+    }
+    mesh.geometry.boundingBox.getCenter(world).applyMatrix4(mesh.matrixWorld);
+    world.project(camera);
+    if (world.z > 1 || world.z < -1) {
+      part.el.style.display = 'none';
+      continue;
+    }
+    const x = (world.x * 0.5 + 0.5) * w + part.offset[0];
+    const y = (-world.y * 0.5 + 0.5) * h + part.offset[1];
+    part.el.style.display = 'flex';
+    part.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+  }
+}
+
 async function setGlasses(slug) {
   const token = ++glassesSwitchToken;
   const prevSlug = state.glasses;
   const meta = slug ? glassesManifest.find((m) => m.slug === slug) : null;
   markGlassesButtons(slug || '__none__');
   state.glasses = slug;
-  configureAccessoryControl(meta && meta.fit ? meta.fit.rig : null);
+  configureAccessoryControl(meta && meta.fit ? accessoryRigFor(slug) : null);
   const accSlider = $('#accessoryTravel');
-  if (accSlider) accSlider.disabled = !slug || !state.accessory;
+  if (accSlider) accSlider.disabled = !slug || !state.accessory || currentVariantConfig().fixed;
   syncPositionControls();
   if (!meta) {
     if (currentGlassesObj) scene.remove(currentGlassesObj);
@@ -1340,10 +1596,21 @@ function initThree() {
   if (tgAcc) tgAcc.addEventListener('click', () => setAccessoryVisible(!state.accessory));
   const tgSolo = $('#tgAccessorySolo');
   if (tgSolo) tgSolo.addEventListener('click', () => { setAccessorySolo(!state.accessorySolo); });
+  const tgBreakdown = $('#tgAccessoryBreakdown');
+  if (tgBreakdown) tgBreakdown.addEventListener('click', () => {
+    if (state.accessorySolo && state.accessoryExplode && state.accessorySoloSide === 'both') {
+      setAccessorySolo(false);
+    } else {
+      showAccessoryBreakdown();
+    }
+  });
   const soloExit = $('#soloExit');
   if (soloExit) soloExit.addEventListener('click', () => { setAccessorySolo(false); });
   document.querySelectorAll('#soloSide button').forEach((btn) => {
     btn.addEventListener('click', () => setAccessorySoloSide(btn.dataset.side));
+  });
+  document.querySelectorAll('[data-variant]').forEach((btn) => {
+    btn.addEventListener('click', () => { setAccessoryVariant(btn.dataset.variant); });
   });
   const soloExplode = $('#soloExplode');
   if (soloExplode) soloExplode.addEventListener('click', () => {
@@ -1380,11 +1647,21 @@ function initThree() {
     if (isRange && /^(Arrow|Home|End|Page)/.test(e.key)) return;
     if (e.key === 'r' || e.key === 'R') setView('iso');
     else if (e.key === 'v' || e.key === 'V') setAccessorySolo(!state.accessorySolo);
+    else if (e.key === 'd' || e.key === 'D') {
+      if (state.accessorySolo && state.accessoryExplode && state.accessorySoloSide === 'both') {
+        setAccessorySolo(false);
+      } else {
+        showAccessoryBreakdown();
+      }
+    }
     else if ((e.key === 'e' || e.key === 'E') && state.accessorySolo) {
       setAccessoryExplode(!state.accessoryExplode);
     }
     else if (e.key === 'a' || e.key === 'A') {
       if (!state.accessorySolo) setAccessoryVisible(!state.accessory);
+    }
+    else if (e.key === 'b' || e.key === 'B') {
+      setAccessoryVariant(state.accessoryVariant === 'lowcost' ? 'v5' : 'lowcost');
     }
     else if (/^[0-1]$/.test(e.key) && !state.accessorySolo) {
       const idx = Number(e.key);
@@ -1397,6 +1674,7 @@ function initThree() {
     }
   });
 
+  syncVariantUI();
   const ro = new ResizeObserver(() => updateLayout());
   ro.observe($('#stage'));
   updateLayout();
@@ -1417,6 +1695,7 @@ function tick() {
   }
   controls.autoRotate = state.autoRotate && !anim;
   controls.update(dt);
+  if (state.accessorySolo && state.accessoryExplode) updatePartLabels();
   renderer.render(scene, camera);
 }
 
@@ -1485,7 +1764,7 @@ async function boot() {
     }
     const accSlider = $('#accessoryTravel');
     if (accSlider) {
-      accSlider.disabled = !state.accessory;
+      accSlider.disabled = !state.accessory || currentVariantConfig().fixed;
       accSlider.addEventListener('input', () => setAccessoryTravel(Number(accSlider.value)));
     }
     configureAccessoryControl(accessoryRigFor(state.glasses));
@@ -1495,7 +1774,7 @@ async function boot() {
     applySceneModeVisibility();
     state.ready = true;
     window.__headViewer = {
-      state, setView, setGlasses, setAccessoryVisible, setAccessoryTravel, setFrameScale,
+      state, setView, setGlasses, setAccessoryVisible, setAccessoryVariant, setAccessoryTravel, setFrameScale,
       setAccessorySolo, setAccessorySoloSide, setAccessoryExplode,
       setGlassesOffset, setAccessorySlide, resetPositions, loadViewerConfig,
       applyViewerConfig, currentViewerConfig, saveViewerConfig,

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 635" width="1000" height="635">
+<defs>
+  <filter id="cardShadow" x="-10%" y="-20%" width="120%" height="150%">
+    <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#4a4035" flood-opacity="0.13"/>
+  </filter>
+  <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#d7eaf2" stop-opacity="0.66"/><stop offset="1" stop-color="#b4d3e0" stop-opacity="0.46"/>
+  </linearGradient>
+</defs>
+<rect width="1000" height="635" fill="#f5f3ee"/>
+<rect x="34" y="32" width="93" height="38" rx="19" fill="#202124"/><text x="80.5" y="58" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle" opacity="1.0">正视图</text>
+<ellipse cx="334" cy="368" rx="22" ry="44" fill="#e7e2da" stroke="#a9a095" stroke-width="4"/>
+<ellipse cx="666" cy="368" rx="22" ry="44" fill="#e7e2da" stroke="#a9a095" stroke-width="4"/>
+<ellipse cx="500" cy="345" rx="150" ry="195" fill="#e7e2da" stroke="#a9a095" stroke-width="4"/>
+<path d="M500 392 C486 416 480 438 487 450 C494 459 506 459 513 450 C520 438 514 416 500 392 Z" fill="#d8d2c8"/>
+<g>
+<circle cx="405" cy="374" r="76" fill="url(#lens)"/>
+<circle cx="595" cy="374" r="76" fill="url(#lens)"/>
+<circle cx="405" cy="374" r="76" fill="none" stroke="#1f1f21" stroke-width="12"/>
+<circle cx="595" cy="374" r="76" fill="none" stroke="#1f1f21" stroke-width="12"/>
+<path d="M481 362 C488 334 512 334 519 362" fill="none" stroke="#1f1f21" stroke-width="11" stroke-linecap="round"/>
+<path d="M322 362 L276 349" fill="none" stroke="#1f1f21" stroke-width="13" stroke-linecap="round"/>
+<path d="M678 362 L724 349" fill="none" stroke="#1f1f21" stroke-width="13" stroke-linecap="round"/>
+<rect x="318" y="352" width="22" height="18" rx="5" fill="#1f1f21"/>
+<rect x="660" y="352" width="22" height="18" rx="5" fill="#1f1f21"/>
+</g>
+<path d="M500 338 C474 326 463 304 470 286 C478 266 494 257 500 260" fill="none" stroke="#202124" stroke-width="20" stroke-linecap="round"/>
+<path d="M500 338 C474 326 463 304 470 286 C478 266 494 257 500 260" fill="none" stroke="#e8792e" stroke-width="12" stroke-linecap="round"/>
+<circle cx="500" cy="338" r="10" fill="#202124"/><circle cx="500" cy="338" r="4" fill="#e8792e"/>
+<rect x="446" y="238" width="108" height="40" rx="20" fill="#e8792e" stroke="#202124" stroke-width="4"/>
+<rect x="457" y="246" width="86" height="8" rx="4" fill="#ffd6b3" opacity="0.9"/>
+<path d="M478 226 L478 214 M500 224 L500 210 M522 226 L522 214" stroke="#b35a21" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+<line x1="224.4" y1="144.0" x2="446.0" y2="254.0" stroke="#5b5650" stroke-width="2.6" stroke-linecap="round"/><circle cx="446" cy="254" r="6" fill="#5b5650" stroke="#ffffff" stroke-width="2.5"/><g filter="url(#cardShadow)"><rect x="34" y="86" width="264" height="58" rx="14" fill="#ffffff" stroke="#d9d3c9" stroke-width="2"/></g><circle cx="63" cy="115.0" r="17" fill="#e8792e"/><text x="63" y="122.0" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="19" font-weight="800" fill="#ffffff" text-anchor="middle" opacity="1.0">1</text><text x="90" y="123.64" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="24" font-weight="700" fill="#202124" text-anchor="start" opacity="1.0">软垫顶住眉间</text>
+<line x1="265.5" y1="218.0" x2="463.0" y2="290.0" stroke="#5b5650" stroke-width="2.6" stroke-linecap="round"/><circle cx="463" cy="290" r="6" fill="#5b5650" stroke="#ffffff" stroke-width="2.5"/><g filter="url(#cardShadow)"><rect x="34" y="160" width="304" height="58" rx="14" fill="#ffffff" stroke="#d9d3c9" stroke-width="2"/></g><circle cx="63" cy="189.0" r="17" fill="#e8792e"/><text x="63" y="196.0" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="19" font-weight="800" fill="#ffffff" text-anchor="middle" opacity="1.0">2</text><text x="90" y="197.64" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="24" font-weight="700" fill="#202124" text-anchor="start" opacity="1.0">弹簧臂从镜桥伸出</text>
+<line x1="208.0" y1="468.0" x2="292.0" y2="352.0" stroke="#5b5650" stroke-width="2.6" stroke-linecap="round"/><circle cx="292" cy="352" r="6" fill="#5b5650" stroke="#ffffff" stroke-width="2.5"/><g filter="url(#cardShadow)"><rect x="34" y="468" width="306" height="58" rx="14" fill="#ffffff" stroke="#d9d3c9" stroke-width="2"/></g><circle cx="63" cy="497.0" r="17" fill="#e8792e"/><text x="63" y="504.0" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="19" font-weight="800" fill="#ffffff" text-anchor="middle" opacity="1.0">3</text><text x="90" y="505.64" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="24" font-weight="700" fill="#202124" text-anchor="start" opacity="1.0">镜腿只定位，不夹脸</text>
+<line x1="741.7" y1="560.0" x2="503.0" y2="376.0" stroke="#c94b39" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="8 7"/><circle cx="503" cy="376" r="6" fill="#c94b39" stroke="#ffffff" stroke-width="2.5"/><g filter="url(#cardShadow)"><rect x="592" y="560" width="372" height="56" rx="14" fill="#ffffff" stroke="#d9d3c9" stroke-width="2"/></g><circle cx="621" cy="588.0" r="17" fill="#c94b39"/><text x="621" y="595.0" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="19" font-weight="800" fill="#ffffff" text-anchor="middle" opacity="1.0">!</text><text x="648" y="595.92" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="22" font-weight="700" fill="#c94b39" text-anchor="start" opacity="1.0">无鼻托：鼻梁和镜桥不接触</text>
+</svg>

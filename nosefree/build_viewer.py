@@ -4,8 +4,8 @@ The viewer embeds the supplied head model
 ``assets/male-head-base-mesh.glb`` exactly as given. That model is opaque
 (``alphaMode: OPAQUE`` in the GLB); it is not made transparent here.
 
-It also embeds the custom-drawn glasses model ``assets/glasses/atelier_panto.glb``
-(built entirely from code by ``glasses/generate_atelier_panto.py``).
+It also embeds the custom-drawn glasses model ``assets/glasses/k24m_9704.glb``
+(built entirely from code by ``glasses/generate_k24m_9704.py``).
 The model is placed on the head (centred, lens centre at pupil height, front
 frame at the face front, ``width`` = 1.04 gives a 142.3 mm frame for the 152 mm
 head, ``dz`` = 0.05 leaves over 5 mm nose/frame clearance). At view time
@@ -16,10 +16,11 @@ depth-compresses the raw downward hook so the temple ends just behind the
 ear (119.1 mm from hinge). The temporal support accessory
 still presses its silicone pads into the temple skin for extra retention.
 
-It also embeds the mini temple-friction accessory (accessory/) variant
-baked for each glasses model (accessory/out/accessory_per_glasses/<slug>.glb,
-built by accessory/build_viewer_glb.py by detecting that model's temple
-segments). The viewer shows the matching variant with the selected frame.
+It also embeds both temple-support accessory variants baked for each glasses
+model (accessory/out/accessory_per_glasses/<slug>.glb and
+accessory/out_lowcost/accessory_per_glasses/<slug>.glb, built by
+accessory/build_viewer_glb.py by detecting that model's temple segments).
+The viewer shows the selected variant with the selected frame.
 
 Usage:
     python3 -m nosefree.build_viewer
@@ -40,15 +41,18 @@ OUT = ROOT / "viewer.html"
 HEAD_GLB = ROOT / "assets" / "male-head-base-mesh.glb"
 GLASSES_DIR = ROOT / "assets" / "glasses"
 ACCESSORY_DIR = ROOT / "accessory" / "out" / "accessory_per_glasses"
+LOWCOST_ACCESSORY_DIR = ROOT / "accessory" / "out_lowcost" / "accessory_per_glasses"
 FIT_JSON = ROOT / "accessory" / "out" / "glasses_fit.json"
 
 GLASSES = [
-    # 自绘琥珀色圆框：由 glasses/generate_atelier_panto.py 参数化生成。
+    # 自绘黑色圆框（NO. K24M/GC82 9704 50□23）：由 glasses/generate_k24m_9704.py
+    # 参数化生成——亮黑醋酸圆框、石墨灰金属鼻梁/桩头与镜腿、透明演示镜片、
+    # 银色铰链与透明可调鼻托。
     # dy=0.01072（约 1.5 mm）：整体略上移，让镜腿从耳根上方通过；
     # width=1.04：镜框总宽 142.3 mm（头宽 152 mm）；dz=0.05：后移贴近面部，
-    # 鼻梁/镜框最小间隙约 5.3 mm。镜腿后段由 glasses_fit.json 下压至耳顶
+    # 鼻梁/镜框保持安全间隙。镜腿后段由 glasses_fit.json 下压至耳顶
     # 承托，耳钩段延迟到耳后下弯并压缩深度，末端停在耳后上方。
-    ("atelier_panto", "琥珀圆框", "atelier_panto.glb",
+    ("k24m_9704", "黑色圆框 9704", "k24m_9704.glb",
      {"dy": 0.01072, "dz": 0.05, "width": 1.04}),
 ]
 
@@ -123,6 +127,28 @@ def accessory_data_block() -> tuple[str, int]:
     return "\n".join(blocks), total
 
 
+def lowcost_accessory_data_block() -> tuple[str, int]:
+    """Return the embedded low-cost universal accessory GLB data scripts."""
+    blocks = []
+    total = 0
+    for slug, _name, _filename, _tweaks in GLASSES:
+        path = LOWCOST_ACCESSORY_DIR / f"{slug}.glb"
+        if not path.exists():
+            raise FileNotFoundError(
+                f"low-cost accessory GLB not found: {path}\n"
+                "Build it first: .venv/bin/python accessory/build_viewer_glb.py"
+            )
+        raw = path.read_bytes()
+        if raw[:4] != b"glTF":
+            raise ValueError(f"not a GLB file: {path}")
+        total += len(raw)
+        b64 = base64.b64encode(raw).decode("ascii")
+        blocks.append(
+            f'<script id="accessory-lowcost-glb-{slug}" type="application/octet-stream">{b64}</script>'
+        )
+    return "\n".join(blocks), total
+
+
 def viewer_config_block() -> tuple[str, dict]:
     """Return the embedded viewer configuration JSON and normalized config."""
     allowed = [item[0] for item in GLASSES]
@@ -157,6 +183,7 @@ def build() -> Path:
     regenerate_accessory_glbs()
     glasses_block, glasses_bytes = glasses_data_block()
     accessory_block, accessory_bytes = accessory_data_block()
+    lowcost_block, lowcost_bytes = lowcost_accessory_data_block()
     config_block, config = viewer_config_block()
     tpl = (SRC / "template.html").read_text(encoding="utf-8")
     html = (
@@ -165,19 +192,23 @@ def build() -> Path:
         .replace("__HEAD_GLB_B64__", b64)
         .replace("__GLASSES_DATA__", glasses_block)
         .replace("__ACCESSORY_DATA__", accessory_block)
+        .replace("__LOWCOST_ACCESSORY_DATA__", lowcost_block)
     )
     if (
         "__VIEWER_CONFIG__" in html
         or "__GLASSES_DATA__" in html
         or "__ACCESSORY_DATA__" in html
+        or "__LOWCOST_ACCESSORY_DATA__" in html
         or "__HEAD_GLB_B64__" in html
     ):
         raise RuntimeError("unreplaced placeholder left in viewer.html")
     OUT.write_text(html, encoding="utf-8")
     print(f"viewer.html: head GLB {HEAD_GLB.stat().st_size/1e6:.2f} MB + "
           f"{len(GLASSES)} glasses GLB {glasses_bytes/1e6:.2f} MB embedded, "
-          f"accessory GLB {accessory_bytes/1e6:.2f} MB embedded, "
-          f"config {config['frame_size_percent']}% / {config['accessory_travel_mm']} mm, "
+          f"accessory GLB {accessory_bytes/1e6:.2f} MB + low-cost "
+          f"{lowcost_bytes/1e6:.2f} MB embedded, "
+          f"config {config['frame_size_percent']}% / {config['accessory_travel_mm']} mm "
+          f"/ {config['accessory_variant']}, "
           f"html {OUT.stat().st_size/1e6:.2f} MB")
     return OUT
 

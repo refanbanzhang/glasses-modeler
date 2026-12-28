@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>无鼻托眼镜 · 支撑方案第二轮概念草图</title>
+<style>
+  :root{
+    --paper:#f2f0ea;
+    --card:#fcfbf8;
+    --ink:#1e1e20;
+    --muted:#5a5a5e;
+    --line:#dedad2;
+    --accent:#b85c38;
+    --sage:#677a6a;
+    --blue:#4c7f9e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{width:3200px;background:var(--paper);}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Heiti SC","Microsoft YaHei",sans-serif;
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    padding:58px 60px 56px;
+  }
+  .en{font-family:"Avenir Next","Helvetica Neue",Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;}
+
+  header{
+    display:flex;justify-content:space-between;align-items:flex-start;
+    padding:0 6px 36px;
+  }
+  .kicker{
+    font-size:21px;font-weight:600;letter-spacing:.08em;color:var(--accent);
+    margin-bottom:16px;
+  }
+  h1{
+    font-size:63px;line-height:1.16;font-weight:800;letter-spacing:-.02em;
+  }
+  .subtitle{
+    margin-top:18px;font-size:25px;line-height:1.55;color:#4d4d51;max-width:2080px;
+  }
+  .header-note{
+    flex:none;margin-left:48px;background:var(--ink);color:#f4f2ec;border-radius:24px;
+    padding:24px 30px;min-width:360px;box-shadow:0 10px 26px rgba(30,30,32,.14);
+  }
+  .header-note b{display:block;font-size:23px;letter-spacing:.03em;margin-bottom:9px;}
+  .header-note span{display:block;font-size:19px;line-height:1.55;color:#cfcdc7;}
+
+  .grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:28px;
+  }
+  .card{
+    background:var(--card);border:1.5px solid var(--line);border-radius:30px;
+    overflow:hidden;display:flex;flex-direction:column;
+    box-shadow:0 8px 24px rgba(40,36,30,.055);
+  }
+  .visual{
+    position:relative;height:640px;background:#f7f3eb;overflow:hidden;border-bottom:1.5px solid var(--line);
+  }
+  .visual img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block;}
+  .visual::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(20,18,15,.05) 0%,rgba(20,18,15,0) 24%,rgba(20,18,15,0) 70%,rgba(20,18,15,.16) 100%);
+    pointer-events:none;
+  }
+  .badge{
+    position:absolute;left:26px;top:24px;z-index:2;
+    width:70px;height:70px;border-radius:50%;background:var(--ink);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:29px;font-weight:800;letter-spacing:.02em;
+    box-shadow:0 4px 14px rgba(0,0,0,.18);
+  }
+  .tag{
+    position:absolute;right:24px;top:28px;z-index:2;
+    padding:10px 18px;border-radius:999px;background:rgba(252,251,248,.92);
+    border:1.5px solid rgba(30,30,32,.14);
+    font-size:19px;font-weight:600;color:#343438;backdrop-filter:blur(6px);
+  }
+  .content{padding:28px 32px 28px;display:flex;flex-direction:column;flex:1;}
+  .title-row{display:flex;align-items:baseline;gap:16px;margin-bottom:14px;}
+  h2{font-size:41px;line-height:1.15;font-weight:800;letter-spacing:-.01em;white-space:nowrap;}
+  .title-row .en{font-size:15px;font-weight:600;color:#8b8882;white-space:nowrap;}
+  .mech{
+    font-size:22.5px;line-height:1.56;color:#2f2f33;margin-bottom:19px;min-height:105px;
+  }
+  .pc{display:grid;gap:11px;margin-bottom:20px;}
+  .pc p{font-size:20.5px;line-height:1.52;color:#4b4b50;display:flex;gap:11px;align-items:flex-start;}
+  .pc b{
+    flex:none;font-size:18px;font-weight:800;padding:3px 10px;border-radius:8px;margin-top:2px;
+  }
+  .pc .pro b{background:#e4efe7;color:#2e6b46;}
+  .pc .con b{background:#f6e6df;color:#9a452a;}
+  .ratings{
+    margin-top:auto;padding-top:16px;border-top:1.5px dashed #d8d3ca;
+    display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
+  }
+  .rating{display:flex;flex-direction:column;gap:7px;}
+  .rating span{font-size:16.5px;color:#77746e;font-weight:600;letter-spacing:.03em;}
+  .dots{display:flex;gap:5px;}
+  .dot{width:14px;height:14px;border-radius:50%;background:#e3dfd7;}
+  .dot.on{background:var(--ink);}
+  .card.c01 .dot.on{background:#a9603f;}
+  .card.c02 .dot.on{background:#7d3f4a;}
+  .card.c03 .dot.on{background:#5f7c69;}
+  .card.c04 .dot.on{background:#3f7fa3;}
+  .card.c05 .dot.on{background:#c06a2b;}
+
+  .card.dark{
+    background:#1e1e20;color:#f5f3ed;border-color:#1e1e20;
+    padding:36px 34px 32px;
+  }
+  .dark .kicker{color:#e2a378;font-size:19px;margin-bottom:14px;}
+  .dark h2{font-size:45px;color:#fff;margin-bottom:16px;white-space:normal;}
+  .dark .lead{font-size:22px;line-height:1.58;color:#d5d2cb;margin-bottom:24px;}
+  .dark .lead b{color:#fff;}
+  table{width:100%;border-collapse:collapse;margin-bottom:24px;}
+  th,td{padding:10px 8px;text-align:left;border-bottom:1px solid rgba(255,255,255,.13);}
+  th{font-size:16.5px;color:#a9a69f;font-weight:600;letter-spacing:.04em;white-space:nowrap;}
+  td{font-size:20px;color:#ece9e2;font-weight:600;}
+  td.name{white-space:nowrap;}
+  td.num{font-variant-numeric:tabular-nums;font-size:19px;color:#d9d6cf;text-align:center;}
+  th.num{text-align:center;}
+  tr:last-child td{border-bottom:none;}
+  .num.hi{color:#ffd9a8;}
+  .recs{display:grid;gap:13px;}
+  .rec{
+    display:flex;gap:13px;align-items:flex-start;
+    background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.09);
+    border-radius:16px;padding:14px 16px;
+  }
+  .rec .k{
+    flex:none;width:38px;height:38px;border-radius:11px;background:#e2a378;color:#1e1e20;
+    display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;
+  }
+  .rec p{font-size:19.5px;line-height:1.52;color:#d5d2cb;}
+  .rec p b{color:#fff;}
+  .dark .foot{margin-top:auto;padding-top:19px;border-top:1px solid rgba(255,255,255,.14);font-size:17px;line-height:1.5;color:#9d9a94;}
+
+  footer{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:28px 8px 0;color:#7b7872;font-size:19px;letter-spacing:.02em;
+  }
+  footer b{color:#4b4a48;font-weight:600;}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="kicker">无鼻托眼镜 · 支撑方案第二轮发散 &nbsp;/&nbsp; CONCEPT SKETCH ROUND 02</div>
+    <h1>不再只靠“夹太阳穴”：5 个更有创造性的支撑方案</h1>
+    <p class="subtitle">沿用无鼻托前提，把思路从“颞侧摩擦夹紧”拉开到五种不同物理原理：额骨承托、头围形闭合、耳根鞍托、气压等压、无金属咔哒定位。先看草图选方向，选定 1–2 个再做 CAD、干涉校验与打样。</p>
+  </div>
+  <div class="header-note">
+    <b>本轮只出概念草图</b>
+    <span>尚未建 3D 模型、未做干涉与受力验证<br>图中结构为原理示意，比例与尺寸均未定</span>
+  </div>
+</header>
+
+<main class="grid">
+
+  <article class="card c01">
+    <div class="visual">
+      <img src="01_glabella_sketch.svg" alt="眉间秋千概念草图">
+      <div class="badge">01</div>
+      <div class="tag">额骨承托 · 桥上式</div>
+    </div>
+    <div class="content">
+      <div class="title-row"><h2>眉间秋千</h2><span class="en">Glabella Cantilever</span></div>
+      <p class="mech">从镜桥伸出一支超薄弹簧悬臂，末端小软垫轻靠印堂／眉弓内侧；竖向载荷交给额骨，镜腿只负责左右定位，不再夹太阳穴。</p>
+      <div class="pc">
+        <p class="pro"><b>得到</b><span>彻底离开太阳穴；不挑镜腿粗细；支撑力上限高；可做成半透明或钛丝，像一件眉间首饰。</span></p>
+        <p class="con"><b>代价</b><span>表情会带动皮肤，垫头需能轻微滑动；正面最显眼；需 2–3 种臂长／弧度；刘海、帽子、口罩可能干涉。</span></p>
+      </div>
+      <div class="ratings">
+        <div class="rating"><span>概念性</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div>
+        <div class="rating"><span>舒适潜力</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i></div></div>
+        <div class="rating"><span>易制造</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div></div>
+        <div class="rating"><span>低成本</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div></div>
+      </div>
+    </div>
+  </article>
+
+  <article class="card c02">
+    <div class="visual">
+      <img src="02_occipital_halo_sketch.svg" alt="枕后悬浮带概念草图">
+      <div class="badge">02</div>
+      <div class="tag">头围形闭合 · 后置</div>
+    </div>
+    <div class="content">
+      <div class="title-row"><h2>枕后悬浮带</h2><span class="en">Occipital Halo</span></div>
+      <p class="mech">一条超薄扁弹力带连接两侧镜腿尾端，绕到枕骨下方；小绳扣一拉就能整体收紧，把镜腿轻轻向后、向内收，用头围“套住”而不是“夹住”。</p>
+      <div class="pc">
+        <p class="pro"><b>得到</b><span>太阳穴零夹紧；不挑头宽与镜腿粗细；单手调松紧；零件最少、成本最低；抗下滑和抗前倾最强。</span></p>
+        <p class="con"><b>代价</b><span>外观偏运动／发带；会压头发；帽子、口罩带、耳机可能冲突；枕后要避开最凸点，出汗后需可拆洗。</span></p>
+      </div>
+      <div class="ratings">
+        <div class="rating"><span>概念性</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i></div></div>
+        <div class="rating"><span>舒适潜力</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div>
+        <div class="rating"><span>易制造</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div>
+        <div class="rating"><span>低成本</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div>
+      </div>
+    </div>
+  </article>
+
+  <article class="card c03">
+    <div class="visual">
+      <img src="03_ear_saddle_sketch.svg" alt="耳根鞍托概念草图">
+      <div class="badge">03</div>
+      <div class="tag">耳根承托 · 形态贴合</div>
+    </div>
+    <div class="content">
+      <div class="title-row"><h2>耳根鞍托</h2><span class="en">Ear-Root Saddle</span></div>
+      <p class="mech">把镜腿末端的小弯钩换成一片软硅胶鞍座，两个圆翼从上方和后方抱住耳根，像马鞍一样“坐”在耳后，用大面积接触分担载荷。</p>
+      <div class="pc">
+        <p class="pro"><b>得到</b><span>不在太阳穴夹东西；把细钩的点压变成面压；对细金属镜腿友好；正面几乎看不见，可做成透明或肤色。</span></p>
+        <p class="con"><b>代价</b><span>耳根尺寸个体差异大，需要 S／M／L 或热塑定制；久戴软骨可能酸胀；摘戴要重新适应；与耳机、头盔冲突。</span></p>
+      </div>
+      <div class="ratings">
+        <div class="rating"><span>概念性</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i></div></div>
+        <div class="rating"><span>舒适潜力</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i></div></div>
+        <div class="rating"><span>易制造</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i></div></div>
+        <div class="rating"><span>低成本</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i></div></div>
+      </div>
+    </div>
+  </article>
+
+  <article class="card c04">
+    <div class="visual">
+      <img src="04_air_bladder_sketch.svg" alt="等压气囊概念草图">
+      <div class="badge">04</div>
+      <div class="tag">气压等压 · 自动平衡</div>
+    </div>
+    <div class="content">
+      <div class="title-row"><h2>等压气囊</h2><span class="en">Iso-Pressure Bladder</span></div>
+      <p class="mech">两侧镜腿内侧各一枚薄气囊，用发丝细管沿镜桥连通到一个小泵球；捏 2–3 下两侧自动等压鼓起，按阀放气就能摘下。</p>
+      <div class="pc">
+        <p class="pro"><b>得到</b><span>压力天然左右相等，不会单侧过压；气囊贴合头型，接触最柔软；戴手套也能充放；适合作为高端旗舰卖点。</span></p>
+        <p class="con"><b>代价</b><span>管路走线、气密和耐久是难点；漏气即失效；温度／海拔会让压力漂移；零件多、装配复杂、成本最高。</span></p>
+      </div>
+      <div class="ratings">
+        <div class="rating"><span>概念性</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div>
+        <div class="rating"><span>舒适潜力</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div>
+        <div class="rating"><span>易制造</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div>
+        <div class="rating"><span>低成本</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div>
+      </div>
+    </div>
+  </article>
+
+  <article class="card c05">
+    <div class="visual">
+      <img src="05_click_leaf_sketch.svg" alt="三段咔哒舌概念草图">
+      <div class="badge">05</div>
+      <div class="tag">无金属 · 分段定位</div>
+    </div>
+    <div class="content">
+      <div class="title-row"><h2>三段咔哒舌</h2><span class="en">Click-Leaf Index</span></div>
+      <p class="mech">用一片与夹体一体的弹性舌片代替螺杆、螺母和小弹簧；指尖一拨，滑过 3 个定位齿，停在 0.5／1.0／1.5 mm 三档，靠过中心与摩擦自锁。</p>
+      <div class="pc">
+        <p class="pro"><b>得到</b><span>无金属、无螺纹、无小弹簧；整件可一次打印或注塑；比 v5 转轮更薄更轻；拇指一拨换档，左右件通用。</span></p>
+        <p class="con"><b>代价</b><span>只有 3 档，不能连续微调；塑料蠕变／疲劳要实测；档位保持力与手感依赖材料和公差；过压保护需靠档位限制。</span></p>
+      </div>
+      <div class="ratings">
+        <div class="rating"><span>概念性</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i></div></div>
+        <div class="rating"><span>舒适潜力</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i></div></div>
+        <div class="rating"><span>易制造</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div>
+        <div class="rating"><span>低成本</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div>
+      </div>
+    </div>
+  </article>
+
+  <article class="card dark">
+    <div class="kicker">取舍与建议 &nbsp;/&nbsp; SHORTLIST</div>
+    <h2>先做哪两个？</h2>
+    <p class="lead">如果目标还是<b>“低成本、尽快出功能样”</b>，优先 <b>05 + 02</b>；如果要做<b>品牌旗舰和舒适度上限</b>，优先 <b>04</b>；想走外观差异化就看 <b>01</b>。</p>
+    <table>
+      <thead>
+        <tr><th>方案</th><th class="num">概念性</th><th class="num">舒适潜力</th><th class="num">易制造</th><th class="num">低成本</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="name">01 眉间秋千</td><td class="num">5</td><td class="num">4</td><td class="num">3</td><td class="num">3</td></tr>
+        <tr><td class="name">02 枕后悬浮带</td><td class="num">4</td><td class="num hi">5</td><td class="num hi">5</td><td class="num hi">5</td></tr>
+        <tr><td class="name">03 耳根鞍托</td><td class="num">4</td><td class="num">4</td><td class="num">4</td><td class="num">4</td></tr>
+        <tr><td class="name">04 等压气囊</td><td class="num hi">5</td><td class="num hi">5</td><td class="num">2</td><td class="num">1</td></tr>
+        <tr><td class="name">05 三段咔哒舌</td><td class="num">4</td><td class="num">4</td><td class="num hi">5</td><td class="num hi">5</td></tr>
+      </tbody>
+    </table>
+    <div class="recs">
+      <div class="rec"><div class="k">A</div><p><b>最快验证｜05 三段咔哒舌</b><br>只改一片弹性舌，单件打印就能试三档，最适合在现有夹体上快速迭代。</p></div>
+      <div class="rec"><div class="k">B</div><p><b>最可能改变体验｜02 枕后悬浮带</b><br>一根弹力带就能做纸样验证，对头宽、镜腿粗细和左右差异最不敏感。</p></div>
+      <div class="rec"><div class="k">C</div><p><b>最像新品类｜04 等压气囊 / 01 眉间秋千</b><br>一个做“无感自动等压”，一个做“首饰级桥上式支撑”；适合旗舰，但工程与外观打磨更重。</p></div>
+    </div>
+    <div class="foot">你选 1–2 个方向，我再把对应方案展开成可制造的结构、尺寸链和 3D 概念模型。</div>
+  </article>
+
+</main>
+
+<footer>
+  <span><b>02 / 概念发散</b> &nbsp;·&nbsp; 无鼻托眼镜支撑系统 &nbsp;·&nbsp; 5 个方向均从“不再只夹太阳穴”出发</span>
+  <span>草图仅表达原理与形态；评分为主观方向性比较，不代表最终结构、尺寸或可制造性结论</span>
+</footer>
+
+</body>
+</html>

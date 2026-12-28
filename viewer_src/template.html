@@ -85,13 +85,20 @@ body.accessory-solo #glassesPanel{display:none}
 .solo-seg button:hover,.solo-mini:hover{color:var(--text);background:rgba(255,255,255,.07)}
 .solo-seg button.active,.solo-mini.on{color:#1b1206;background:var(--accent);font-weight:600}
 .solo-mini{border-color:var(--line2)}
+.variant-ctl .solo-seg,.variant-seg{width:100%;margin-top:2px}
+.variant-seg button{flex:1;text-align:center;padding:4px 6px}
+.variant-note{margin:5px 0 0;font-size:10px;line-height:1.45;color:var(--dim)}
 .solo-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
 .solo-legend span{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--muted);white-space:nowrap}
-.solo-legend i{width:8px;height:8px;border-radius:2px;flex:none;border:1px solid rgba(255,255,255,.22)}
+.solo-legend i{width:8px;height:8px;border-radius:2px;flex:none;border:1px solid rgba(255,255,255,.42)}
 .solo-travel{margin:10px 0 0;padding-top:9px;border-top:1px solid var(--line);border-bottom:0}
 .solo-foot{margin:8px 0 0;font-size:10.5px;line-height:1.55;color:var(--dim)}
 #loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0b0f15;z-index:40;transition:opacity .35s;color:var(--muted);font-size:12.5px}
 #loading.hide{opacity:0;pointer-events:none}
+.part-labels{position:absolute;inset:0;pointer-events:none;z-index:11;display:none}
+body.accessory-solo.accessory-exploded .part-labels{display:block}
+.part-label{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;padding:2px 7px;border:1px solid var(--line2);border-radius:999px;background:rgba(12,17,24,.88);color:var(--text);font-size:10.5px;line-height:1.35;white-space:nowrap;box-shadow:0 4px 12px -6px rgba(0,0,0,.85);will-change:transform}
+.part-label i{width:7px;height:7px;border-radius:2px;flex:none;border:1px solid rgba(255,255,255,.38)}
 .spinner{width:34px;height:34px;border:3px solid rgba(255,255,255,.12);border-top-color:var(--accent);border-radius:50%;animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 #fatal{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:30px;z-index:50;background:#0b0f15;color:#ffb1a6;font-size:13px;line-height:1.7}
@@ -130,21 +137,29 @@ body.accessory-solo #glassesPanel{display:none}
   <header id="topbar">
     <div class="brand">
       <div class="brand-text">
-        <h1>头模型与眼镜框 <span>自绘琥珀圆框</span></h1>
-        <p>assets/male-head-base-mesh.glb + assets/glasses/atelier_panto.glb + accessory/out/accessory_per_glasses/atelier_panto.glb</p>
+        <h1>头模型与眼镜框 <span>黑色圆框 9704</span></h1>
+        <p>assets/male-head-base-mesh.glb + assets/glasses/k24m_9704.glb + accessory/out/accessory_per_glasses/k24m_9704.glb</p>
       </div>
     </div>
-    <span class="kbd-hint"><kbd>0</kbd>–<kbd>1</kbd> 切换眼镜 · <kbd>A</kbd> 支撑配件 · <kbd>R</kbd> 复位 · <kbd>空格</kbd> 自动旋转</span>
+    <span class="kbd-hint"><kbd>0</kbd>–<kbd>1</kbd> 切换眼镜 · <kbd>A</kbd> 支撑配件 · <kbd>B</kbd> 配件版本 · <kbd>V</kbd> 配件 3D · <kbd>D</kbd> 结构分解 · <kbd>R</kbd> 复位 · <kbd>空格</kbd> 自动旋转</span>
   </header>
   <main id="stage">
     <canvas id="c"></canvas>
+    <div id="partLabels" class="part-labels" aria-hidden="true"></div>
     <section id="soloPanel" aria-label="支撑配件 3D 查看">
       <div class="solo-head">
         <div>
-          <h2>颞侧可调预紧支撑配件 <span>v5 圆润版</span></h2>
+          <h2 id="soloPanelTitle">颞侧支撑配件 <span>紧凑 O 圈版</span></h2>
           <p class="solo-sub">拖拽旋转 · 滚轮缩放 · 右键平移</p>
         </div>
         <button id="soloExit" class="solo-exit" type="button">返回眼镜预览</button>
+      </div>
+      <div class="solo-row">
+        <span class="solo-label">版本</span>
+        <div class="solo-seg" id="soloVariantSeg" role="group" aria-label="支撑配件版本">
+          <button type="button" data-variant="v5">可调自适版</button>
+          <button type="button" data-variant="lowcost" class="active">最低成本版</button>
+        </div>
       </div>
       <div class="solo-row">
         <span class="solo-label">查看</span>
@@ -158,14 +173,7 @@ body.accessory-solo #glassesPanel{display:none}
         <span class="solo-label">显示</span>
         <button id="soloExplode" class="solo-mini" type="button" title="快捷键 E">拆解查看</button>
       </div>
-      <div class="solo-legend" aria-label="零件颜色">
-        <span><i style="background:#3b4553"></i>夹体 Carrier</span>
-        <span><i style="background:#8195ad"></i>滑移垫座</span>
-        <span><i style="background:#d8b58c"></i>硅胶垫</span>
-        <span><i style="background:#5e6870"></i>保持夹</span>
-        <span><i style="background:#d66c1f"></i>手拧转轮</span>
-        <span><i style="background:#b08d57"></i>M3 热熔螺母*</span>
-      </div>
+      <div class="solo-legend" id="soloLegend" aria-label="零件颜色"></div>
       <div class="size-ctl solo-travel">
         <div class="size-head">
           <label for="soloTravel">压紧程度</label>
@@ -173,12 +181,22 @@ body.accessory-solo #glassesPanel{display:none}
         </div>
         <input id="soloTravel" type="range" min="0" max="2.5" step="0.05" value="1" title="配件压紧行程 0–2.5 mm（0.5 mm/圈）">
       </div>
-      <p class="solo-foot">“拆解查看”把垫座、硅胶垫、保持夹与手拧转轮沿装配方向拉开，便于查看结构；硅胶垫采用枕形大圆角与圆头防滑筋，硬质件外露棱边均已加圆角。*M3×4 黄铜热熔螺母为采购标准件，3D 中未建模。</p>
+      <p class="solo-foot" id="soloFoot">“拆解查看”把硅胶垫、滑移垫座、夹体、保持夹与手拧转轮沿装配方向拉开，并在右侧标注零件名称（左右成对时标注右件）；硅胶垫采用枕形大圆角与圆头防滑筋，硬质件外露棱边均已加圆角。*M3×4 黄铜热熔螺母为采购标准件，3D 中未建模。</p>
     </section>
     <aside id="glassesPanel" aria-label="镜框款式">
       <h2>镜框款式</h2>
-      <p class="gp-sub">自绘琥珀圆框，点选可隐藏</p>
+      <p class="gp-sub">黑色圆框 9704，点选可隐藏</p>
       <div id="glassesList"></div>
+      <div class="size-ctl variant-ctl">
+        <div class="size-head">
+          <span class="pos-title">支撑配件版本</span>
+        </div>
+        <div class="solo-seg variant-seg" id="variantSeg" role="group" aria-label="支撑配件版本">
+          <button type="button" data-variant="v5">可调自适版</button>
+          <button type="button" data-variant="lowcost" class="active">最低成本版</button>
+        </div>
+        <p class="variant-note" id="variantNote">可调自适版：双 O 形圈抱紧镜腿（厚 1.5–4.5 / 高 3.5–6.5 mm），顶部手拧轮 0–2.5 mm 连续预紧</p>
+      </div>
       <div class="size-ctl">
         <div class="size-head">
           <label for="frameSize">镜框大小</label>
@@ -242,6 +260,7 @@ body.accessory-solo #glassesPanel{display:none}
       </div>
       <div class="tb-sep"></div>
       <div class="tb-group">
+        <button id="tgAccessoryBreakdown" class="tb-btn toggle" title="查看配件结构分解：左右成对、零件沿装配方向拉开（快捷键 D）">配件分解</button>
         <button id="tgAccessorySolo" class="tb-btn toggle" title="单独查看支撑配件 3D（快捷键 V）">配件 3D</button>
         <button id="tgRotate" class="tb-btn toggle" title="快捷键 空格">自动旋转</button>
         <button id="tgAccessory" class="tb-btn toggle on" title="快捷键 A">支撑配件</button>
@@ -256,6 +275,7 @@ body.accessory-solo #glassesPanel{display:none}
 <script id="head-glb-data" type="application/octet-stream">__HEAD_GLB_B64__</script>
 __GLASSES_DATA__
 __ACCESSORY_DATA__
+__LOWCOST_ACCESSORY_DATA__
 <script>/*__VIEWER_BUNDLE__*/</script>
 </body>
 </html>

@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 635" width="1000" height="635">
+
+<defs>
+  <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f9f6ef"/><stop offset="1" stop-color="#f0e9de"/>
+  </linearGradient>
+  <linearGradient id="skin" x1="0" y1="0" x2="0.6" y2="1">
+    <stop offset="0" stop-color="#f8dcc5"/><stop offset="0.6" stop-color="#f0c8aa"/><stop offset="1" stop-color="#e6b391"/>
+  </linearGradient>
+  <linearGradient id="skinSide" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#f8dcc5"/><stop offset="1" stop-color="#e6b391"/>
+  </linearGradient>
+  <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#c5e1ea" stop-opacity="0.72"/><stop offset="1" stop-color="#8bb8cb" stop-opacity="0.52"/>
+  </linearGradient>
+  <linearGradient id="char" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3b3b3e"/><stop offset="1" stop-color="#1b1b1d"/>
+  </linearGradient>
+  <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#c6e8f5"/><stop offset="0.55" stop-color="#8fc6de"/><stop offset="1" stop-color="#5c99b6"/>
+  </linearGradient>
+  <linearGradient id="sage" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#a9c3ad"/><stop offset="0.55" stop-color="#7f9d87"/><stop offset="1" stop-color="#5f7b67"/>
+  </linearGradient>
+  <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f4c17e"/><stop offset="0.6" stop-color="#df9a55"/><stop offset="1" stop-color="#b97134"/>
+  </linearGradient>
+  <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e3bd7b"/><stop offset="1" stop-color="#a87537"/>
+  </linearGradient>
+  <linearGradient id="burgundy" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#7f3f4d"/><stop offset="0.5" stop-color="#9c5262"/><stop offset="1" stop-color="#703442"/>
+  </linearGradient>
+  <linearGradient id="pad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fbf6ec"/><stop offset="1" stop-color="#e5dccb"/>
+  </linearGradient>
+  <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+    <circle cx="4" cy="4" r="1.05" fill="#8d7e6c" opacity="0.16"/>
+  </pattern>
+  <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+    <line x1="0" y1="0" x2="0" y2="9" stroke="#5a5048" stroke-width="1.2" opacity="0.22"/>
+  </pattern>
+  <filter id="rough" x="-4%" y="-4%" width="108%" height="108%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="2" seed="9" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.0" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="rough2" x="-4%" y="-4%" width="108%" height="108%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="3" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="1.5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="10"/>
+  </filter>
+  <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%">
+    <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#59483a" flood-opacity="0.18"/>
+  </filter>
+  <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+    <path d="M0,0 L10,5 L0,10 Z" fill="#3d3833"/>
+  </marker>
+  <marker id="arrO" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+    <path d="M0,0 L10,5 L0,10 Z" fill="#c36a2c"/>
+  </marker>
+  <marker id="arrR" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+    <path d="M0,0 L10,5 L0,10 Z" fill="#b24a37"/>
+  </marker>
+  
+</defs>
+<rect width="1000" height="635" fill="url(#paper)"/>
+<rect width="1000" height="635" fill="url(#dots)"/>
+<ellipse cx="800" cy="140" rx="165" ry="105" fill="#ead9c8" opacity="0.35" filter="url(#soft)"/>
+<ellipse cx="140" cy="530" rx="180" ry="115" fill="#e2dfd5" opacity="0.45" filter="url(#soft)"/>
+<path d="M140 635 C180 578 280 562 400 558 L590 558 C710 562 810 578 850 635 Z" fill="#e8ded1" stroke="#b7a898" stroke-width="4" filter="url(#rough)"/>
+<path d="M414 500 L414 592 C448 620 540 620 576 592 L576 500 Z" fill="url(#skin)" stroke="#8f6b54" stroke-width="5" filter="url(#rough)"/>
+<g filter="url(#rough)"><ellipse cx="318" cy="366" rx="30" ry="55" fill="url(#skinSide)" stroke="#5c4233" stroke-width="5"/><ellipse cx="672" cy="366" rx="30" ry="55" fill="url(#skinSide)" stroke="#5c4233" stroke-width="5"/><path d="M310 342 C299 358 299 384 311 400" fill="none" stroke="#a8755b" stroke-width="3.5"/><path d="M680 342 C691 358 691 384 679 400" fill="none" stroke="#a8755b" stroke-width="3.5"/></g>
+<g filter="url(#rough)"><path d="M495 62 C620 62 686 152 684 286 C682 418 620 520 495 520 C370 520 308 418 306 286 C304 152 370 62 495 62 Z" fill="url(#skin)" stroke="#2c2622" stroke-width="5.5"/>
+<ellipse cx="495" cy="336" rx="128" ry="108" fill="#f9dfca" opacity="0.45"/>
+<path d="M386 372 C402 442 442 492 495 502 C548 492 588 442 604 372" fill="none" stroke="#c58e6e" stroke-width="5" opacity="0.45"/>
+<path d="M495 92 C570 92 630 140 650 218 C620 166 570 128 495 128 C420 128 370 166 340 218 C360 140 420 92 495 92 Z" fill="#fbe8d8" opacity="0.55"/>
+</g>
+<g filter="url(#rough2)">
+<path d="M272 302 C294 304 318 322 344 348" fill="none" stroke="#1c1c1e" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" />
+<path d="M718 302 C696 304 672 322 646 348" fill="none" stroke="#1c1c1e" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" />
+</g>
+<g filter="url(#rough2)">
+<rect x="320" y="316" width="50" height="30" rx="12" transform="rotate(38 345 331)" fill="#333337" stroke="#141416" stroke-width="3.5"/>
+<rect x="630" y="316" width="50" height="30" rx="12" transform="rotate(-38 655 331)" fill="#333337" stroke="#141416" stroke-width="3.5"/>
+</g>
+<path d="M346 346 C360 422 420 486 495 490 C570 486 630 422 644 346" fill="none" stroke="#6c514c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.24" />
+<path d="M346 334 C356 408 418 474 495 478 C572 474 634 408 644 334" fill="none" stroke="#47222c" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" filter="url(#rough2)"/>
+<path d="M346 334 C356 408 418 474 495 478 C572 474 634 408 644 334" fill="none" stroke="url(#burgundy)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" filter="url(#rough2)"/>
+<path d="M346 334 C356 408 418 474 495 478 C572 474 634 408 644 334" fill="none" stroke="#d28b98" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.65" stroke-dasharray="16 22"/>
+<g filter="url(#rough2)"><rect x="466" y="455" width="58" height="40" rx="16" fill="#4d6d5e" stroke="#243a30" stroke-width="4" transform="rotate(-3 495 475)"/><rect x="474" y="462" width="42" height="9" rx="4.5" fill="#9ec0ab" opacity="0.7"/><circle cx="480" cy="479" r="6.5" fill="#20322a"/><circle cx="510" cy="477" r="6.5" fill="#20322a"/></g>
+<path d="M488 496 C482 518 474 536 468 556" fill="none" stroke="#6f3340" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" filter="url(#rough2)"/>
+<path d="M503 496 C506 520 514 542 522 560" fill="none" stroke="#6f3340" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" filter="url(#rough2)"/>
+<circle cx="466" cy="562" r="8" fill="#8b4554" stroke="#47222c" stroke-width="3"/>
+<circle cx="524" cy="566" r="8" fill="#8b4554" stroke="#47222c" stroke-width="3"/>
+<path d="M444 478 L462 478" stroke="#c36a2c" stroke-width="4" marker-end="url(#arrO)"/>
+<path d="M546 478 L528 478" stroke="#c36a2c" stroke-width="4" marker-end="url(#arrO)"/>
+<path d="M744 302 C712 314 694 336 684 360" fill="none" stroke="#b24a37" stroke-width="4" stroke-linecap="round" marker-end="url(#arrR)"/>
+<path d="M248 302 C280 314 298 336 308 360" fill="none" stroke="#b24a37" stroke-width="4" stroke-linecap="round" marker-end="url(#arrR)"/>
+<circle cx="742" cy="454" r="15" fill="#8b4554"/><text x="742" y="460.12" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<polyline points="728,462 610,490 528,476" fill="none" stroke="#5a5148" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="760" y="448" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="21" font-weight="700" fill="#3d3731" text-anchor="start" opacity="1.0"  >小绳扣一拉，整体收紧</text>
+<text x="760" y="477" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="15.5" font-weight="500" fill="#7a7066" text-anchor="start" opacity="1.0"  >单手调松紧，不用分左右</text>
+<circle cx="704" cy="262" r="15" fill="#8b4554"/><text x="704" y="268.12" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<polyline points="690,270 658,320 628,386" fill="none" stroke="#5a5148" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="722" y="256" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="21" font-weight="700" fill="#3d3731" text-anchor="start" opacity="1.0"  >弹力带绕枕骨下缘</text>
+<text x="722" y="285" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="15.5" font-weight="500" fill="#7a7066" text-anchor="start" opacity="1.0"  >避开头型最凸点，越活动越贴合</text>
+<circle cx="764" cy="132" r="15" fill="#8b4554"/><text x="764" y="138.12" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<polyline points="752,140 700,240 658,322" fill="none" stroke="#5a5148" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="784" y="126" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="20.5" font-weight="700" fill="#3d3731" text-anchor="start" opacity="1.0"  >软套接住镜腿尾端</text>
+<text x="784" y="155" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="15.0" font-weight="500" fill="#7a7066" text-anchor="start" opacity="1.0"  >可拆下清洗，不挑镜腿粗细</text>
+<rect x="42" y="405" width="238" height="192" rx="18" fill="#fbf8f1" fill-opacity="0.92" stroke="#c6bcae" stroke-width="2"/><rect x="42" y="405" width="238" height="192" rx="18" fill="url(#dots)" opacity="0.5"/><text x="60" y="435" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="17" font-weight="700" fill="#4a443d" text-anchor="start" opacity="1.0"  >俯视：用头围“套住”</text>
+<ellipse cx="160" cy="523" rx="56" ry="54" fill="url(#skin)" stroke="#8f6b54" stroke-width="3"/>
+<path d="M112 483 C130 469 148 471 160 479 C172 471 190 469 208 483" fill="none" stroke="#1c1c1e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" />
+<path d="M112 483 C96 507 94 543 102 567" fill="none" stroke="#1c1c1e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" />
+<path d="M208 483 C224 507 226 543 218 567" fill="none" stroke="#1c1c1e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" />
+<path d="M102 567 C122 591 198 591 218 567" fill="none" stroke="url(#burgundy)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" />
+<circle cx="160" cy="591" r="6.5" fill="#4d6d5e" stroke="#243a30" stroke-width="2"/>
+<path d="M76 547 L94 551" stroke="#b24a37" stroke-width="3" marker-end="url(#arrR)"/>
+<path d="M244 547 L226 551" stroke="#b24a37" stroke-width="3" marker-end="url(#arrR)"/>
+<text x="250" y="463" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="14" font-weight="600" fill="#7a7066" text-anchor="end" opacity="1.0"  >枕后</text>
+<text x="70" y="463" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="14" font-weight="600" fill="#7a7066" text-anchor="start" opacity="1.0"  >前框</text>
+<text x="48" y="621" font-family="'Hiragino Sans GB','Heiti SC','Arial Unicode MS',sans-serif" font-size="16.5" font-weight="600" fill="#5f574e" text-anchor="start" opacity="1.0"  >太阳穴零夹紧 · 不挑头宽与镜腿粗细</text>
+</svg>
