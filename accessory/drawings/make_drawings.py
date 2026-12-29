@@ -494,8 +494,8 @@ def sheet_carrier(pdf, p, shape):
         [
             "1. 尺寸以 STEP（Carrier_L/R.step）为形状基准，关键尺寸按本图；未注线性公差 ±0.10 mm。",
             "2. 鞍座 5.6×5.0×2.3（Y×Z×X），两个竖向隧道 1.15×1.3（X×Y），中心 Y=1.0/4.3、X=-1.225，竖向内角 R0.15（口部去毛刺）；x=0 平面贴镜腿并承受反力。",
-            "3. 顶桥 Y=1.9–3.5、底 Z=5.95，避让最高 6.5 镜腿（顶 5.75）留 0.2；轴承塔底 Z=6.95 高于最大 O 圈顶 6.75 留 0.2。",
-            "4. 轴承孔 Ø3.3，轴心 Y=4.0、Z=9.4，塔顶 Z=11.75；圆角 R0.16–0.60。适配镜腿厚 1.5–4.5、高 3.5–6.5（双 O 圈，默认 ID4.0×CS1.0）。L 镜像。",
+            "3. 顶桥 Y=1.75–3.55、厚 0.85（截面约 1.49 mm²）、底 Z=5.95，避让最高 6.5 镜腿（顶 5.75）留 0.2；轴承塔底 Z=6.95 高于最大 O 圈顶 6.75 留 0.2。",
+            "4. 轴承孔 Ø3.3，轴心 Y=4.0、Z=9.75，塔顶 Z=12.25（上壁 0.85）；圆角 R0.16–0.60。适配镜腿厚 1.5–4.5、高 3.5–6.5（双 O 圈，默认 ID4.0×CS1.0）。L 镜像。",
         ],
         title_note="L/R 镜像 · 左右各 1 件",
         part_name="夹体 Carrier_L/R"
@@ -516,19 +516,19 @@ def sheet_carrier(pdf, p, shape):
     _line(ax, (x0 - 3, y0), (x1 + 3, y0), color=CENTRE, lw=0.42, ls=(0, (8, 2, 1.5, 2)), z=5)
     ax.text(x0 - 3.8, y0, "Z=0", ha="right", va="center", fontsize=5.2, color=CENTRE, fontfamily=FONT_BODY)
     # bearing axis cross
-    bx, by = side.s(4.0, 9.4)
+    bx, by = side.s(4.0, 9.75)
     centerline_h(ax, side.s(1.0, 0)[0] - 2, side.s(7.0, 0)[0] + 2, by)
-    centerline_v(ax, bx, side.s(0, 6.95)[1] - 2, side.s(0, 11.75)[1] + 2)
+    centerline_v(ax, bx, side.s(0, 6.95)[1] - 2, side.s(0, 12.25)[1] + 2)
     # side dims: overall carrier footprint y -0.1..7.0 = 7.1
     s0 = side.s(-0.1, -0.1)
     s1 = side.s(7.0, -0.1)
     dim_h(ax, s0, s1, side.bbox_sheet()[1] - 5.2, "7.1", text_above=False)
     # tower width 6.0 above side
     tw_y = side.bbox_sheet()[3] + 4.6
-    dim_h(ax, side.s(1.0, 11.75), side.s(7.0, 11.75), tw_y, "6.0", text_above=True)
+    dim_h(ax, side.s(1.0, 12.25), side.s(7.0, 12.25), tw_y, "6.0", text_above=True)
     # total height from bottom to tower top shown on end view
     eb = end.bbox_sheet()
-    dim_v(ax, end.s(0, 0.0), end.s(0, 11.75), eb[0] - 5.2, "11.75", text_right=False, fs=5.6)
+    dim_v(ax, end.s(0, 0.0), end.s(0, 12.25), eb[0] - 5.2, "12.25", text_right=False, fs=5.6)
     # depth width end view x -2.3..4.85
     dim_h(ax, end.s(-2.3, 0.0), end.s(4.85, 0.0), eb[1] - 5.0, "7.15", text_above=False)
     # top view dims: overall depth 7.15
@@ -536,7 +536,7 @@ def sheet_carrier(pdf, p, shape):
     dim_v(ax, top.s(0, 2.3), top.s(0, -4.85), tb[0] - 5.2, "7.15", text_right=False)
     # callouts
     leader(ax, (bx + 2.5, by + 1.5), (side.bbox_sheet()[0] + 70, side.bbox_sheet()[3] + 15.5),
-           "轴承孔 Ø3.3 通孔\n轴心：Y=4.0，Z=9.4", fs=5.75, ha="left")
+           "轴承孔 Ø3.3 通孔\n轴心：Y=4.0，Z=9.75", fs=5.75, ha="left")
     leader(ax, end.s(-1.225, 2.5), (eb[0] + 8, eb[3] + 6.0),
            "内侧鞍座\n双竖向 O 圈隧道", fs=5.75, ha="left")
 
@@ -548,9 +548,9 @@ def sheet_carrier(pdf, p, shape):
                     [
                         ("镜腿适配", "双 O 形圈弹性抱箍（每侧 2 条 ID4.0×CS1.0）：适用厚 1.5–4.5、高 3.5–6.5 mm。"),
                         ("鞍座/隧道", "鞍座 5.6×5.0×2.3；隧道 1.15×1.3，中心 Y=1.0/4.3、X=-1.225；竖向内角 R0.15。"),
-                        ("顶桥/塔", "顶桥底 Z=5.95；塔底 Z=6.95；轴承孔 Ø3.3，轴心 Y=4.0、Z=9.4。"),
+                        ("顶桥/塔", "顶桥 1.80×0.85、底 Z=5.95；塔底 Z=6.95、顶 Z=12.25；轴承孔 Ø3.3，轴心 Y=4.0、Z=9.75。"),
                         ("反力路径", "垫座反力由 x=0 鞍座平面直接传给镜腿内侧面；O 形圈负责夹紧/防滑/防转。"),
-                        ("材料", "建议 PC；隧道壁 0.50–0.65 mm、顶桥 0.65 mm 处不得脆裂。颜色按双方确认色板。"),
+                        ("材料", "建议 PC；隧道壁 0.50–0.65 mm、顶桥 0.85 mm、立座/塔座加厚嵌合消除细颈。颜色按双方确认色板。"),
                     ])
     return save_page(pdf, fig, "02_carrier")
 
@@ -566,7 +566,7 @@ def sheet_carriage(pdf, p, shape):
         [
             "1. 尺寸以 STEP（PadCarriage_L/R.step）为形状基准，关键尺寸按本图；未注线性公差 ±0.10 mm。",
             "2. 背板 7.5×7.1×0.85（z=-1.05..6.05），只托硅胶前 7.5，后 2.5 为自由尾；导轨/鼻臂底 Z=5.95。",
-            "3. 热熔螺母座：轴心 Y=4.0、Z=9.4（与抬高轴承塔同轴），外圆 Ø5.0；底孔配 M3×4 黄铜热熔螺母，暂按 Ø4.1。",
+            "3. 热熔螺母座：轴心 Y=4.0、Z=9.75（与抬高轴承塔同轴），外圆 Ø5.5（壁厚 0.70）；底孔配 M3×4 黄铜热熔螺母，暂按 Ø4.1。",
             "4. 行程 0–2.5 mm（沿 X 压紧）；全程无干涉。背板四角 R2.25、周圈 R0.30、鼻臂 R0.55、导轨 R0.38；L 为 R 沿 X 镜像。",
         ],
         title_note="滑块行程 0–2.5 mm",
@@ -583,9 +583,9 @@ def sheet_carriage(pdf, p, shape):
     for v in (side, top, end, iso):
         v.draw(ax)
     # axis cross in side
-    bx, by = side.s(4.0, 9.4)
-    centerline_h(ax, side.s(1.5, 0)[0] - 2, side.s(6.5, 0)[0] + 2, by)
-    centerline_v(ax, bx, side.s(0, 6.0)[1] - 2, side.s(0, 11.9)[1] + 2)
+    bx, by = side.s(4.0, 9.75)
+    centerline_h(ax, side.s(1.25, 0)[0] - 2, side.s(6.75, 0)[0] + 2, by)
+    centerline_v(ax, bx, side.s(0, 6.0)[1] - 2, side.s(0, 12.5)[1] + 2)
     # Z=0 datum line
     zx0, zy0 = side.s(9.0, 0)
     zx1, _ = side.s(16.5, 0)
@@ -593,7 +593,7 @@ def sheet_carriage(pdf, p, shape):
     ax.text(zx0 - 2.8, zy0, "Z=0", ha="right", va="center", fontsize=5.2, color=CENTRE, fontfamily=FONT_BODY)
     # side dims
     sb = side.bbox_sheet()
-    dim_h(ax, side.s(1.498, -0.201), side.s(16.501, -0.201), sb[1] - 5.0, "15.0", text_above=False)
+    dim_h(ax, side.s(1.25, -0.201), side.s(16.501, -0.201), sb[1] - 5.0, "15.25", text_above=False)
     dim_h(ax, side.s(9.0, 7.3), side.s(16.5, 7.3), sb[3] + 4.7, "7.5 背板 / 导轨长", text_above=True, fs=5.55)
     # plate height 7.1 at right
     dim_v(ax, side.s(16.5, -1.05), side.s(16.5, 6.05), sb[2] + 4.5, "7.1", text_right=True, fs=5.8)
@@ -603,18 +603,18 @@ def sheet_carriage(pdf, p, shape):
     dim_v(ax, top.s(13.0, 1.1), top.s(13.0, -3.152), tb[2] + 4.8, "总深 4.25", text_right=True, fs=5.55)
     # end dims
     eb = end.bbox_sheet()
-    dim_v(ax, end.s(-0.85, -1.05), end.s(-0.85, 11.9), eb[0] - 5.0, "12.95", text_right=False, fs=5.6)
+    dim_v(ax, end.s(-0.85, -1.05), end.s(-0.85, 12.5), eb[0] - 5.0, "13.55", text_right=False, fs=5.6)
     dim_h(ax, end.s(-1.1, -1.05), end.s(3.152, -1.05), eb[1] - 5.0, "4.25", text_above=False, fs=5.7)
     # plate thickness leader on top view
     leader(ax, top.s(10.0, 0.0), (tb[2] + 12, tb[1] - 5.0),
            "背板厚 0.85（×7.1 高 ×7.5 长）", fs=5.55, ha="left")
     # boss callouts
-    leader(ax, (bx + 7.5, by), (sb[0] + 53, sb[3] + 11.5),
-           "Ø5.0 热熔螺母座\n轴心 Y=4.0，Z=9.4", fs=5.7, ha="left")
+    leader(ax, (bx + 7.5, by), (sb[0] + 56, sb[3] + 10.5),
+           "Ø5.5 热熔螺母座\n轴心 Y=4.0，Z=9.75", fs=5.7, ha="left")
     leader(ax, side.s(4.0, 7.9), (sb[0] + 2, sb[3] + 12.0),
            "Ø4.1 底孔（配 Ø4.2×4 热熔螺母）", fs=5.65, ha="left")
     # rail callout
-    leader(ax, side.s(12.0, 6.6), (sb[0] + 55, sb[3] + 5.0),
+    leader(ax, side.s(14.5, 6.6), (sb[2] + 2.5, sb[3] + 1.0),
            "导轨 3.9 宽 × 1.35 高\n底 Z=5.95", fs=5.55, ha="left")
     # key feature box
     key_feature_box(ax, 155, 40, 289, 93,
@@ -622,7 +622,7 @@ def sheet_carriage(pdf, p, shape):
                     [
                         ("承托", "背板 7.5×7.1×0.85；只托硅胶前 7.5，后 2.5 为自由尾；导轨/鼻臂底 Z=5.95。"),
                         ("滑动", "顶部导轨 3.9×1.35；装配夹体后在 0–2.5 mm 行程内滑动顺畅。"),
-                        ("螺母座", "外圆 Ø5.0；底孔按 Ø4.2×4 黄铜热熔螺母供应商规范；轴心 Y=4、Z=9.4。"),
+                        ("螺母座", "外圆 Ø5.5（单边壁厚 0.70）；底孔按 Ø4.2×4 黄铜热熔螺母供应商规范；轴心 Y=4、Z=9.75。"),
                         ("行程", "0–2.5 mm（向 -X 压紧）；与螺杆、保持夹及硅胶垫不得互相干涉。"),
                         ("材料", "建议 PC；0.85 mm 背板和导轨根部不得脆断。"),
                     ])
@@ -729,20 +729,20 @@ def sheet_clip(pdf, p, shape):
     # outer diameter
     dim_h(ax, (cx - 2.0 * 11.0, fb[1]), (cx + 2.0 * 11.0, fb[1]), fb[1] - 6.5,
           "Ø4.0", text_above=False, fs=6.2)
-    # gap width 0.7 is a Z-direction dimension (opening spans Z = 8.6 ± 0.35)
-    dim_v(ax, front.s(4.0, 8.95), front.s(4.0, 9.65), fb[2] + 6.2, "0.7",
+    # gap width 0.7 is a Z-direction dimension (opening spans Z = 9.75 ± 0.35)
+    dim_v(ax, front.s(4.0, 9.40), front.s(4.0, 10.10), fb[2] + 6.2, "0.7",
           text_right=True, fs=5.9)
     # inner dia leader
-    leader(ax, front.s(4.0 + 1.32, 9.4), (fb[2] + 5.0, cy + 8),
+    leader(ax, front.s(4.0 + 1.32, 9.75), (fb[2] + 5.0, cy + 8),
            "内径 Ø2.64\n配螺杆槽 Ø2.56 × 宽 0.4", fs=5.75, ha="left")
     # outer leader
-    leader(ax, front.s(4.0 - 1.5, 9.4), (fb[0] - 1.0, cy - 18.0),
+    leader(ax, front.s(4.0 - 1.5, 9.75), (fb[0] - 1.0, cy - 18.0),
            "外径 Ø4.0\n带宽 0.4", fs=5.75, ha="left")
     # side thickness
     sb = side.bbox_sheet()
     # thickness X span 0.403: map edges at z mid
-    dim_h(ax, side.s(3.249, 9.4), side.s(3.651, 9.4), sb[1] - 5.5, "0.4", text_above=False, fs=6.0)
-    leader(ax, side.s(3.45, 11.4), (sb[2] - 1.0, sb[3] + 4.5), "矩形带宽 0.4", fs=5.7, ha="left")
+    dim_h(ax, side.s(3.249, 9.75), side.s(3.651, 9.75), sb[1] - 5.5, "0.4", text_above=False, fs=6.0)
+    leader(ax, side.s(3.45, 11.75), (sb[2] - 1.0, sb[3] + 4.5), "矩形带宽 0.4", fs=5.7, ha="left")
     # key
     key_feature_box(ax, 155, 40, 289, 93,
                     "关键尺寸与检验 / KEY FEATURES",

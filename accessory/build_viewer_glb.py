@@ -108,15 +108,17 @@ X_SHIFT_RAMP_MM = 22.0      # long, smooth plan-view offset behind the carrier
 
 # Temple ear-rest fit (distances in mm behind the front frame).
 # The raw temple has a long downward tail that reaches far behind the ear.
-# The fit keeps the arm straight in plan view, lets the underside settle on
-# the top of the ear (so the ear carries the frame), and brings the downward
-# hook in behind the ear so the tip ends just behind the ear instead of
-# dangling far down the neck.
+# The fit keeps the arm straight in plan view (minimal flare to clear the head
+# at the ear), tilts the straight span uniformly downward (pure linear pitch,
+# zero S-step kink) so the underside rests on the top of the ear, and brings
+# the downward hook in behind the ear so the tip ends just behind the ear
+# instead of dangling far down the neck.
 HOOK_DELAY_MM = 8.0           # moves the raw bend back to the rear edge of the ear top
 HOOK_COMPRESS_FROM_MM = 114.0  # depth where the over-long hook starts being shortened
 HOOK_DEPTH_SCALE = 0.45       # depth compression of the hook (0.45 => 55% shorter span)
 EAR_REST_GAP_MM = 0.03        # target gap between temple underside and ear top
-EAR_REST_RAMP_MM = 6.0        # gentle downward ramp starting just behind the accessory
+EAR_REST_LINEAR = True        # pure straight downward pitch from hinge to ear top
+EAR_REST_RAMP_MM = 6.0        # fallback ramp width when EAR_REST_LINEAR is False
 EAR_REST_SCAN_RANGE_MM = (100.0, 114.0)
 
 
@@ -423,7 +425,9 @@ def apply_temple_fit(pts: np.ndarray, fit: dict, front_z: float, S: float) -> np
     if drop:
         drop_start = float(fit.get("ear_rest_start_depth_mm", fit["start_depth_mm"]))
         drop_ramp = max(float(fit.get("ear_rest_ramp_mm", ramp)), 1e-9)
-        out[:, 1] -= drop * smoothstep((depth - drop_start) / drop_ramp) / S
+        u_drop = (depth - drop_start) / drop_ramp
+        w_drop = np.clip(u_drop, 0.0, 1.0) if fit.get("ear_rest_linear") else smoothstep(u_drop)
+        out[:, 1] -= drop * w_drop / S
     out[:, 0] += np.sign(out[:, 0]) * shift_mm / S
     out[:, 2] = front_z - new_depth / S
     return out
@@ -556,11 +560,10 @@ def compute_temple_fit(placed, head_mesh, front_z: float, hinge_z_mm: float,
     pad_rear = (float(fp["pad_centre_from_hinge_mm"])
                 + float(PARAMS["silicone_pad"]["length_y_mm"]) / 2.0)
     hinge_depth = front_z * S - hinge_z_mm
-    # Keep the fit start just behind the full accessory footprint (the pad tail
-    # reaches 73 mm behind the hinge); 3 mm margin preserves the previous 76 mm
-    # fit start even though the saddle carrier itself is only 7.1 mm long.
+    # Start the rear clearance flare right behind the pad tail so it finishes
+    # before the ear root (d~100) without having to overshoot extra_out_mm.
     access_rear = max(carrier_front + carrier_len, pad_rear)
-    start_depth = hinge_depth + access_rear + 3.0
+    start_depth = hinge_depth + access_rear + 0.5
     # A long ramp keeps the delayed ear span and the rear X clearance shift
     # smooth in plan view instead of forming a sharp kink behind the carrier.
     ramp_mm = X_SHIFT_RAMP_MM
@@ -586,14 +589,22 @@ def compute_temple_fit(placed, head_mesh, front_z: float, hinge_z_mm: float,
         "x_shift": x_shift,
     }
     # Measure the gap under the fitted (not yet dropped) temple and lower the
-    # rear span by that amount so the underside just rests on the ear top.
+    # rear span with a pure straight downward pitch from hinge to ear top so
+    # there is no S-step bend behind the accessory.
     surface_pts = handle_surface_points(placed)
-    gap_before, _gap_depth = measure_ear_rest_gap(
+    gap_before, gap_depth = measure_ear_rest_gap(
         placed, fit, head_mesh, front_z, S, surface_pts=surface_pts)
     drop_mm = max(0.0, gap_before - EAR_REST_GAP_MM) if math.isfinite(gap_before) else 0.0
     fit["ear_rest_drop_mm"] = round(float(drop_mm), 2)
-    fit["ear_rest_start_depth_mm"] = round(float(start_depth), 2)
-    fit["ear_rest_ramp_mm"] = EAR_REST_RAMP_MM
+    if EAR_REST_LINEAR:
+        rest_d = float(gap_depth) if math.isfinite(gap_depth) else 105.0
+        fit["ear_rest_linear"] = True
+        fit["ear_rest_start_depth_mm"] = round(float(hinge_depth), 2)
+        fit["ear_rest_ramp_mm"] = round(max(rest_d - float(hinge_depth), 1.0), 2)
+    else:
+        fit["ear_rest_linear"] = False
+        fit["ear_rest_start_depth_mm"] = round(float(start_depth), 2)
+        fit["ear_rest_ramp_mm"] = EAR_REST_RAMP_MM
     fit["_surface_pts"] = surface_pts  # internal cache, stripped before export
     return fit
 
@@ -738,7 +749,7 @@ def fit_glasses(slug_path: Path, tweaks: dict, hsize, hcenter, head_mesh, S):
     fit = None
     clr = float("nan")
     surface_pts = None
-    for extra_out in (1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0):
+    for extra_out in (1.0, 1.25, 1.4, 1.5, 1.75, 2.0, 2.5, 3.0):
         fit = compute_temple_fit(
             placed, head_mesh, front_z, hinge_z_mm, S, extra_out_mm=extra_out)
         surface_pts = fit.pop("_surface_pts", None)
@@ -747,10 +758,16 @@ def fit_glasses(slug_path: Path, tweaks: dict, hsize, hcenter, head_mesh, S):
             max_depth_mm=EAR_REST_SCAN_RANGE_MM[0])
         if clr >= 0.9:
             break
+    # Re-detect temple station after applying the linear vertical pitch so the
+    # accessory stays seated flush on the straight tilted temple bar.
+    fitted_handle_v = apply_temple_fit(handle_v, fit, front_z, S)
+    det_r_fit = detect_station_from_temple(fitted_handle_v, 1, S)
+    det_l_fit = detect_station_from_temple(fitted_handle_v, -1, S)
+    if det_r_fit is not None and det_l_fit is not None:
+        det_r, det_l = det_r_fit, det_l_fit
     rest_gap, rest_depth = measure_ear_rest_gap(
         placed, fit, head_mesh, front_z, S, surface_pts=surface_pts)
     hook_gap = fit_hook_clearance(fit, surface_pts, head_mesh, front_z, S)
-    fitted_handle_v = apply_temple_fit(handle_v, fit, front_z, S)
     fitted_temple_mm = fitted_handle_v * S
     tip_depth_mm = float(front_z * S - fitted_temple_mm[:, 2].min())
     hinge_depth_mm = float(front_z * S - hinge_z_mm)

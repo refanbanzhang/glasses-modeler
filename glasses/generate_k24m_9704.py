@@ -4,7 +4,8 @@ Recreates the reference photo from code:
   * glossy black acetate round rims (50 mm lens, 23 mm bridge, 3.4 mm rim);
   * graphite-grey metal saddle bridge, endpieces and slim temples;
   * clear demo lenses with a cool blue anti-reflective tint;
-  * polished silver hinge barrels / screws and clear adjustable nose pads.
+  * polished silver hinge barrels / screws (no nose pads — nose-free,
+    supported by the temple accessories and ear rests).
 
 Units are raw model units (1.0 = 100 mm at the viewer's fitted 142.3 mm
 frame width).  The model is normalised so the front frame is centred on the
@@ -418,10 +419,9 @@ def cylinder_between(p1, p2, radius: float, sections: int = 14) -> trimesh.Trime
     return cyl
 
 
-def build_hardware() -> tuple[trimesh.Trimesh, list[trimesh.Trimesh]]:
-    """Silver hinge barrels, screws and pad arms; plus clear silicone pads."""
+def build_hardware() -> trimesh.Trimesh:
+    """Silver hinge barrels, screws and rivets (no nose pads)."""
     metal = []
-    pads = []
     for side in (1, -1):
         # Vertical hinge barrel joining the endpiece and temple.  It sits
         # against the outer face of the temple's front cross-section.
@@ -444,37 +444,7 @@ def build_hardware() -> tuple[trimesh.Trimesh, list[trimesh.Trimesh]]:
         pin.apply_translation([side * 0.674, 0.196, 0.0212])
         metal.append(pin)
 
-        # Nose-pad mounting block on the inner lower rim.
-        mount = trimesh.creation.box(extents=(0.018, 0.022, 0.018))
-        mount.apply_translation([side * 0.101, -0.017, -0.004])
-        metal.append(mount)
-
-        # Bent pad arm: rim -> inward/down/back to the pad.
-        arm_pts = [
-            (side * 0.101, -0.017, -0.010),
-            (side * 0.095, -0.024, -0.030),
-            (side * 0.090, -0.029, -0.050),
-            (side * 0.088, -0.032, -0.066),
-        ]
-        for p0, p1 in zip(arm_pts[:-1], arm_pts[1:]):
-            metal.append(cylinder_between(p0, p1, 0.0032, sections=10))
-        for p in arm_pts[1:]:
-            joint = trimesh.creation.icosphere(subdivisions=1, radius=0.0032)
-            joint.apply_translation(p)
-            metal.append(joint)
-
-        # Transparent adjustable silicone nose pad: thin oval pad whose broad
-        # face looks toward the nose (inner X), tilted slightly inward.
-        pad = trimesh.creation.icosphere(subdivisions=3, radius=1.0)
-        pad.apply_scale((0.0085, 0.041, 0.024))
-        rot = Rotation.from_euler("z", -side * np.radians(6.0)).as_matrix()
-        T = np.eye(4)
-        T[:3, :3] = rot
-        T[:3, 3] = [side * 0.088, -0.034, -0.072]
-        pad.apply_transform(T)
-        pads.append(pad)
-
-    return trimesh.util.concatenate(metal), pads
+    return trimesh.util.concatenate(metal)
 
 
 def build() -> Path:
@@ -510,15 +480,6 @@ def build() -> Path:
         doubleSided=True,
         alphaMode="BLEND",
     )
-    pad_mat = PBRMaterial(
-        name="Clear Silicone Nose Pad",
-        baseColorFactor=[0.88, 0.91, 0.94, 0.50],
-        metallicFactor=0.0,
-        roughnessFactor=0.18,
-        doubleSided=True,
-        alphaMode="BLEND",
-    )
-
     frame = set_pbr(
         trimesh.util.concatenate([sweep_rim(1), sweep_rim(-1)]),
         black,
@@ -539,11 +500,9 @@ def build() -> Path:
         trimesh.util.concatenate([build_temple(1), build_temple(-1)]),
         temple_mat,
     )
-    metal, pad_parts = build_hardware()
-    hardware = set_pbr(metal, silver)
-    nose_pads = set_pbr(trimesh.util.concatenate(pad_parts), pad_mat)
+    hardware = set_pbr(build_hardware(), silver)
 
-    meshes = [frame, trim, lenses, hardware, nose_pads, handles]
+    meshes = [frame, trim, lenses, hardware, handles]
     # Centre on the designed pupil line (Y = 0) and keep the frame front at
     # MODEL_FRONT_Z so the viewer places the front face flush to the face.
     all_v = np.vstack([m.vertices for m in meshes])
@@ -558,7 +517,6 @@ def build() -> Path:
     scene.add_geometry(trim, node_name="Trim", geom_name="Trim")
     scene.add_geometry(lenses, node_name="Lenses", geom_name="Lenses")
     scene.add_geometry(hardware, node_name="Hardware", geom_name="Hardware")
-    scene.add_geometry(nose_pads, node_name="NosePads", geom_name="NosePads")
     scene.add_geometry(handles, node_name="Handles", geom_name="Handles")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     scene.export(str(OUT), file_type="glb")
@@ -571,7 +529,7 @@ def build() -> Path:
     )
     for name, mesh in (
         ("Frame", frame), ("Trim", trim), ("Lenses", lenses),
-        ("Hardware", hardware), ("NosePads", nose_pads), ("Handles", handles),
+        ("Hardware", hardware), ("Handles", handles),
     ):
         print(f"  {name}: {len(mesh.vertices)} verts, {len(mesh.faces)} faces")
     return OUT

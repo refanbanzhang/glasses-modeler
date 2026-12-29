@@ -56,15 +56,15 @@
         -0.05
       ],
       "y_mm": [
-        1.9,
-        3.5
+        1.75,
+        3.55
       ],
       "z_mm": [
-        4.9,
-        6.6
+        4.5,
+        6.8
       ],
-      "corner_radius_mm": 0.35,
-      "note": "Inner-side upstand between the two O-ring bands; lifts the bridge from the saddle top up to bridge level without touching the O-rings."
+      "corner_radius_mm": 0.24,
+      "note": "Inner-side upstand between the two O-ring bands; anchors 0.5 mm into the inter-tunnel saddle web to eliminate any pinch neck and lifts smoothly into the thicker bridge."
     },
     "bridge": {
       "x_mm": [
@@ -72,15 +72,15 @@
         4.85
       ],
       "y_mm": [
-        1.9,
-        3.5
+        1.75,
+        3.55
       ],
       "z_mm": [
         5.95,
-        6.6
+        6.8
       ],
-      "corner_radius_mm": 0.3,
-      "note": "Top bridge crossing the temple between the two O-ring bands; bottom at z=5.95 clears even a 6.5 mm tall centered temple (top 5.75) by 0.2 mm. The narrow y span leaves >=0.3 mm to both O-ring tubes."
+      "corner_radius_mm": 0.22,
+      "note": "Reinforced top bridge crossing the temple between the two O-ring bands (1.80 x 0.85 mm, ~1.49 mm^2 section, >2.4x bending stiffness vs v5s initial); bottom at z=5.95 clears even a 6.5 mm tall centered temple (top 5.75) by 0.2 mm, and y=1.75..3.55 leaves >=0.25 mm to both O-ring tubes."
     },
     "bearing_base": {
       "x_mm": [
@@ -88,15 +88,15 @@
         4.85
       ],
       "y_mm": [
-        1.9,
-        3.5
+        1.75,
+        3.55
       ],
       "z_mm": [
-        6.5,
-        7.15
+        6.15,
+        7.35
       ],
-      "corner_radius_mm": 0.25,
-      "note": "Pedestal joining the bridge to the raised bearing tower; stays outside the pad-carriage boss (x<=3.15, boss bottom z=6.9) and below the retaining clip (z>=7.4)."
+      "corner_radius_mm": 0.2,
+      "note": "Reinforced pedestal overlapping both the bridge and raised bearing tower to avoid pinch necks; stays outside the pad-carriage boss (x<=3.15) and below the retaining clip (z>=7.75)."
     },
     "bearing_tower_x_mm": [
       3.75,
@@ -108,12 +108,12 @@
     ],
     "bearing_tower_z_mm": [
       6.95,
-      11.75
+      12.25
     ],
     "tower_corner_radius_mm": 0.46,
     "bore_rim_radius_mm": 0.16,
     "bearing_hole_diameter_mm": 3.3,
-    "note": "The bearing tower is raised so its bottom (z=6.95) clears the O-ring outer loops (max z=6.75 for up to 6.5 mm tall temples) for every temple thickness, without notching the tower. The screw axis is raised to z=9.4; the screw, thumbwheel, retaining clip and pad carriage boss stay coaxial."
+    "note": "The bearing tower is raised so its bottom (z=6.95) clears the O-ring outer loops (max z=6.75 for up to 6.5 mm tall temples) for every temple thickness, without notching the tower. The screw axis is raised to z=9.75 to give the thickened OD 5.5 mm nut boss (0.70 mm wall) full clearance above the O-rings; tower top wall is 0.85 mm."
   },
   "pad_carriage": {
     "plate_x_mm": [
@@ -161,7 +161,7 @@
       -0.85,
       3.15
     ],
-    "nut_boss_radius_mm": 2.5,
+    "nut_boss_radius_mm": 2.75,
     "insert_bore_diameter_mm": 4.1,
     "nose_arm_x_mm": [
       -0.8,
@@ -173,13 +173,13 @@
     ],
     "nose_arm_z_mm": [
       5.95,
-      7.55
+      7.7
     ],
-    "note": "The rigid plate/rails cover only the front 7.5 mm of the 10 mm pad; the rear 2.5 mm of silicone is a free flexible tail. The plate is taller (z -1.05..6.05) so it reaches the raised rail above the tallest supported temple (6.5 mm tall centered top at z=5.75), and the rail/nose arm bottom is at z=5.95 with >=0.2 mm clearance over such a temple. The nose arm connects the rail to the boss at the raised axis z=9.4."
+    "note": "The rigid plate/rails cover only the front 7.5 mm of the 10 mm pad; the rear 2.5 mm of silicone is a free flexible tail. The plate is taller (z -1.05..6.05) so it reaches the raised rail above the tallest supported temple (6.5 mm tall centered top at z=5.75), and the rail/nose arm bottom is at z=5.95 with >=0.2 mm clearance over such a temple. The thickened OD 5.5 mm nut boss (0.70 mm radial wall for the M3 heat-set insert) connects via the nose arm at the raised axis z=9.75."
   },
   "adjuster": {
     "axis_y_mm": 4.0,
-    "axis_z_mm": 9.4,
+    "axis_z_mm": 9.75,
     "travel_mm": 2.5,
     "thread_pitch_mm": 0.5,
     "screw_underhead_length_mm": 8.0,
@@ -209,7 +209,7 @@
     "retaining_clip_gap_mm": 0.7,
     "retaining_clip_edge_radius_mm": 0.12,
     "viewer_display_travel_mm": 1.0,
-    "note": "The CAD shank and boss bore use nominal clearance dimensions; the physical thread is a standard right-hand M3x0.5 screw engaging a heat-set insert. The screw axis is raised to z=9.4 so the raised bearing tower and boss clear the O-ring loops and tallest supported temples. The knob uses shallow sinusoidal flutes and rounded shoulders/outer rim instead of sharp star knurl points. The knob shoulder bears on the outside of the bearing tower and a retained E-clip bears on the inside, so the screw is axially captured. Turning the knob counter-clockwise as viewed from the outer face draws the pad carriage inward toward the skin; clockwise backs it out. The adjuster sits 10 mm ahead of the pad centre (y=4 vs pad y=14), so the fixed screw never enters the pad or skin."
+    "note": "The CAD shank and boss bore use nominal clearance dimensions; the physical thread is a standard right-hand M3x0.5 screw engaging a heat-set insert. The screw axis is raised to z=9.75 so the raised bearing tower and thickened OD 5.5 mm boss (0.70 mm radial wall) clear the O-ring loops and tallest supported temples. The knob uses shallow sinusoidal flutes and rounded shoulders/outer rim instead of sharp star knurl points. The knob shoulder bears on the outside of the bearing tower and a retained E-clip bears on the inside, so the screw is axially captured. Turning the knob counter-clockwise as viewed from the outer face draws the pad carriage inward toward the skin; clockwise backs it out. The adjuster sits 10 mm ahead of the pad centre (y=4 vs pad y=14), so the fixed screw never enters the pad or skin."
   },
   "silicone_pad": {
     "length_y_mm": 10.0,

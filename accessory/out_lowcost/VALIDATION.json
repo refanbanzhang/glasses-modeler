@@ -116,18 +116,18 @@
   },
   "reference_head_contact": {
     "R": {
-      "compression_mm_min": 0.81,
-      "compression_mm_median": 0.99,
-      "compression_mm_max": 1.16,
+      "compression_mm_min": 0.84,
+      "compression_mm_median": 1.0,
+      "compression_mm_max": 1.17,
       "contact_fraction_gt_0.3mm": 1.0,
       "overcompressed_fraction_gt_2.5mm": 0.0,
       "contact": true,
       "preload_ok": true
     },
     "L": {
-      "compression_mm_min": 0.85,
-      "compression_mm_median": 1.07,
-      "compression_mm_max": 1.24,
+      "compression_mm_min": 0.87,
+      "compression_mm_median": 1.08,
+      "compression_mm_max": 1.25,
       "contact_fraction_gt_0.3mm": 1.0,
       "overcompressed_fraction_gt_2.5mm": 0.0,
       "contact": true,
@@ -137,18 +137,18 @@
   "reference_head_contact_sheet_trials": {
     "1.75mm": {
       "R": {
-        "compression_mm_min": 0.55,
-        "compression_mm_median": 0.73,
-        "compression_mm_max": 0.91,
+        "compression_mm_min": 0.59,
+        "compression_mm_median": 0.75,
+        "compression_mm_max": 0.92,
         "contact_fraction_gt_0.3mm": 1.0,
         "overcompressed_fraction_gt_2.5mm": 0.0,
         "contact": true,
         "preload_ok": true
       },
       "L": {
-        "compression_mm_min": 0.59,
-        "compression_mm_median": 0.81,
-        "compression_mm_max": 0.98,
+        "compression_mm_min": 0.61,
+        "compression_mm_median": 0.82,
+        "compression_mm_max": 0.99,
         "contact_fraction_gt_0.3mm": 1.0,
         "overcompressed_fraction_gt_2.5mm": 0.0,
         "contact": true,
@@ -157,18 +157,18 @@
     },
     "2mm": {
       "R": {
-        "compression_mm_min": 0.81,
-        "compression_mm_median": 0.99,
-        "compression_mm_max": 1.16,
+        "compression_mm_min": 0.84,
+        "compression_mm_median": 1.0,
+        "compression_mm_max": 1.17,
         "contact_fraction_gt_0.3mm": 1.0,
         "overcompressed_fraction_gt_2.5mm": 0.0,
         "contact": true,
         "preload_ok": true
       },
       "L": {
-        "compression_mm_min": 0.85,
-        "compression_mm_median": 1.07,
-        "compression_mm_max": 1.24,
+        "compression_mm_min": 0.87,
+        "compression_mm_median": 1.08,
+        "compression_mm_max": 1.25,
         "contact_fraction_gt_0.3mm": 1.0,
         "overcompressed_fraction_gt_2.5mm": 0.0,
         "contact": true,
@@ -177,18 +177,18 @@
     },
     "2.25mm": {
       "R": {
-        "compression_mm_min": 1.07,
-        "compression_mm_median": 1.24,
-        "compression_mm_max": 1.42,
+        "compression_mm_min": 1.1,
+        "compression_mm_median": 1.26,
+        "compression_mm_max": 1.43,
         "contact_fraction_gt_0.3mm": 1.0,
         "overcompressed_fraction_gt_2.5mm": 0.0,
         "contact": true,
         "preload_ok": true
       },
       "L": {
-        "compression_mm_min": 1.11,
-        "compression_mm_median": 1.32,
-        "compression_mm_max": 1.49,
+        "compression_mm_min": 1.13,
+        "compression_mm_median": 1.34,
+        "compression_mm_max": 1.5,
         "contact_fraction_gt_0.3mm": 1.0,
         "overcompressed_fraction_gt_2.5mm": 0.0,
         "contact": true,

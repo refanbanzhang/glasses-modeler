@@ -384,6 +384,7 @@ function applyTempleFit(model, fit) {
   const compressScale = Number.isFinite(Number(tf.hook_depth_scale))
     ? Number(tf.hook_depth_scale) : 1;
   const dropMm = Number(tf.ear_rest_drop_mm) || 0;
+  const dropLinear = !!tf.ear_rest_linear;
   const dropStart = Number.isFinite(Number(tf.ear_rest_start_depth_mm))
     ? Number(tf.ear_rest_start_depth_mm) : startDepth;
   const dropRamp = Math.max(Number(tf.ear_rest_ramp_mm) || 0, 1e-9);
@@ -423,9 +424,11 @@ function applyTempleFit(model, fit) {
         compFactor = compressScale;
       }
       const ud = (depth - dropStart) / dropRamp;
-      const drop = smoothstep01(ud) * dropMm;
+      const drop = dropLinear
+        ? Math.min(1, Math.max(0, ud)) * dropMm
+        : smoothstep01(ud) * dropMm;
       const dDrop = (dropMm && ud > 0 && ud < 1)
-        ? dropMm * 6 * ud * (1 - ud) / dropRamp
+        ? (dropLinear ? dropMm / dropRamp : dropMm * 6 * ud * (1 - ud) / dropRamp)
         : 0;
       const kz = (1 + dDelay) * compFactor;
       const sgn = world.x >= 0 ? 1 : -1;

@@ -395,6 +395,315 @@ def build_assemblies(p: dict, seat: cq.Shape, pad_r: cq.Shape) -> None:
 
 
 def render_preview(p: dict) -> None:
+    """Render the compact low-cost preview sheet (VTK studio style, mpl fallback)."""
+    try:
+        import shutil
+        import tempfile
+        import vtk
+        from PIL import Image, ImageDraw, ImageFilter, ImageFont
+    except Exception as exc:  # pragma: no cover
+        print(f"studio preview unavailable ({exc}); using matplotlib fallback")
+        render_preview_mpl(p)
+        return
+
+    from accessory.generate import styling_palette, styling_pbr
+
+    lc = p["lowcost"]
+    tt = float(p["temple_nominal"]["thickness_x_mm"])
+    tw = float(p["temple_nominal"]["width_z_mm"])
+    preload = float(lc["fixed_preload_mm"])
+    pal = styling_palette(p)
+    pbr = styling_pbr(p)
+
+    W, H = 2400, 1120
+    PAPER = (242, 242, 240)
+    CARD = (250, 250, 248)
+    INK = (30, 30, 32)
+    MUTED = (112, 112, 114)
+    ACCENT = (92, 92, 94)
+    BORDER = (222, 222, 219)
+    CARD_BG = tuple(v / 255.0 for v in CARD)
+
+    font_cn = [
+        ("/System/Library/Fonts/Hiragino Sans GB.ttc", 0),
+        ("/System/Library/Fonts/Supplemental/Arial Unicode.ttf", 0),
+    ]
+    font_cn_b = [
+        ("/System/Library/Fonts/Hiragino Sans GB.ttc", 2),
+        ("/System/Library/Fonts/Supplemental/Arial Unicode.ttf", 0),
+    ]
+    font_en = [
+        ("/System/Library/Fonts/Avenir Next.ttc", 5),
+        ("/System/Library/Fonts/HelveticaNeue.ttc", 0),
+    ]
+    font_en_heavy = [
+        ("/System/Library/Fonts/Avenir Next.ttc", 0),
+        ("/System/Library/Fonts/HelveticaNeue.ttc", 1),
+    ]
+
+    def load_font(candidates, size):
+        for path, index in candidates:
+            try:
+                return ImageFont.truetype(path, size=size, index=index)
+            except Exception:
+                continue
+        return ImageFont.load_default()
+
+    band_tmp = Path(tempfile.mkdtemp(prefix="lc_bands_"))
+    part_kinds = {"LowCostSeat": "carrier", "LowCostPad": "pad"}
+    part_files = {stem: str(OUT / f"{stem}.stl") for stem in part_kinds}
+    band_rows = []
+    for bi, y_mid in enumerate(lc["band_y_mm"], start=1):
+        stem = f"LowCostBand{bi}"
+        part_kinds[stem] = "band"
+        band_rows.append(stem)
+        mesh = band_tube_mesh(p, float(y_mid))
+        band_path = band_tmp / f"{stem}.stl"
+        mesh.export(str(band_path))
+        part_files[stem] = str(band_path)
+    mesh_verts = {
+        stem: np.asarray(trimesh.load(part_files[stem], force="mesh").vertices, float)
+        for stem in part_kinds
+    }
+    dummy_verts = np.asarray(
+        trimesh.creation.box(extents=[tt, 18.0, tw]).vertices, float
+    ) + np.array([tt / 2.0, 3.25, tw / 2.0])
+
+    def render_view(items, azim, elev, width, height, tmpdir, name, margin=1.16):
+        ren = vtk.vtkRenderer()
+        ren.SetBackground(*CARD_BG)
+        ren.AutomaticLightCreationOff()
+        rw = vtk.vtkRenderWindow()
+        rw.SetOffScreenRendering(1)
+        rw.SetMultiSamples(4)
+        rw.SetSize(width, height)
+        rw.AddRenderer(ren)
+
+        all_pts = []
+        for stem, shift in items:
+            sx, sy, sz = shift
+            if stem == "DummyTemple_R":
+                cube = vtk.vtkCubeSource()
+                cube.SetXLength(tt)
+                cube.SetYLength(18.0)
+                cube.SetZLength(tw)
+                cube.SetCenter(tt / 2.0 + sx, 3.25 + sy, tw / 2.0 + sz)
+                cube.Update()
+                mapper = vtk.vtkPolyDataMapper()
+                mapper.SetInputConnection(cube.GetOutputPort())
+                actor = vtk.vtkActor()
+                actor.SetMapper(mapper)
+                prop = actor.GetProperty()
+                prop.SetColor(*pal["temple"])
+                prop.SetInterpolationToPhong()
+                prop.SetAmbient(0.24)
+                prop.SetDiffuse(0.72)
+                prop.SetSpecular(0.06)
+                prop.SetSpecularPower(20)
+                all_pts.append(dummy_verts + np.array(shift, float))
+            else:
+                kind = part_kinds[stem]
+                reader = vtk.vtkSTLReader()
+                reader.SetFileName(part_files[stem])
+                normals = vtk.vtkPolyDataNormals()
+                normals.SetInputConnection(reader.GetOutputPort())
+                normals.SetFeatureAngle(32.0)
+                normals.SplittingOff()
+                normals.ConsistencyOn()
+                mapper = vtk.vtkPolyDataMapper()
+                mapper.SetInputConnection(normals.GetOutputPort())
+                actor = vtk.vtkActor()
+                actor.SetMapper(mapper)
+                actor.SetPosition(sx, sy, sz)
+                prop = actor.GetProperty()
+                mat = pbr[kind]
+                prop.SetColor(*pal[kind])
+                prop.SetInterpolationToPhong()
+                prop.SetAmbient(0.2)
+                prop.SetDiffuse(0.86)
+                prop.SetSpecular(0.12 + 0.5 * mat["metallic"])
+                prop.SetSpecularPower(18.0 + 55.0 * (1.0 - mat["roughness"]))
+                prop.SetSpecularColor(1.0, 0.99, 0.97)
+                all_pts.append(mesh_verts[stem] + np.array(shift, float))
+            ren.AddActor(actor)
+
+        pts = np.vstack(all_pts)
+        az, el = np.radians(azim), np.radians(elev)
+        dirv = np.array([
+            np.cos(el) * np.cos(az),
+            np.cos(el) * np.sin(az),
+            np.sin(el),
+        ])
+        fwd = -dirv
+        up_hint = np.array([0.0, 0.0, 1.0])
+        right = np.cross(fwd, up_hint)
+        right /= np.linalg.norm(right)
+        up = np.cross(right, fwd)
+        us = pts @ right
+        vs = pts @ up
+        u_mid, v_mid = 0.5 * (us.min() + us.max()), 0.5 * (vs.min() + vs.max())
+        focal = right * u_mid + up * v_mid
+        aspect = width / height
+        half_h = max(0.5 * (vs.max() - vs.min()),
+                     0.5 * (us.max() - us.min()) / aspect) * margin
+        cam = ren.GetActiveCamera()
+        cam.SetParallelProjection(1)
+        cam.SetFocalPoint(*focal)
+        cam.SetPosition(*(focal + dirv * 220.0))
+        cam.SetViewUp(*up)
+        cam.SetParallelScale(half_h)
+        ren.ResetCameraClippingRange()
+
+        def add_light(vec, color, intensity):
+            vec = np.asarray(vec, float)
+            vec /= np.linalg.norm(vec)
+            light = vtk.vtkLight()
+            light.SetLightTypeToSceneLight()
+            light.SetPositional(False)
+            light.SetPosition(*(focal + vec * 180.0))
+            light.SetFocalPoint(*focal)
+            light.SetColor(*color)
+            light.SetIntensity(intensity)
+            ren.AddLight(light)
+
+        add_light(dirv * 0.70 + right * 0.58 + up * 0.62, (1.0, 0.99, 0.96), 0.92)
+        add_light(dirv * 0.62 - right * 0.78 + up * 0.12, (0.88, 0.92, 1.0), 0.34)
+        add_light(-dirv * 0.78 + right * 0.18 + up * 0.58, (1.0, 0.95, 0.88), 0.30)
+
+        rw.Render()
+        capture = vtk.vtkWindowToImageFilter()
+        capture.SetInput(rw)
+        capture.SetInputBufferTypeToRGB()
+        capture.ReadFrontBufferOff()
+        capture.Update()
+        png_path = str(Path(tmpdir) / f"{name}.png")
+        writer = vtk.vtkPNGWriter()
+        writer.SetFileName(png_path)
+        writer.SetInputConnection(capture.GetOutputPort())
+        writer.Write()
+        rw.Finalize()
+        return Image.open(png_path).convert("RGB")
+
+    assembled = (
+        [("DummyTemple_R", (0.0, 0.0, 0.0)),
+         ("LowCostSeat", (0.0, 0.0, 0.0)),
+         ("LowCostPad", (0.0, 0.0, 0.0))]
+        + [(s, (0.0, 0.0, 0.0)) for s in band_rows]
+    )
+    outer_only = (
+        [("LowCostSeat", (0.0, 0.0, 0.0)),
+         ("LowCostPad", (0.0, 0.0, 0.0))]
+        + [(s, (0.0, 0.0, 0.0)) for s in band_rows]
+    )
+    exploded = (
+        [("LowCostPad", (-4.2, 0.0, 0.0)),
+         ("LowCostSeat", (0.0, 0.0, 0.0))]
+        + [(s, (2.2, 0.0, 0.0)) for s in band_rows]
+    )
+    panels = [
+        ("01", "贴肤侧装配", f"SKIN SIDE  ·  DUAL O-RINGS + {preload:g} mm FIXED",
+         assembled, 127.0, 22.0, 1.15),
+        ("02", "外侧装配", "OUTER SIDE  ·  UNIVERSAL SEAT (NO TEMPLE)",
+         outer_only, -49.0, 20.0, 1.18),
+        ("03", "拆解示意", "EXPLODED VIEW  ·  PAD | SEAT | O-RINGS",
+         exploded, 126.0, 22.0, 1.15),
+    ]
+
+    canvas = Image.new("RGBA", (W, H), PAPER + (255,))
+    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sdraw = ImageDraw.Draw(shadow)
+    margin_x, gap = 76, 30
+    card_w = (W - 2 * margin_x - 2 * gap) // 3
+    card_top, card_h = 168, 784
+    cards_x = [margin_x + i * (card_w + gap) for i in range(3)]
+    for cx in cards_x:
+        sdraw.rounded_rectangle(
+            (cx + 2, card_top + 12, cx + card_w - 2, card_top + card_h + 12),
+            radius=28, fill=(72, 54, 36, 46))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(18))
+    canvas = Image.alpha_composite(canvas, shadow)
+    draw = ImageDraw.Draw(canvas)
+
+    draw.rounded_rectangle((74, 52, 82, 128), radius=4, fill=ACCENT + (255,))
+    f_title = load_font(font_cn_b, 46)
+    f_ver = load_font(font_en_heavy, 28)
+    f_sub = load_font(font_cn, 21)
+    draw.text((102, 42), "紧凑最低成本支撑配件", font=f_title, fill=INK)
+    tbox = draw.textbbox((102, 42), "紧凑最低成本支撑配件", font=f_title)
+    draw.text((tbox[2] + 16, 57), "lowcost", font=f_ver, fill=ACCENT)
+    draw.text(
+        (104, 106),
+        "单件 6.5 mm 通用 FDM 底座（左右翻面共用）· 9×5×2 mm 背胶硅胶片 · 双标准 O 形圈适配厚 1.5–4.5 / 高 3.5–6.5 mm",
+        font=f_sub, fill=MUTED,
+    )
+
+    f_pill = load_font(font_cn_b, 19)
+    pill_text = f"固定预紧  {preload:.2f} mm · 3 SKU"
+    pb = draw.textbbox((0, 0), pill_text, font=f_pill)
+    pw, ph = pb[2] - pb[0], pb[3] - pb[1]
+    px1 = W - 76
+    px0 = px1 - pw - 48
+    py0, py1 = 64, 112
+    draw.rounded_rectangle(
+        (px0, py0, px1, py1), radius=24,
+        fill=(235, 235, 232, 255), outline=(214, 214, 210, 255), width=2)
+    draw.text((px0 + 24, py0 + (py1 - py0 - ph) // 2 - pb[1]), pill_text,
+              font=f_pill, fill=(56, 56, 58))
+
+    f_num = load_font(font_en_heavy, 19)
+    f_card_cn = load_font(font_cn_b, 27)
+    f_card_en = load_font(font_en, 12)
+    with tempfile.TemporaryDirectory() as tmpdir:
+        view_w, view_h = card_w - 36, 656
+        for idx, (num, title_cn, title_en, items, azim, elev, margin) in enumerate(panels):
+            cx = cards_x[idx]
+            draw.rounded_rectangle(
+                (cx, card_top, cx + card_w, card_top + card_h),
+                radius=28, fill=CARD + (255,), outline=BORDER + (255,), width=2)
+            draw.text((cx + 30, card_top + 22), num, font=f_num, fill=ACCENT)
+            draw.text((cx + 74, card_top + 17), title_cn, font=f_card_cn, fill=INK)
+            draw.text((cx + 31, card_top + 61), title_en, font=f_card_en, fill=MUTED)
+            view = render_view(items, azim, elev, view_w * 2, view_h * 2,
+                               tmpdir, f"lc_{idx}", margin=margin)
+            view = view.resize((view_w, view_h), Image.Resampling.LANCZOS)
+            canvas.paste(view, (cx + 18, card_top + 90))
+
+    f_leg = load_font(font_cn, 19)
+    legend = [
+        ("carrier", "通用底座 LowCostSeat ×2"),
+        ("pad", "平板硅胶垫 LowCostPad ×2"),
+        ("band", "硅胶 O 形圈 ID 4.0×CS 1.0 ×4"),
+    ]
+    lx, ly = 82, 1009
+    for key, label in legend:
+        rgb = tuple(int(round(v * 255)) for v in pal[key])
+        draw.rounded_rectangle(
+            (lx, ly, lx + 24, ly + 24), radius=7,
+            fill=rgb + (255,), outline=(110, 110, 112, 130), width=1)
+        draw.text((lx + 36, ly - 1), label, font=f_leg, fill=INK)
+        lb = draw.textbbox((lx + 36, ly - 1), label, font=f_leg)
+        lx = lb[2] + 38
+
+    f_spec = load_font(font_cn, 18)
+    spec = "整副约 0.44 g · 底座约 7.0×5.0×3.5 mm · 前 6.5 mm 粘接 / 后 2.5 mm 自由软尾"
+    sb = draw.textbbox((0, 0), spec, font=f_spec)
+    draw.text((W - 78 - (sb[2] - sb[0]), ly + 2), spec, font=f_spec, fill=MUTED)
+
+    f_note = load_font(font_cn, 15)
+    draw.text(
+        (82, 1056),
+        "无螺杆、螺母、滑移垫座或保持夹；倾斜座面自带 10° 纵向楔角，贴平板硅胶片即可成楔面，绕自身长轴翻转 180° 左右通用。",
+        font=f_note, fill=(132, 132, 134),
+    )
+
+    out = ROOT / "renders" / "accessory_lowcost_preview.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    canvas.convert("RGB").save(out, optimize=True)
+    shutil.rmtree(band_tmp, ignore_errors=True)
+    print(f"preview: {out.relative_to(ROOT)}")
+
+
+def render_preview_mpl(p: dict) -> None:
     try:
         import matplotlib
         matplotlib.use("Agg")

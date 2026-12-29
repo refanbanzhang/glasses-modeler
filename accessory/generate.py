@@ -1351,6 +1351,18 @@ def main() -> None:
         "geometric_clearances": band_clearances,
     }
 
+    bore_r = float(p["pad_carriage"]["insert_bore_diameter_mm"]) / 2.0
+    bearing_hole_r = float(carrier_cfg["bearing_hole_diameter_mm"]) / 2.0
+    bridge_cfg = carrier_cfg["bridge"]
+    bridge_w = float(bridge_cfg["y_mm"][1]) - float(bridge_cfg["y_mm"][0])
+    bridge_h = float(bridge_cfg["z_mm"][1]) - float(bridge_cfg["z_mm"][0])
+    bridge_r = min(float(bridge_cfg.get("corner_radius_mm", 0.0)), 0.49 * min(bridge_w, bridge_h))
+    bridge_area = bridge_w * bridge_h - (4.0 - math.pi) * bridge_r ** 2
+    bridge_inertia_y = (bridge_w * bridge_h ** 3) / 12.0
+    boss_radial_wall = boss_r - bore_r
+    tower_top_wall = tower_z1 - (axis_z + bearing_hole_r)
+    tower_bottom_wall = (axis_z - bearing_hole_r) - tower_z0
+
     checks = {
         **collisions,
         "pad_centre_reach_at_min_adjustment_mm": round(reach, 3),
@@ -1388,6 +1400,16 @@ def main() -> None:
             pad_yc - pad_L / 2.0 - (axis_y + float(adj["screw_shaft_diameter_mm"]) / 2.0), 3),
         "adjuster_axis_z_mm": round(axis_z, 3),
         "saddle_thrust_face_x_mm": round(float(saddle_cfg["x_mm"][1]), 3),
+        "structural_checks": {
+            "bridge_width_y_mm": round(bridge_w, 3),
+            "bridge_thickness_z_mm": round(bridge_h, 3),
+            "bridge_section_area_mm2": round(bridge_area, 3),
+            "bridge_bending_I_mm4": round(bridge_inertia_y, 4),
+            "nut_boss_od_mm": round(2.0 * boss_r, 3),
+            "nut_boss_radial_wall_mm": round(boss_radial_wall, 3),
+            "bearing_tower_top_wall_mm": round(tower_top_wall, 3),
+            "bearing_tower_bottom_wall_mm": round(tower_bottom_wall, 3),
+        },
         "band_checks": band_checks,
         "adaptation_trials_mm": [
             {"thickness": t_mm, "height": h_mm, "centered": True}
@@ -1450,6 +1472,10 @@ def main() -> None:
     assert bc["ring_in_tunnel_clearance_x_mm"] >= 0.05, bc
     assert bc["ring_in_tunnel_clearance_y_mm"] >= 0.1, bc
     assert max(0.0, bc["clip_bottom_z_mm"] - carrier_cfg["bearing_base"]["z_mm"][1]) > 0.1, bc
+    sc = checks["structural_checks"]
+    assert sc["bridge_section_area_mm2"] >= 1.35, sc
+    assert sc["nut_boss_radial_wall_mm"] >= 0.65, sc
+    assert sc["bearing_tower_top_wall_mm"] >= 0.80, sc
     (OUT / "VALIDATION.json").write_text(
         json.dumps(checks, indent=2, ensure_ascii=False), encoding="utf-8")
 
